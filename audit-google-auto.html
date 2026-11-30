@@ -15876,8 +15876,11 @@ function classificationBalance(node,period,excludeIndex){
  }
  return {value};
 }
-// Preserve the individual terminal identities; never allocate a partial amount by guess.
+// A specifically selected detail is one account: transfer its net balance,
+// without inventing an allocation to its nested levels. A selected major/minor
+// still preserves the individual terminal identities of its details.
 function classificationComponents(node,period,excludeIndex){
+ if(node.level>=2){const own=classificationBalance(node,period,excludeIndex);if(own.error)return own;const v=own.value;return {total:v,parts:v===0n?[]:[{source:node.id,sourceSide:v>0n?'C':'D',amount:(v<0n?-v:v).toString()}]};}
  const walk=n=>{const own=classificationBalance(n,period,excludeIndex);if(own.error)return own;let children=0n,parts=[];
   for(const id of n.children){const child=classificationAccount(id),r=walk(child);if(r.error)return r;children+=r.total;parts.push(...r.parts);}
   const direct=own.value-children;if(direct!==0n)parts.push({source:n.id,sourceSide:direct>0n?'C':'D',amount:(direct<0n?-direct:direct).toString()});
