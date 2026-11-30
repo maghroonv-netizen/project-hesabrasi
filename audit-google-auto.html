@@ -15871,7 +15871,7 @@ function classificationBalance(node,period,excludeIndex){
   for(const leg of classificationLegs(rec))for(const [id,side] of [[leg.source,leg.sourceSide],[rec.destination,leg.sourceSide==='D'?'C':'D']]){
    const other=classificationAccount(id);if(!other)return {error:'حساب ثبت قبلی ناموجود است.'};
    if(classificationContains(node,other))value+=(side==='D'?1n:-1n)*BigInt(leg.amount);
-   else if(classificationContains(other,node))return {error:'اثر ثبت حساب والد بر این زیرحساب مشخص نیست.'};
+   else if(classificationContains(other,node))return {error:'ثبت شماره '+fa(i+1)+' روی «'+classificationLabel(other.id)+'» است؛ سهم «'+classificationLabel(node.id)+'» از آن مشخص نیست.'};
   }
  }
  return {value};
@@ -15881,7 +15881,13 @@ function classificationBalance(node,period,excludeIndex){
 // still preserves the individual terminal identities of its details.
 function classificationComponents(node,period,excludeIndex){
  if(node.level>=2){const own=classificationBalance(node,period,excludeIndex);if(own.error)return own;const v=own.value;return {total:v,parts:v===0n?[]:[{source:node.id,sourceSide:v>0n?'C':'D',amount:(v<0n?-v:v).toString()}]};}
- const walk=n=>{const own=classificationBalance(n,period,excludeIndex);if(own.error)return own;let children=0n,parts=[];
+ const walk=n=>{const own=classificationBalance(n,period,excludeIndex);if(own.error)return own;
+  // A previous posting directly on a detail with nested levels is only known
+  // at that detail's net level. Keep it atomic while processing a higher-level
+  // selection; descending would falsely block the rest or invent an allocation.
+  const directDetail=n.level>=2&&n.children.length&&MW.classifications.some((rec,i)=>i!==excludeIndex&&rec.period===period&&(rec.destination===n.id||classificationLegs(rec).some(leg=>leg.source===n.id)));
+  if(directDetail){const v=own.value;return {total:v,parts:v===0n?[]:[{source:n.id,sourceSide:v>0n?'C':'D',amount:(v<0n?-v:v).toString()}]};}
+  let children=0n,parts=[];
   for(const id of n.children){const child=classificationAccount(id),r=walk(child);if(r.error)return r;children+=r.total;parts.push(...r.parts);}
   const direct=own.value-children;if(direct!==0n)parts.push({source:n.id,sourceSide:direct>0n?'C':'D',amount:(direct<0n?-direct:direct).toString()});
   return {total:own.value,parts};};
