@@ -16012,7 +16012,7 @@ function bindClassification(host){const form=host.querySelector('#mwClassForm');
 }
 // Standalone detail workpaper for one ledger minor. Ledger figures remain raw,
 // like its parent workpaper; classifications are attributed only to a known path.
-function detailPaper(entry){
+function detailPaper(entry,workpaper){
  const {c,origin}=entry,[kol,minor]=JSON.parse(c.id),minorPath=[[0,kol],...(minor?[[1,minor]]:[])],minorNode={path:minorPath},groups=new Map();
  const fields=[['کد حساب تفصیلی','عنوان حساب تفصیلی'],['کد تفصیلی یک','عنوان تفصیلی یک'],['کد تفصیلی دو','عنوان تفصیلی دو']];
  for(const {row:r} of c.rows){let first=-1;for(let i=0;i<fields.length;i++)if(code(r[fields[i][0]])){first=i;break;}const v=first<0?'':code(r[fields[first][0]]),path=first<0?minorPath:[...minorPath,[first+2,v]],id=JSON.stringify(path);if(!groups.has(id))groups.set(id,{path,code:v,title:first<0?'ثبت مستقیم در حساب معین':String(r[fields[first][1]]||v),rows:[],direct:first<0});groups.get(id).rows.push(r);}
@@ -16023,14 +16023,16 @@ function detailPaper(entry){
  let ancestorIssue=false,unallocatedIndex=0;
  for(const rec of MW.classifications)for(const leg of classificationLegs(rec))for(const [which,id,side] of [['source',leg.source,leg.sourceSide],['destination',rec.destination,leg.sourceSide==='D'?'C':'D']]){const n=classificationAccount(id);if(!n||!classificationContains(n,minorNode))continue;if(n.cIds.size!==1||!n.cIds.has(c.id)){ancestorIssue=true;continue;}const amount=BigInt(leg.amount),values=Array(10).fill(null),signed=side==='D'?amount:-amount;values[rec.period==='prior'?(side==='D'?7:8):(side==='D'?3:4)]=amount;values[rec.period==='prior'?9:5]=signed;const originLabel=which==='destination'?transferDetailLabel(rec,leg):classificationLabel(leg.source);rows.push(row('طبقه‌بندی تخصیص‌نیافته — '+originLabel,null,'mw-detail-unallocated','','',{base:null,values,active:true,priorIssues:[],raw:{}},'detail:unallocated:'+(unallocatedIndex++)));}
  const total=metrics([{c}],JSON.stringify(['account',c.id]));rows.push(row('جمع حساب معین '+c.title,total.base,'mw-total','','',total,'detail:total'));
- return {title:'کاربرگ تفصیلی '+c.title+' — '+origin.title,ref:'',rows,summary:false,detail:true,ancestorIssue};
+ const detailName=minor?'معین '+c.title:'ثبت‌های مستقیم حساب کل';
+ const sourceContext=origin.code===workpaper.code?'':' از حساب کل '+origin.title;
+ return {title:'کاربرگ اصلی '+workpaper.title+' در سطح تفصیلی '+detailName+sourceContext,ref:'',rows,summary:false,detail:true,ancestorIssue};
 }
 function paperRows(){
  if(MW.view==='classification')return {title:'صورت ریز طبقه‌بندی و تجدید ارائه',classification:true,summary:false,rows:classificationRows()};
  if(MW.view==='asset-analysis'){const a=MW.model.accounts.find(x=>x.code===MW.active);return isFixedAsset(a)?assetAnalysis(a,paperEntries(a)):null;}
  if(MW.view==='accounts'){
   const a=MW.model.accounts.find(x=>x.code===MW.active);if(!a)return null;
-  if(MW.detailId){const selected=paperEntries(a).find(x=>x.c.id===MW.detailId);if(selected)return detailPaper(selected);MW.detailId='';}
+  if(MW.detailId){const selected=paperEntries(a).find(x=>x.c.id===MW.detailId);if(selected)return detailPaper(selected,a);MW.detailId='';}
   const entries=paperEntries(a);
   const changed=entries.some(x=>x.origin.code!==a.code)||a.children.some(c=>(MW.paperAssignments.get(c.id)||a.code)!==a.code);
   const entryMetrics=x=>metrics([{c:x.c}],JSON.stringify(['account',x.c.id]));
@@ -16039,7 +16041,7 @@ function paperRows(){
    const label=changed?'کاربرگ '+a.title+' — شامل حساب‌های جابه‌جا‌شده':a.title,account=row(label,base,'',a.code,'',calc,'major:'+a.code).replace(e(label),`<button type="button" class="mw-detail-open" data-mw-major-open title="مشاهده کاربرگ معین‌ها">${e(label)}</button>`);
    const add='<span class="mw-row-actions"><button type="button" data-mw-paper-choose title="انتخاب و انتقال حساب به این کاربرگ" aria-label="انتخاب و انتقال حساب به این کاربرگ">＋</button></span>';
    const total=row((changed?'جمع کاربرگ ':'جمع حساب کل ')+a.title,base,'mw-total','','',calc).replace('<td class="mw-description" colspan="3">','<td class="mw-description mw-paper-total-edit" colspan="3">').replace('</td>',add+'</td>');
-   return {title:'کاربرگ اصلی '+a.title+' — سطح کل',ref:'',rows:[account,total],summary:false};
+   return {title:'کاربرگ اصلی '+a.title+' در سطح کل',ref:'',rows:[account,total],summary:false};
   }
   const transferRows=rec=>classificationLegs(rec).flatMap(leg=>{const source=classificationAccount(leg.source);if(!source)return [];const side=leg.sourceSide==='D'?'C':'D',v=BigInt(leg.amount),signed=side==='D'?v:-v,values=Array(10).fill(null);values[rec.period==='prior'?(side==='D'?7:8):(side==='D'?3:4)]=v;values[rec.period==='prior'?9:5]=signed;const detail={base:null,values,active:true,priorIssues:[],raw:{}};return [row(transferDetailLabel(rec,leg),null,'mw-transfer-detail',source.code,'',detail)];});
   const makeEntry=x=>{const id=JSON.stringify(['account',x.c.id]),m=entryMetrics(x),details=MW.classifications.flatMap(rec=>{const dst=classificationAccount(rec.destination);return dst&&dst.cIds.size===1&&dst.cIds.has(x.c.id)?transferRows(rec):[];});const title=assetEntryLabel(a,x),html=row(title,m.base,'',x.c.code,'',m,id).replace(e(title),`<button type="button" class="mw-detail-open" data-mw-detail="${e(x.c.id)}" title="مشاهده کاربرگ تفصیلی">${e(title)}</button>`);return [html,...details];};
@@ -16053,7 +16055,7 @@ function paperRows(){
   const total=entries.length&&!entries.some(({c})=>value(c)===null)?entries.reduce((n,{c})=>n+value(c),0n):null;
   const add='<span class="mw-row-actions"><button type="button" data-mw-paper-choose title="انتخاب و انتقال حساب به این کاربرگ" aria-label="انتخاب و انتقال حساب به این کاربرگ">＋</button></span>';
   rows.push(row(fixed&&!hasOther?'ارزش دفتری — مانده طبق دفتر':(changed?'جمع کاربرگ ':'جمع حساب کل ')+a.title,total,'mw-total','','',addGroupClassifications(sumMetrics(entries.map(entryMetrics)),a.code)).replace('<td class="mw-description" colspan="3">','<td class="mw-description mw-paper-total-edit" colspan="3">').replace('</td>',add+'</td>'));
-  return {title:'کاربرگ اصلی '+a.title,ref:'',rows,summary:false};
+  return {title:'کاربرگ اصلی '+a.title+' در سطح معین',ref:'',rows,summary:false};
  }
  const s=summaries.find(x=>x.id===MW.view);if(!s)return null;const rows=summariesRows(s);let positionDifference=null;if(s.id==='A-70'||s.id==='A-71'){const other=summariesRows(summaries.find(x=>x.id===(s.id==='A-70'?'A-71':'A-70'))),assets=s.id==='A-70'?rows.totalFinal:other.totalFinal,liabilities=s.id==='A-71'?rows.totalFinal:other.totalFinal;if(assets!=null&&liabilities!=null)positionDifference=assets-liabilities;const ap=s.id==='A-70'?rows:other,lp=s.id==='A-71'?rows:other;const priorDifference=ap.totalPrior!=null||lp.totalPrior!=null?(ap.totalPrior??0n)-(lp.totalPrior??0n):null,priorFinalDifference=ap.totalPriorFinal!=null||lp.totalPriorFinal!=null?(ap.totalPriorFinal??0n)-(lp.totalPriorFinal??0n):null;return {title:s.title,ref:s.id,rows,links:[],summary:true,positionDifference,priorDifference,priorFinalDifference,virtualProfit:s.id==='A-71'?outstandingProfit(summaryData(statementModels().post)):null};}return {title:s.title,ref:s.id,rows,links:[],summary:true,positionDifference};
 }
