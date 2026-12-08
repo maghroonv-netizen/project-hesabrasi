@@ -2355,6 +2355,7 @@ body.meta-stage-active .wrap{display:none!important;}
   <section class="stage" data-stage="5"><div id="outputArea"></div></section>
 
   <!-- ================= ماژول ۲ : آنالیز و رسیدگی به حساب ================= -->
+  <section class="stage" data-stage="a1"><div id="anaNext"></div></section>
   <section class="stage" data-stage="a2"><div id="anaAccounts"></div></section>
   <section class="stage" data-stage="a5"><div id="anaOutput"></div></section>
 
@@ -2443,6 +2444,7 @@ const MODULE_STEPS={
     {n:'5', title:'پیش‌نمایش و نمونه‌گیری'}
   ],
   analysis:[
+    {n:'a1', title:'فایل سال مالی بعد'},
     {n:'a2', title:'انتخاب حساب'},
     {n:'a5', title:'کاربرگ حساب'}
   ],
@@ -2826,7 +2828,7 @@ function handleFile(file){
   ACCOUNT_LEVELS = []; SELECTED_BY_LEVEL = []; ACCOUNT_ROWS = []; WORKSHEET_ACCOUNTS = [];
   SHEET_OUT = []; ACTIVE_SHEET = 0; SAMP_TARGET=''; SAMP_CFG={m:'top',base:'d',tmode:'p',xfer:true}; SAMPLE_LEDGER_SORT={}; LAST_CFG=null;
   ANA.accounts=[]; ANA.pickerPath=[]; ANA.out=[]; ANA.active=0;
-  ANA.nextRows=[]; ANA.nextLoaded=false; ANA.nextName=''; ANA.followLoadToken=null;
+  ANA.nextRows=[]; ANA.nextLoaded=false; ANA.nextName=''; ANA.followLoadToken=null; ANA.nextDecision=null; ANA.nextDraft=null;
   ANA.materiality=null; ANA.periodLabel=''; ANA.finProvided=false;
   // بارگذاری همیشه به‌عنوان آماده‌سازی داده انجام می‌شود؛ نه ورود خودکار به ماژول نمونه‌گیری.
   CUR_MODULE='home'; CUR_STEP='1'; ENTRY.phase='upload';
@@ -4324,6 +4326,8 @@ const ANA = {
   nextRows:[],        // اسناد سال مالی بعد (اختیاری)
   nextLoaded:false,
   nextName:'',
+  nextDecision:null,  // فایل و نگاشت تأیید شده یا عبور بدون پیگیری
+  nextDraft:null,
   materiality:null,   // اهمیت — اگر کاربر وارد کند؛ خودمان نمی‌سازیم
   out:[],             // کاربرگ‌های ساخته‌شده
   active:0
@@ -4779,30 +4783,57 @@ function anaIssues(A){
 // ===================================================================
 
 // خواندن فایل Excel سال بعد با همان نگاشت ستون‌های فایل جاری، تا ستون‌ها هم‌تراز بمانند
-async function readWorkbookRows(file){
-  // Reuse the *confirmed* current-year mapping, matched by exact unique header,
-  // never by guessed column position or by the current year's document types.
-  const columns=CP_LAB_META.source===FULL_ROWS?CP_LAB_META.columns:[];
-  const required=['شماره سند','تاریخ','شرح سند','شرح ردیف','بدهکار','بستانکار',...ACCOUNT_LEVELS.flatMap(l=>[l.code,l.title])];
-  const chosen=columns.filter(c=>(c.effective||[]).some(f=>required.includes(f)));
-  if(required.some(f=>!chosen.some(c=>c.effective.includes(f))))throw Error('نگاشت تأییدشدهٔ ستون‌های لازم در فایل جاری کامل نیست.');
-  const wb=await auditReadWorkbookFile(file),candidates=[];
-  for(const name of wb.SheetNames){
-    const sheet=wb.Sheets[name];if(!sheet)continue;
-    const preview=await auditExtractSheetRows(sheet),headers=preview.headers.map(norm);
-    if(chosen.every(c=>headers.filter(h=>h===norm(c.header)).length===1))candidates.push({name,headers,data:wb._rawBytes?null:preview.dataRows});
+let anaNextFieldsSource=null,anaNextFieldsCache=[],anaNextAliases={};
+function anaNextFields(){
+ // Reuse aliases when multiple current-year fields were deliberately mapped
+ // to the same original column; don't invent extra next-year columns for them.
+ if(anaNextFieldsSource!==ACCOUNT_ROWS){
+  anaNextFieldsSource=ACCOUNT_ROWS;anaNextAliases={};
+  const active=ACCOUNT_LEVELS.flatMap(l=>[l.code,l.title]).filter(field=>ACCOUNT_ROWS.some(r=>String(r[field]??'').trim()!==''));
+  const candidates=[...new Set(['شماره سند','تاریخ','شرح سند','شرح ردیف','بدهکار','بستانکار',...active])];
+  const cols=CP_LAB_META.source===FULL_ROWS?CP_LAB_META.columns:[],byColumn=new Map();anaNextFieldsCache=[];
+  for(const field of candidates){
+   const col=cols.find(c=>(c.effective||[]).includes(field)),first=col&&byColumn.get(col.index);
+   if(first)anaNextAliases[field]=first;
+   anaNextFieldsCache.push(field);if(col&&!first)byColumn.set(col.index,field);
   }
-  if(candidates.length!==1)throw Error('یک برگه با همهٔ ستون‌های نگاشت‌شدهٔ فایل جاری لازم است؛ عنوان تکراری، ستون غایب یا چند برگهٔ منطبق قابل پذیرش نیست.');
-  const selected=candidates[0];let data=selected.data;
-  if(!data){const full=XLSX.read(wb._rawBytes,{type:'array',sheets:[selected.name],...AUDIT_XLSX_OPTS});data=(await auditExtractSheetRows(full.Sheets[selected.name])).dataRows;}
-  if(!data.length)throw Error('فایل سال بعد ردیف داده ندارد.');
-  const indices=chosen.map(c=>({index:selected.headers.indexOf(norm(c.header)),fields:c.effective.filter(f=>required.includes(f))}));
-  return data.map(row=>{const out={};for(const c of indices)for(const f of c.fields)out[f]=row[c.index]??'';return out;});
+ }
+ return anaNextFieldsCache;
+}
+function anaNextMappingDefaults(headers){
+ const fields=anaNextFields(),columns=CP_LAB_META.source===FULL_ROWS?CP_LAB_META.columns:[];
+ const mapping={};for(const field of fields){
+  const original=columns.find(c=>(c.effective||[]).includes(field));
+  // An alias can use its own next-year column if one is present; otherwise
+  // its explicit "same as" option mirrors the confirmed current mapping.
+  const target=norm(anaNextAliases[field]?field:(original?.header||field)),hits=headers.map((h,i)=>norm(h)===target?i:-1).filter(i=>i>=0);
+  mapping[field]=hits.length===1?hits[0]:(anaNextAliases[field]?-2:-1);
+ }return mapping;
+}
+function anaNextResolvedIndex(mapping,field){
+ const value=mapping[field];return value===-2&&anaNextAliases[field]?mapping[anaNextAliases[field]]:value;
 }
 
+function anaNextChange(data,name,decision){
+ ANA.followLoadToken=null;ANA.nextRows=data;ANA.nextLoaded=decision==='ready';ANA.nextName=name;ANA.nextDecision=decision;ANA.nextDraft=null;
+ for(const o of ANA.out){anaFollowInvalidateGenerated(o);delete o.followupWork;}
+}
+async function anaNextOpenSheet(draft,name){
+ if(!draft||!draft.names.includes(name))return;
+ draft.status='reading-sheet';draft.sheet=name;draft.error='';renderAnalysisNext();
+ try{
+  let parsed=draft.cache[name];
+  if(!parsed){const sheet=draft.bytes?XLSX.read(draft.bytes,{type:'array',sheets:[name],...AUDIT_XLSX_OPTS}).Sheets[name]:draft.wb.Sheets[name];parsed=await auditExtractSheetRows(sheet);draft.cache[name]=parsed;}
+  if(ANA.nextDraft!==draft||draft.source!==FULL_ROWS||draft.sheet!==name)return;
+  if(!parsed.headers.length||!parsed.dataRows.length)throw Error('در این برگه سرستون یا ردیف داده پیدا نشد.');
+  draft.headers=parsed.headers;draft.rows=parsed.dataRows;draft.mapping=anaNextMappingDefaults(parsed.headers);draft.status='mapping';
+ }catch(e){if(ANA.nextDraft!==draft)return;draft.status='error';draft.error=e.message||'خواندن برگه ممکن نشد.';}
+ if(CUR_MODULE==='analysis'&&CUR_STEP==='a1')renderAnalysisNext();
+}
 function analysisStepReady(n){
-  if(n==='a2') return true;
-  if(n==='a5') return ANA.out.length>0;
+  if(n==='a1') return true;
+  if(n==='a2') return ANA.nextDecision==='ready'||ANA.nextDecision==='skip';
+  if(n==='a5') return !!ANA.nextDecision&&ANA.out.length>0;
   return false;
 }
 
@@ -4837,37 +4868,35 @@ function renderAnalysisAccounts(){
   });
 }
 
-// ---- a3 : فایل سال مالی بعد (اختیاری) ----
+// First analysis step: the user can map a next-year ledger or skip it.
 function renderAnalysisNext(){
-  const el=document.getElementById('anaNext'); if(!el) return;
-  el.innerHTML=`
-   <div class="card">
-     <div class="card-h">پیگیری سال آتی</div>
-     <div class="card-b">
-       <p class="muted">این مرحله اختیاری است. بدون آن، بخش «پیگیری سال آتی» صریحاً اعلام می‌کند که اطلاعات کافی در اختیار نیست.</p>
-       <div class="row-btns">
-         <label class="btn-file">انتخاب فایل Excel سال بعد
-           <input type="file" id="anaNextFile" accept=".xlsx,.xls,.csv" hidden>
-         </label>
-         ${ANA.nextLoaded?`<button class="btn ghost" id="anaNextClear">حذف فایل سال بعد</button>`:''}
-       </div>
-       <div id="anaNextSt"></div>
-       ${ANA.nextLoaded? `<p class="ok small">بارگذاری‌شده: ${esc(ANA.nextName)} — ${fa(ANA.nextRows.length)} سطر</p>`:''}
-     </div>
-   </div>`;
-  const f=document.getElementById('anaNextFile');
-  if(f) f.addEventListener('change',e=>{
-    const file=e.target.files && e.target.files[0]; if(!file) return;
-    const st=document.getElementById('anaNextSt');
-    st.innerHTML='<p class="muted">در حال خواندن…</p>';
-    readWorkbookRows(file).then(rows=>{
-      if(!rows || !rows.length){ st.innerHTML='<p class="warn">سطری در این فایل یافت نشد.</p>'; return; }
-      ANA.nextRows=rows; ANA.nextLoaded=true; ANA.nextName=file.name;
-      ANA.out=[]; renderAnalysisNext(); renderStepper();
-    }).catch(err=>{ st.innerHTML=`<p class="warn">خواندن فایل ناموفق بود: ${esc(err.message||err)}</p>`; });
-  });
-  const c=document.getElementById('anaNextClear');
-  if(c) c.addEventListener('click',()=>{ ANA.nextRows=[]; ANA.nextLoaded=false; ANA.nextName=''; ANA.out=[]; renderAnalysisNext(); renderStepper(); });
+ const host=document.getElementById('anaNext');if(!host)return;
+ const d=ANA.nextDraft, fields=anaNextFields(),busy=d&&['reading','reading-sheet'].includes(d.status);
+ const header=(d&&d.status==='mapping')?d.headers:[], rows=(d&&d.status==='mapping')?d.rows:[];
+ const options=(field)=>'<option value="-1">— انتخاب ستون —</option>'+(anaNextAliases[field]?'<option value="-2" '+(d.mapping[field]===-2?'selected':'')+'>همان ستون '+esc(anaNextAliases[field])+'</option>':'')+header.map((h,i)=>'<option value="'+i+'" '+(d.mapping[field]===i?'selected':'')+'>'+esc(h||('ستون '+(i+1)))+' ('+fa(i+1)+')</option>').join('');
+ const mapped=header.length?`<h3>تعیین ستون‌های فایل سال مالی بعد</h3><p>برای هر فیلد، ستون مربوط به همان فایل را انتخاب و مقادیر نمونه را بررسی کنید؛ پیشنهادهای اولیه را حتماً بازبینی کنید.</p><div class="scrollx"><table class="tbl"><thead><tr><th>فیلد برنامه</th><th>ستون فایل سال بعد</th><th>نمونه از سه ردیف اول</th></tr></thead><tbody>${fields.map(field=>{const i=anaNextResolvedIndex(d.mapping,field);return `<tr><td>${esc(field)}</td><td><select data-ana-next-map="${esc(field)}">${options(field)}</select></td><td>${i>=0?rows.slice(0,3).map(r=>esc(String(r[i]??'')||'—')).join(' | '):'—'}</td></tr>`}).join('')}</tbody></table></div><button type="button" class="btn primary" id="anaNextConfirm">تأیید ستون‌ها و ادامه به انتخاب حساب</button>`:'';
+ host.innerHTML=`<section class="ana-workspace"><header class="ana-workspace-head"><div><div class="eyebrow">آنالیز و رسیدگی به حساب</div><h1>فایل سال مالی بعد</h1><p>برای پیگیری مانده، فایل اسناد سال مالی بعد را انتخاب و ستون‌های آن را تعیین کنید. این مرحله اختیاری است.</p></div></header><div class="card"><div class="card-b">
+ <label class="btn-file">انتخاب فایل Excel یا CSV سال مالی بعد<input type="file" id="anaNextFile" accept=".xlsx,.xls,.csv" hidden ${busy?'disabled':''}></label>
+ <button type="button" class="btn ghost" id="anaNextSkip">ادامه بدون پیگیری سال مالی بعد</button>
+ ${ANA.nextLoaded?`<p>فایل قبلاً تأییدشده: ${esc(ANA.nextName)} — ${fa(ANA.nextRows.length)} سطر</p><button type="button" class="btn" id="anaNextKeep">ادامه با فایل تأییدشده</button>`:''}
+ <p id="anaNextStatus" role="status">${esc(d?.error|| (busy?'در حال خواندن فایل…':d?'فایل انتخاب‌شده: '+d.name:'در صورت عبور، امکان اظهار نظر درباره پیگیری سال بعد وجود ندارد.'))}</p>
+ ${d&&d.names?.length>1?`<label>انتخاب برگه <select id="anaNextSheet"><option value="">— برگه را انتخاب کنید —</option>${d.names.map(n=>`<option value="${esc(n)}" ${d.sheet===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}${mapped}</div></div></section>`;
+ host.querySelector('#anaNextSkip').onclick=()=>{anaNextChange([],'','skip');gotoStep('a2');};
+ host.querySelector('#anaNextKeep')?.addEventListener('click',()=>{ANA.nextDraft=null;ANA.nextDecision='ready';gotoStep('a2');});
+ host.querySelector('#anaNextFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;
+  const draft={name:file.name,status:'reading',source:FULL_ROWS,cache:{},error:''};ANA.nextDraft=draft;ANA.nextDecision=null;renderAnalysisNext();renderStepper();
+  try{const wb=await auditReadWorkbookFile(file);if(ANA.nextDraft!==draft||FULL_ROWS!==draft.source)return;draft.wb=wb;draft.bytes=wb._rawBytes||null;draft.names=wb.SheetNames.slice();draft.status='choose-sheet';if(draft.names.length===1)await anaNextOpenSheet(draft,draft.names[0]);else if(CUR_MODULE==='analysis'&&CUR_STEP==='a1')renderAnalysisNext();}
+  catch(error){if(ANA.nextDraft!==draft)return;draft.status='error';draft.error=error.message||'خواندن فایل ناموفق بود.';if(CUR_MODULE==='analysis'&&CUR_STEP==='a1')renderAnalysisNext();}
+ };
+ host.querySelector('#anaNextSheet')?.addEventListener('change',e=>{if(e.target.value)anaNextOpenSheet(d,e.target.value);});
+ host.querySelectorAll('[data-ana-next-map]').forEach(select=>select.addEventListener('change',()=>{d.mapping[select.dataset.anaNextMap]=Number(select.value);renderAnalysisNext();}));
+ host.querySelector('#anaNextConfirm')?.addEventListener('click',()=>{try{
+  if(ANA.nextDraft!==d||d.source!==FULL_ROWS)throw Error('فایل اصلی یا فایل سال بعد تغییر کرده است؛ دوباره انتخاب کنید.');
+  const indices=fields.map(field=>anaNextResolvedIndex(d.mapping,field));if(indices.some(i=>!Number.isInteger(i)||i<0||i>=d.headers.length))throw Error('تمام فیلدهای لازم را به ستون‌های فایل سال بعد متصل کنید.');
+  const explicit=fields.map((field,i)=>d.mapping[field]===-2?null:indices[i]).filter(i=>i!==null);if(new Set(explicit).size!==explicit.length)throw Error('انتخاب تکراری ستون را اصلاح کنید؛ برای فیلدهای مرتبط از گزینهٔ «همان ستون» استفاده کنید.');
+  const result=d.rows.map(row=>{const out={};fields.forEach((field,i)=>{out[field]=row[indices[i]]??'';});return out;});
+  anaNextChange(result,d.name,'ready');gotoStep('a2');
+ }catch(error){host.querySelector('#anaNextStatus').textContent=error.message;}});
 }
 
 // ---- a4 : پارامترها ----
@@ -4952,7 +4981,8 @@ function anaPaintSheet(){
   const host=document.getElementById('anaSheet'),o=ANA.out[ANA.active];if(o)o.unitMode='rial';if(host&&o)auditTemplatePaint(o,host);
 }
 function onAnalysisModuleEnter(){
-  if(CUR_STEP==='a2') renderAnalysisAccounts();
+  if(CUR_STEP==='a1') renderAnalysisNext();
+  else if(CUR_STEP==='a2') renderAnalysisAccounts();
   else if(CUR_STEP==='a5') renderAnalysisOutput();
 }
 
@@ -5017,7 +5047,7 @@ function anaFollowRender(){
  let f=null;try{if(ANA.nextLoaded&&state.openingDoc)f=anaFollowFacts(o,state.openingDoc,state.closingDocs);}catch(e){state.factError=e.message;}
  if(f)state.factError='';
  const rows=f?f.movement.filter(r=>r.eligible>0):[];
- host.innerHTML=`<div class="ana-model-rerun-bar" style="display:block"><b>پیگیری مانده در سال مالی بعد</b><p>فایل اسناد سال بعد را با همان ستون‌های فایل جاری بارگذاری کنید. شماره سند افتتاحیه همان سال لازم است؛ انتخاب حساب دقیقاً با کد و عنوان انجام می‌شود. با تغییر فایل، متن قبلی کاربرگ خودکار پاک نمی‌شود و باید مجدداً بررسی شود.</p><label class="btn-file">انتخاب فایل سال بعد<input type="file" id="anaFollowFile" accept=".xlsx,.xls,.csv" hidden ${state.busy?'disabled':''}></label> ${ANA.nextLoaded?'<button type="button" id="anaFollowClear" '+(state.busy?'disabled':'')+'>حذف فایل</button>':''}<p>${loaded}</p>
+ host.innerHTML=`<div class="ana-model-rerun-bar" style="display:block"><b>پیگیری مانده در سال مالی بعد</b><p>${loaded}</p><p>${ANA.nextLoaded?'فایل و ستون‌ها پیش از انتخاب حساب تأیید شده‌اند؛ شماره سند افتتاحیه سال بعد را وارد کنید.':'برای پیگیری با اسناد، به مرحلهٔ «فایل سال مالی بعد» بازگردید.'}</p>
  <label>شماره سند افتتاحیه سال بعد <input id="anaFollowOpening" value="${esc(state.openingDoc)}" ${state.busy?'disabled':''}></label> <label>شماره اسناد اختتامیه / بستن سال بعد (در صورت وجود، جدا با ویرگول) <input id="anaFollowClosing" value="${esc(state.closingDocs||'')}" ${state.busy?'disabled':''}></label> <button type="button" id="anaFollowCheck" ${state.busy?'disabled':''}>بررسی مانده و گردش</button>
  <button type="button" id="anaFollowInsufficient" ${state.busy?'disabled':''}>درج محدودیت اطلاعات در کاربرگ</button><p role="status">${esc(state.error||state.factError||'')}</p>${f?`<p>مانده پایان سال رسیدگی: ${esc(reportNumber(f.base))}؛ مانده پس از گردش‌های سال بعد: ${esc(reportNumber(f.end))} ریال (بدهکار مثبت و بستانکار منفی).</p><p>جدول تأیید فقط ردیف‌های سمت کاهنده را نشان می‌دهد، ولی هوش مصنوعی کل گردش سال بعد را بررسی می‌کند. حرکت سمت مخالف به‌تنهایی اثبات تسویه یا وصول مانده قبلی نیست. پیشنهاد AI را با سند پشتیبان بررسی و صرفاً مبلغ مرتبط با مانده قبلی را تأیید کنید.</p><label>ماهیت حساب برای بررسی AI <select id="anaFollowNature"><option value="unknown" ${state.accountNature==='unknown'?'selected':''}>نامشخص / سایر</option><option value="receivable" ${state.accountNature==='receivable'?'selected':''}>دریافتنی</option><option value="payable" ${state.accountNature==='payable'?'selected':''}>پرداختنی</option></select></label>
  <button type="button" id="anaFollowAI" ${state.busy||!rows.length?'disabled':''}>${state.busy?'در حال بررسی هوش مصنوعی…':'پیشنهاد ردیف‌های قابل پیگیری با هوش مصنوعی'}</button><p>برای پیشنهاد، عنوان و شرح ماهیت حساب و شرح، تاریخ، شماره و مبلغ همهٔ گردش‌های حساب در سال بعد به سرویس هوش مصنوعی انتخاب‌شده ارسال می‌شود و ممکن است هزینه داشته باشد؛ پیش از ارسال، محرمانگی را بررسی کنید.</p>
@@ -5025,10 +5055,8 @@ function anaFollowRender(){
  <label>نحوه بیان اقلام تأییدشده <select id="anaFollowKind"><option value="settlement">تسویه</option><option value="receipt">وصول</option><option value="payment">پرداخت</option></select></label>
  <label><input type="checkbox" id="anaFollowVerify"> فایل شامل گردش کامل دورهٔ مورد بررسی در سال بعد است و ردیف‌های انتخاب‌شده و مبالغشان واقعاً به مانده پایان سال رسیدگی مربوط‌اند.</label>
  <label><input type="checkbox" id="anaFollowComplete"> با بررسی تمام اسناد، مبلغ باقیماندهٔ مانده سنواتی دقیقاً برابر مانده ابتدای دوره منهای اقلام تأییدشده است؛ انتقال، برگشت یا اصلاح دیگری مرتبط با آن وجود ندارد.</label><button type="button" id="anaFollowApply" ${state.busy?'disabled':''}>درج متن پیگیری در کاربرگ</button>`:''}</div>`;
- host.querySelector('#anaFollowFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;const token={},source=FULL_ROWS;ANA.followLoadToken=token;state.busy=true;state.error='';anaFollowRender();try{const data=await readWorkbookRows(file);if(ANA.followLoadToken!==token||FULL_ROWS!==source)return;ANA.nextRows=data;ANA.nextLoaded=true;ANA.nextName=file.name;for(const x of ANA.out){anaFollowInvalidateGenerated(x);if(x.followupWork)x.followupWork={openingDoc:'',closingDocs:'',accountNature:'unknown',suggested:null,error:'',busy:false};}if(ANA.out[ANA.active]){anaPaintSheet();anaFollowRender();}}catch(error){if(ANA.followLoadToken===token){state.error=error.message;state.busy=false;anaFollowRender();}}};
  host.querySelector('#anaFollowInsufficient').onclick=()=>{anaFollowWrite(o,anaFollowDefaultText());};
  host.querySelector('#anaFollowNature')?.addEventListener('change',e=>{state.accountNature=e.target.value;state.suggested=null;});
- host.querySelector('#anaFollowClear')?.addEventListener('click',()=>{ANA.followLoadToken=null;ANA.nextLoaded=false;ANA.nextRows=[];ANA.nextName='';for(const x of ANA.out){anaFollowInvalidateGenerated(x);delete x.followupWork;}anaPaintSheet();anaFollowRender();});
  for(const input of [host.querySelector('#anaFollowOpening'),host.querySelector('#anaFollowClosing')])input.oninput=()=>{for(const id of ['anaFollowAI','anaFollowApply']){const b=host.querySelector('#'+id);if(b)b.disabled=true;}const v=host.querySelector('#anaFollowVerify');if(v)v.checked=false;};
  host.querySelector('#anaFollowCheck').onclick=()=>{const openingDoc=host.querySelector('#anaFollowOpening').value.trim(),closingDocs=host.querySelector('#anaFollowClosing').value.trim();if(openingDoc!==state.openingDoc||closingDocs!==state.closingDocs){anaFollowInvalidateGenerated(o);anaPaintSheet();}state.openingDoc=openingDoc;state.closingDocs=closingDocs;state.suggested=null;state.error='';state.factError='';anaFollowRender();};
  host.querySelector('#anaFollowAI')?.addEventListener('click',async()=>{if(!f||state.busy)return;const snapshot=ANA.nextRows,index=ANA.active;state.accountNature=host.querySelector('#anaFollowNature').value;state.busy=true;state.error='';anaFollowRender();try{
