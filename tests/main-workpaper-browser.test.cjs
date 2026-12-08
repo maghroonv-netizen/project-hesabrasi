@@ -391,8 +391,8 @@ test("summary arithmetic is signed partial ledger data and invalid entries propa
     assert.equal(await page.locator('#mwPreview .mw-summary-note, #mwPreview .mw-balance-print').count(),0);
     assert.equal(await page.locator('#mwPrint').isEnabled(),true);
     await page.locator('[data-mw-view="A-73"]').click();
-    assert.equal(await amount('جمع مانده دفتر سود و زیان'),'500');
-    assert.equal(await amount('جمع مانده دفتر سود و زیان جامع'),'530');
+    assert.equal(await amount('سود (زیان) خالص سال'),'500');
+    assert.equal(await amount('سود (زیان) جامع'),'530');
     assert.equal(await page.locator('#mwPrint').isEnabled(),true);
     const count=await page.locator('#mwPreview .mw-paper').count();
     await page.evaluate(()=>{window.print=()=>{};});await page.locator('#mwPrint').click();
@@ -471,7 +471,7 @@ test("all A-family sheets use the A-70 layout and produce complete PDFs", {skip:
   const browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
   try {
     const {page,context,errors}=await setup(browser);
-    for(const [id,terms] of [['A-70',['دارایی‌های غیرجاری','دارایی‌های جاری']],['A-71',['حقوق مالکانه','بدهی‌های غیرجاری','بدهی‌های جاری']],['A-72',['عملیات در حال تداوم','سود / زیان خالص']],['A-73',['سود و زیان جامع','جمع مانده دفتر']]]){
+    for(const [id,terms] of [['A-70',['دارایی‌های غیرجاری','دارایی‌های جاری']],['A-71',['حقوق مالکانه','بدهی‌های غیرجاری','بدهی‌های جاری']],['A-72',['عملیات در حال تداوم','سود / زیان خالص']],['A-73',['سود و زیان جامع','سود (زیان) جامع']]]){
       await page.locator(`[data-mw-view="${id}"]`).click();
       const pages=page.locator('#mwPreview .mw-paper');
       const count=await pages.count();assert(count>=1);

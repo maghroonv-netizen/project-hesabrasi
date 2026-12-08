@@ -81,7 +81,12 @@ async function bodyFor(req) {
   }
   return Buffer.concat(chunks);
 }
-export function createLocalProxy({fetchImpl = fetch} = {}) {
+export function createLocalProxy({fetchImpl = fetch, iranrouterApiKey = process.env.IRANROUTER_API_KEY || ''} = {}) {
+  // Only this fixed IranRouter route may use the optional server-held credential.
+  // An example placeholder is deliberately treated as unconfigured.
+  const candidate = String(iranrouterApiKey || '').trim();
+  if (candidate && candidate !== 'ir-your-key-here' && !/^ir-[\x21-\x7e]{1,4093}$/.test(candidate)) throw new Error('Invalid IRANROUTER_API_KEY format');
+  const iranKey = candidate === 'ir-your-key-here' ? '' : candidate;
   return http.createServer(async (req, res) => {
     try {
       if (!trustedRequest(req)) return error(res, 403, 'Local access only.');
@@ -96,6 +101,7 @@ export function createLocalProxy({fetchImpl = fetch} = {}) {
         if (!target) return error(res, 404, 'Unsupported operation.');
         const headers = {};
         for (const name of forwardedHeaders) if (req.headers[name]) headers[name] = req.headers[name];
+        if (id === 'iranrouter' && iranKey) headers.authorization = 'Bearer ' + iranKey;
         if (action === 'chat' && !/^application\/json(?:\s*;|$)/i.test(headers['content-type'] || '')) return error(res, 415, 'JSON required.');
         const body = action === 'chat' ? await bodyFor(req) : undefined;
         const abort = AbortSignal.timeout(125000);
@@ -115,7 +121,7 @@ export function createLocalProxy({fetchImpl = fetch} = {}) {
       else if (u.pathname === '/assets/fonts/Vazirmatn-variable.woff2') { filename = 'assets/fonts/Vazirmatn-variable.woff2'; mime = 'font/woff2'; }
       else return error(res, 404, 'Not found.');
       let content = await readFile(path.join(root, filename));
-      if (filename === 'audit-google-auto.html') content = Buffer.from(content.toString('utf8').replace('<head>', '<head><script>window.HESABRASI_AI_PROXY=true;</script>'));
+      if (filename === 'audit-google-auto.html') content = Buffer.from(content.toString('utf8').replace('<head>', '<head><script>window.HESABRASI_AI_PROXY=true;' + (iranKey ? 'window.HESABRASI_IRANROUTER_SERVER_KEY=true;' : '') + '</script>'));
       res.writeHead(200, {'content-type':mime, 'cache-control':'no-store', 'x-content-type-options':'nosniff'});
       res.end(req.method === 'HEAD' ? undefined : content);
     } catch (err) {
