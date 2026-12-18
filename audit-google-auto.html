@@ -2322,6 +2322,107 @@ body.meta-stage-active .wrap{display:none!important;}
 @media(max-width:600px){.year-entry-heading,.year-entry-footer{flex-direction:column;align-items:stretch}.year-entry-private{align-self:flex-start}.year-upload-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.year-upload-tile{padding:10px;gap:9px}.year-tile-heading{flex-wrap:wrap}.year-tile-heading h2{font-size:.82rem}#moduleHome .year-upload-tile .drop{min-height:175px;padding:10px 6px}.year-upload-tile .upload-icon{width:39px;height:39px}.year-upload-tile .drop .sub2{font-size:.66rem}.year-missing-notice{grid-template-columns:1fr auto;gap:4px}.year-missing-notice span{grid-column:1;grid-row:2}.year-missing-notice b{grid-column:2;grid-row:1 / span 2}}
 @media(max-width:360px){.year-upload-grid{grid-template-columns:1fr}}
 
+
+/* Application chrome only: worksheet, export and print styling are deliberately untouched. */
+@media screen {
+  body { background:#eef2f2; }
+  #appVersionBar, #projectMeta, #moduleHome, .topbar {
+    --accent:#155d5d; --accent-ink:#fff; --bg:#eef2f2; --panel:#fff;
+    --ink:#213536; --muted:#627575; --line:#d3dddd;
+    --surface-soft:#f5f8f8; --ok:#176a57; --ok-bg:#e8f4ef;
+  }
+  #appVersionBar {max-width:none!important;padding:10px 24px!important;background:#fff!important;border-bottom:1px solid #d3dddd;color:#213536!important}
+  #importStoragePanel {display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:7px 24px!important;background:#f7f9f9!important;border-color:#d3dddd!important;color:#405b59;font-size:.72rem!important}
+  #importStoragePanel button {font:inherit;min-height:30px;padding:3px 9px;border:1px solid #cbd8d7;border-radius:2px;background:#fff;color:#155d5d;cursor:pointer}
+  #importStoragePanel button:hover {border-color:#155d5d;background:#eef7f5}
+  #importStoragePanel button[hidden] {display:none}
+  #appVersionBar .brand-mark {width:30px;height:30px;border-radius:2px;background:#155d5d}
+  #appVersionBar .brand-mark svg {width:19px;height:19px}
+  #appVersionBar .brand-lockup b {font-size:.9rem}
+  #appVersionBar .brand-lockup small, #appVersionBar .version-label {display:none}
+  #projectMeta {max-width:1060px!important;margin:24px auto 40px!important;border-radius:2px!important;box-shadow:none}
+  #projectMeta .meta-intro {background:#155353;padding:25px 24px;color:#fff}
+  #projectMeta .meta-intro::before {display:none}
+  #projectMeta .meta-intro-main {margin:32px 0 24px}
+  #projectMeta .meta-intro h1 {font-size:1.25rem;letter-spacing:0;line-height:1.7;margin-bottom:8px}
+  #projectMeta .meta-intro-main p {font-size:.78rem}
+  #projectMeta .meta-side-note {padding-top:24px}
+  #projectMeta .meta-form {padding:28px 32px}
+  #projectMeta .meta-form-heading {padding-bottom:15px;margin-bottom:18px}
+  #projectMeta .meta-form h2 {font-size:1.2rem;letter-spacing:0}
+  #projectMeta .meta-fields {gap:14px 16px}
+  #projectMeta .meta-fields input {height:41px;border-radius:2px!important;background:#fff!important}
+  #projectMeta .meta-note {margin-top:18px;padding:10px 12px;border:1px solid var(--line);border-radius:2px}
+  #projectMeta #metaContinue {min-height:40px;border-radius:2px;background:var(--accent);color:var(--accent-ink);padding:8px 16px}
+  .wrap {max-width:1600px;padding:0 24px 24px}
+  .topbar {margin-bottom:16px;padding:5px 0 0;background:#eef2f2;gap:5px 9px}
+  .topbar h1 {display:none}
+  .topbar .modbar {flex:1 0 100%;order:1;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0;border-bottom:1px solid var(--line)}
+  .topbar .modbar[hidden],.topbar .stepper[hidden] {display:none!important}
+  .topbar .mod {border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 14px;min-height:40px;background:transparent;color:var(--muted);box-shadow:none}
+  .topbar .mod .mod-ic {display:none}
+  .topbar .mod:hover {background:#e3eeee;color:#155d5d}
+  .topbar .mod.active,.topbar .mod.active:hover {background:#fff;color:#155d5d;border-bottom-color:#155d5d}
+  .topbar #routerPanel {order:2;margin-inline-start:0}
+  .topbar #usageOpen {order:3}
+  .topbar .topbar-tools {order:4;margin-inline-start:auto;flex-wrap:wrap}
+  .topbar .stepper {order:5;flex:1 0 100%;gap:4px 18px}
+  .topbar .theme-btn,.topbar .back-top-btn,.topbar .back-top-btn:not(:disabled),.topbar #usageOpen,.topbar #editProjectMeta,.topbar .router-mini>summary {border-radius:2px;min-height:36px;background:#fff}
+  .topbar .stepper .step.active {color:#155d5d;border-bottom-color:#155d5d}
+  .topbar .stepper .step.active i {background:#155d5d;color:#fff}
+  #moduleHome {min-width:0}
+  #moduleHome h1 {font-size:1.25rem;letter-spacing:0}
+  #moduleHome .sub {font-size:.82rem;margin-bottom:15px}
+  #moduleHome .entry-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:10px;border:1px solid var(--line);background:var(--panel)}
+  #moduleHome .entry-tile {width:100%;min-height:64px;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;gap:1px 12px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:right;transform:none}
+  #moduleHome .entry-tile:last-child {border-bottom:0}
+  #moduleHome .entry-tile:hover:not(:disabled) {background:var(--surface-soft);transform:none;box-shadow:none}
+  #moduleHome .entry-tile .et-ic {grid-column:1;grid-row:1 / span 2;width:32px;height:32px;display:grid;place-items:center;border-radius:2px;background:#e8f2f1;color:#155d5d;font-size:20px}
+  #moduleHome .entry-tile .et-ic svg {width:20px;height:20px}
+  #moduleHome .entry-tile .et-nm {grid-column:2;font-size:.86rem;color:var(--ink)}
+  #moduleHome .entry-tile .et-ds {grid-column:2;font-size:.73rem;color:var(--muted);line-height:1.7;max-width:none}
+  #moduleHome .year-entry-heading {margin:6px 0 14px}
+  #moduleHome .year-entry-private,#moduleHome .year-upload-tile,#moduleHome .year-tile-badge,#moduleHome .year-upload-tile .drop,#moduleHome .year-missing-notice {border-radius:2px;box-shadow:none}
+  #moduleHome .year-upload-tile {padding:12px;gap:9px}
+  #moduleHome .year-upload-tile .drop {min-height:155px;padding:10px}
+  #moduleHome .btn,#moduleHome button.confirm,#moduleHome .entry-back {border-radius:2px}
+  #moduleHome .btn.primary,#moduleHome button.confirm {background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  @media(max-width:700px) {
+    #appVersionBar {padding:8px 12px!important}
+    #projectMeta {margin:12px!important}
+    #projectMeta .meta-intro {padding:16px}
+    #projectMeta .meta-intro-main {margin:12px 0}
+    #projectMeta .meta-form {padding:20px 16px}
+    .wrap {padding:0 12px 20px}
+    .topbar .topbar-tools {margin-inline-start:0}
+    .topbar .modbar,.topbar .stepper {flex-wrap:nowrap;overflow-x:auto}
+    #moduleHome .entry-tile {min-height:60px;padding:10px}
+  }
+  @media (prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) body {background:#151e1e}
+    :root:not([data-theme="light"]) #appVersionBar,:root:not([data-theme="light"]) #projectMeta,:root:not([data-theme="light"]) #moduleHome,:root:not([data-theme="light"]) .topbar {--accent:#82bdb5;--accent-ink:#13211f;--bg:#151e1e;--panel:#202d2c;--ink:#e7efed;--muted:#afc0bd;--line:#40504d;--surface-soft:#293936;--ok:#83c9ad;--ok-bg:#233d34}
+    :root:not([data-theme="light"]) #appVersionBar {background:#202d2c!important;color:#e7efed!important;border-color:#40504d}
+    :root:not([data-theme="light"]) .topbar {background:#151e1e}
+    :root:not([data-theme="light"]) .topbar .mod.active,:root:not([data-theme="light"]) .topbar .theme-btn,:root:not([data-theme="light"]) .topbar .back-top-btn,:root:not([data-theme="light"]) .topbar #usageOpen,:root:not([data-theme="light"]) .topbar #editProjectMeta,:root:not([data-theme="light"]) .topbar .router-mini>summary {background:#202d2c;color:#e7efed}
+    :root:not([data-theme="light"]) .topbar .mod:hover {background:#293936;color:#e7efed}
+    :root:not([data-theme="light"]) #projectMeta .meta-fields input {background:#202d2c!important}
+    :root:not([data-theme="light"]) #moduleHome .entry-tile .et-ic {background:#294440;color:#a8dad1}
+  }
+  :root[data-theme="dark"] body {background:#151e1e}
+  :root[data-theme="dark"] #appVersionBar,:root[data-theme="dark"] #projectMeta,:root[data-theme="dark"] #moduleHome,:root[data-theme="dark"] .topbar {--accent:#82bdb5;--accent-ink:#13211f;--bg:#151e1e;--panel:#202d2c;--ink:#e7efed;--muted:#afc0bd;--line:#40504d;--surface-soft:#293936;--ok:#83c9ad;--ok-bg:#233d34}
+  :root[data-theme="dark"] #importStoragePanel {background:#202d2c!important;color:#d6e4e1;border-color:#40504d!important}
+  :root[data-theme="dark"] #importStoragePanel button {background:#293936;color:#c6e6df;border-color:#536b66}
+  @media (prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) #importStoragePanel {background:#202d2c!important;color:#d6e4e1;border-color:#40504d!important}
+    :root:not([data-theme="light"]) #importStoragePanel button {background:#293936;color:#c6e6df;border-color:#536b66}
+  }
+  :root[data-theme="dark"] #appVersionBar {background:#202d2c!important;color:#e7efed!important;border-color:#40504d}
+  :root[data-theme="dark"] .topbar {background:#151e1e}
+  :root[data-theme="dark"] .topbar .mod.active,:root[data-theme="dark"] .topbar .theme-btn,:root[data-theme="dark"] .topbar .back-top-btn,:root[data-theme="dark"] .topbar #usageOpen,:root[data-theme="dark"] .topbar #editProjectMeta,:root[data-theme="dark"] .topbar .router-mini>summary {background:#202d2c;color:#e7efed}
+  :root[data-theme="dark"] .topbar .mod:hover {background:#293936;color:#e7efed}
+  :root[data-theme="dark"] #projectMeta .meta-fields input {background:#202d2c!important}
+  :root[data-theme="dark"] #moduleHome .entry-tile .et-ic {background:#294440;color:#a8dad1}
+}
 </style>
 </head>
 <body class="meta-stage-active">
@@ -2330,7 +2431,7 @@ body.meta-stage-active .wrap{display:none!important;}
 <section id="projectMeta" dir="rtl" aria-labelledby="projectMetaTitle">
   <aside class="meta-intro">
     <span class="meta-kicker"><span class="meta-kicker-dot"></span> شروع یک پرونده</span>
-    <div class="meta-intro-main"><span class="meta-number" aria-hidden="true">۰۱</span><h1>رسیدگی دقیق،<br>از اینجا شروع می‌شود.</h1><p>مشخصات پرونده را وارد کنید تا کاربرگ‌های شما با اطلاعات درست آماده شوند.</p></div>
+    <div class="meta-intro-main"><span class="meta-number" aria-hidden="true">۰۱</span><h1>پرونده حسابرسی</h1><p>مشخصات پرونده را وارد کنید.</p></div>
     <div class="meta-path" aria-label="مراحل شروع"><div class="meta-path-row is-current"><span>۰۱</span><b>مشخصات پرونده</b><small>مرحلهٔ فعلی</small></div><div class="meta-path-row"><span>۰۲</span><b>بارگذاری فایل</b></div><div class="meta-path-row"><span>۰۳</span><b>انتخاب ماژول</b></div></div>
     <p class="meta-side-note">محیط کاری برای رسیدگی، تحلیل و تهیهٔ کاربرگ</p>
   </aside>
@@ -2344,7 +2445,7 @@ body.meta-stage-active .wrap{display:none!important;}
       <label>بررسی‌کننده <span class="field-optional">اختیاری</span><input id="metaRev" data-project-cfg="rev" placeholder="نام بررسی‌کننده"></label>
     </div>
     <div class="meta-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><p>فقط نام واحد ضروری است. سال مالی و تاریخ تهیه، در صورت خالی‌بودن، در خروجی نیز خالی می‌مانند. اطلاعات این صفحه با تازه‌سازی از بین می‌روند.</p></div>
-    <div class="meta-actions"><p id="metaStatus" role="status">تغییرات بدون نیاز به دکمهٔ ذخیره اعمال می‌شوند.</p><button type="button" class="confirm" id="metaContinue">تأیید اطلاعات و ادامه به بارگذاری فایل <span aria-hidden="true">←</span></button></div>
+    <div class="meta-actions"><p id="metaStatus" role="status">تغییرات بدون نیاز به دکمهٔ ذخیره اعمال می‌شوند.</p><button type="button" class="confirm" id="metaContinue">ادامه <span aria-hidden="true">←</span></button></div>
   </div>
 </section>
 
@@ -2552,14 +2653,13 @@ function entryReady(){
     <h1>انتخاب ماژول کار</h1>
     <p class="sub">فایل اکسل آماده است. هیچ ماژولی خودکار اجرا نمی‌شود؛ برای شروع، یکی از ماژول‌های زیر را خودتان انتخاب کنید.</p>
     <div id="missingYearNotice"></div>
-    ${['sample','analysis','mainWorkpaper'].some(auditFractionAffected)?'<div role="status" class="card" id="decimalCalculationNotice">به دلیل مبالغ اعشاری در فایل‌های تأییدشده، بخش‌های مشخص‌شده تا پشتیبانی دقیق از اعشار غیرفعال‌اند.</div>':''}
     <div class="entry-grid">
-      <button type="button" class="entry-tile" data-open="sample" ${auditFractionAffected('sample')?'disabled aria-describedby="decimalCalculationNotice"':''}>
+      <button type="button" class="entry-tile" data-open="sample">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span>
         <span class="et-nm">کاربرگ نمونه‌گیری</span>
         <span class="et-ds">انتخاب جامعه، تعیین نمونه و تهیه‌ی کاربرگ نمونه‌گیری اسناد</span>
       </button>
-      <button type="button" class="entry-tile" data-open="analysis" ${auditFractionAffected('analysis')?'disabled aria-describedby="decimalCalculationNotice"':''}>
+      <button type="button" class="entry-tile" data-open="analysis">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg></span>
         <span class="et-nm">آنالیز و رسیدگی به حساب</span>
         <span class="et-ds">تعیین ماهیت حساب، آنالیز گردش و تهیه‌ی کاربرگ رسیدگی</span>
@@ -2569,7 +2669,7 @@ function entryReady(){
         <span class="et-nm">اقلام سنواتی و راکد</span>
         <span class="et-ds">بررسی مانده‌ها و گردش سالانه، تصمیم درباره تهاتر و تهیه کاربرگ راکد و سنواتی</span>
       </button>
-      <button type="button" class="entry-tile" data-open="mainWorkpaper" ${auditFractionAffected('mainWorkpaper')?'disabled aria-describedby="decimalCalculationNotice"':''}>
+      <button type="button" class="entry-tile" data-open="mainWorkpaper">
         <span class="et-ic" aria-hidden="true">▤</span><span class="et-nm">کاربرگ‌های اصلی</span>
         <span class="et-ds">کاربرگ هر حساب کل و پیش‌نمایش ارتباط با A-70 تا A-73</span>
       </button>
@@ -2732,7 +2832,7 @@ function renderModbar(){
     return `<button type="button" class="mod ${on?'active':''}" data-mod="${m.id}">`
       +`<span class="mod-ic">${m.icon}</span><span class="mod-tx">${m.name}</span></button>`;
   }).join('') + `<button type="button" class="mod home ${CUR_MODULE==='home'?'active':''}" `
-    +`data-mod="home" title="بازگشت به فهرست ماژول‌ها">🏠 فهرست ماژول‌ها</button>`;
+    +`data-mod="home" title="بازگشت به فهرست ماژول‌ها">فهرست ماژول‌ها</button>`;
   bar.querySelectorAll('[data-mod]').forEach(b=>
     b.addEventListener('click',()=>gotoModule(b.dataset.mod)));
 }
@@ -3033,6 +3133,17 @@ function auditDecimalEqual(a,b){const scale=Math.max(a.scale,b.scale);return a.v
 function auditDecimalCompare(a,b){const d=auditDecimalSubtract(a,b);return d.value<0n?-1:d.value>0n?1:0;}
 function auditDecimalFormat(a){const neg=a.value<0n,abs=neg?-a.value:a.value,base=auditDecimalPow(a.scale),whole=(abs/base).toLocaleString('fa-IR');let fraction=a.scale?(abs%base).toString().padStart(a.scale,'0').replace(/0+$/,''):'';fraction=fraction.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);return (neg?'−':'')+whole+(fraction?'٫'+fraction:'');}
 function auditDecimalSubtract(a,b){return auditDecimalAdd(a,{value:-b.value,scale:b.scale});}
+// Preserve decimal values when passing financial amounts through DOM data attributes.
+function auditDecimalRequired(value){
+ const amount=value&&typeof value==='object'&&typeof value.value==='bigint'&&Number.isInteger(value.scale)?{ok:true,...value}:auditDecimalParse(value);
+ if(!amount.ok)throw Error('مبلغ نامعتبر است؛ محاسبه متوقف شد.');
+ return {value:amount.value,scale:amount.scale};
+}
+function auditDecimalRawString(amount){
+ const a=auditDecimalRequired(amount),negative=a.value<0n,abs=negative?-a.value:a.value,unit=auditDecimalPow(a.scale);
+ return (negative?'-':'')+(abs/unit).toString()+(a.scale?'.'+(abs%unit).toString().padStart(a.scale,'0'):'');
+}
+function auditDecimalSumRows(rows,field){return rows.reduce((sum,row)=>auditDecimalAdd(sum,auditDecimalRequired(row[field])),{value:0n,scale:0});}
 function auditWithinOne(a,b){const d=auditDecimalSubtract(a,b);return (d.value<0n?-d.value:d.value)<=auditDecimalPow(d.scale);}
 // Round only at presentation; the underlying amounts remain exact.
 function auditDecimalRoundedInteger(a){
@@ -3064,7 +3175,7 @@ function auditExactTrialBalance(rows,levels){
 }
 function auditContainsFraction(rows){return Array.isArray(rows)&&rows.some(r=>['بدهکار','بستانکار'].some(k=>{const n=auditDecimalParse(r[k]);return n.ok&&n.scale>0;}));}
 function auditFractionAffected(mid){
- const roles={sample:[],analysis:['next','prior'],mainWorkpaper:['prior']}[mid];
+ const roles={analysis:['next','prior'],mainWorkpaper:['prior']}[mid];
  return !!roles&&[FULL_ROWS,...roles.map(role=>SHARED_YEARS[role]?.rows)].some(auditContainsFraction);
 }
 // Validate the columns selected by the user at mapping confirmation; an
@@ -3814,8 +3925,27 @@ function selTop(docs,target,amt,capAtTarget=false){
 function selTopApprox(docs,target,amt,population){return selTop(docs,target,amt,true);}
 function sampleEventUnits(docs){
   let sourceIndex=0;
-  return docs.flatMap(d=>(d.rows||[]).map(row=>({doc:d.doc,rows:[row],debit:parseAmount(row['بدهکار']),credit:parseAmount(row['بستانکار']),sourceIndex:sourceIndex++})));
+  return docs.flatMap(d=>(d.rows||[]).map(row=>({doc:d.doc,rows:[row],debit:parseAmount(row['بدهکار']),credit:parseAmount(row['بستانکار']),debitExact:auditDecimalRequired(row['بدهکار']),creditExact:auditDecimalRequired(row['بستانکار']),sourceIndex:sourceIndex++})));
 }
+// Top-amount sampling compares exact decimal values, including the percentage
+// boundary; a fractional amount is never rounded before selection.
+function sampleExactTop(units,target,amount,capAtTarget=false){
+ const ordered=units.filter(x=>amount(x).value>0n).slice().sort((a,b)=>auditDecimalCompare(amount(b),amount(a)));
+ let total={value:0n,scale:0};const sel=[];
+ for(const item of ordered){
+  if(auditDecimalCompare(total,target)>=0)break;
+  const next=auditDecimalAdd(total,amount(item));
+  if(capAtTarget&&auditDecimalCompare(next,target)>0)break;
+  sel.push(item);total=next;
+ }
+ return {sel,sum:Number(auditDecimalRawString(total)),sumExact:total};
+}
+function sampleExactCoverage(sum,total){
+ if(total.value<=0n)return 0;
+ const scale=Math.max(sum.scale,total.scale),numerator=sum.value*auditDecimalPow(scale-sum.scale)*1000n,denominator=total.value*auditDecimalPow(scale-total.scale);
+ return Number(numerator/denominator)/10;
+}
+function sampleExactPercentTarget(total,percent){return {value:total.value*percent.value,scale:total.scale+percent.scale+2};}
 function sampleDateParts(value){
   const text=String(value??'').trim().replace(/[۰-۹٠-٩]/g,c=>{const a='۰۱۲۳۴۵۶۷۸۹'.indexOf(c);return String(a<0?'٠١٢٣٤٥٦٧٨٩'.indexOf(c):a);});
   const m=text.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
@@ -3835,10 +3965,16 @@ function sampleOrderedRows(sel){
   return sel.flatMap((d,di)=>(d.rows||[]).map((r,ri)=>({doc:d.doc,r,di,ri,sourceIndex:Number.isFinite(d.sourceIndex)?d.sourceIndex+ri:null}))).sort((a,b)=>sampleDateCompare(a.r['تاریخ'],b.r['تاریخ'])||sampleNaturalCompare(a.doc,b.doc)||(a.sourceIndex!==null&&b.sourceIndex!==null?a.sourceIndex-b.sourceIndex:0)||a.di-b.di||a.ri-b.ri);
 }
 function selMus(docs,n){
-  const amt=d=>d.debit+d.credit, total=docs.reduce((t,d)=>t+amt(d),0);
-  const chosen=new Set(); if(!total) return {sel:[]};
-  const step=total/n; let pos=Math.random()*step, cum=0;
-  docs.forEach(d=>{ cum+=amt(d); while(pos<cum){ chosen.add(d); pos+=step; } });
+  if(!Number.isSafeInteger(n)||n<=0)return {sel:[]};
+  const zero={value:0n,scale:0};
+  const weights=docs.map(d=>Array.isArray(d.rows)&&d.rows.length?d.rows.reduce((sum,row)=>auditDecimalAdd(sum,auditDecimalAdd(auditDecimalRequired(row['بدهکار']),auditDecimalRequired(row['بستانکار']))),zero):auditDecimalAdd(auditDecimalRequired(d.debit),auditDecimalRequired(d.credit)));
+  const scale=weights.reduce((m,w)=>Math.max(m,w.scale),0),scaled=weights.map(w=>w.value*auditDecimalPow(scale-w.scale)),total=scaled.reduce((a,b)=>a+b,0n);
+  const chosen=new Set();if(total<=0n)return {sel:[]};
+  // All comparisons are rational BigInt arithmetic. Randomness determines only
+  // the starting position, never the amounts or the sampling interval.
+  const randomRange=9007199254740992n,rand=BigInt(Math.floor(Math.random()*Number(randomRange))),denominator=BigInt(n)*randomRange;
+  let position=total*rand,cumulative=0n;
+  docs.forEach((doc,i)=>{cumulative+=scaled[i];while(position<cumulative*denominator){chosen.add(doc);position+=total*randomRange;}});
   return {sel:[...chosen]};
 }
 function selSys(docs,n){
@@ -3964,23 +4100,23 @@ function sheetHTML(w, sel, excludedRows=[]){
   const layout=samplePrintLayout(w),c=SHEET_CFG,n=Math.max(1,Math.min(15,Math.round(Number(c.ctrl)||10))),cpCtx=cpWorksheetContext(),SPAN=8+n;
   CP_REPORT.filled=0;CP_REPORT.blank=0;CP_REPORT.reasons={};
   const order=sampleOrderedRows(sel);
-  let sd=0,sc=0,k=0;
+  let sd={value:0n,scale:0},sc={value:0n,scale:0},k=0;
   const excludedSet=new Set(excludedRows);
   const body=order.map(({doc,r})=>{
-    const db=parseAmount(r['بدهکار']),cr=parseAmount(r['بستانکار']),excluded=excludedSet.has(r);sd+=db;sc+=cr;k++;
+    const db=auditDecimalRequired(r['بدهکار']),cr=auditDecimalRequired(r['بستانکار']),excluded=excludedSet.has(r);sd=auditDecimalAdd(sd,db);sc=auditDecimalAdd(sc,cr);k++;
     const desc=r['شرح سند']||r['شرح ردیف']||'';
     const sub=r['شرح ردیف']&&r['شرح ردیف']!==r['شرح سند']?`<div class="sub sample-desc-text">${esc(r['شرح ردیف'])}</div>`:'';
     const cp=cpWorksheetCell(r,cpCtx);
-    return `<tr class="item ${excluded?'sample-population-excluded':''}" data-sample-row="${k}" data-sample-debit="${db}" data-sample-credit="${cr}"><td class="sample-serial-cell"><span class="rownum">${faNum(k)}</span>${excluded?'<span class="sample-excluded-badge no-print">کنارگذاشته</span>':''}<button type="button" class="sample-row-remove no-print" data-sample-remove="${k}" title="حذف فقط همین رویداد از کاربرگ نمونه؛ ردیف‌های هم‌شماره باقی می‌مانند و فایل منبع تغییر نمی‌کند" aria-label="حذف رویداد ردیف ${faNum(k)} از کاربرگ نمونه">×</button></td><td class="num sample-voucher">${esc(sampleDisplayDigits(doc))}</td><td class="sample-date date"><span class="sample-date-text">${esc(sampleDisplayDigits(r['تاریخ']??''))}</span></td><td class="desc l"><div class="sample-desc-text">${esc(desc)}</div>${sub}</td><td class="cp l">${cp}</td><td class="ref"></td><td class="num dr">${db?fmt(db):''}</td><td class="num cr">${cr?fmt(cr):''}</td>${Array.from({length:n},()=>'<td class="ctl"></td>').join('')}</tr>`;
+    return `<tr class="item ${excluded?'sample-population-excluded':''}" data-sample-row="${k}" data-sample-debit="${auditDecimalRawString(db)}" data-sample-credit="${auditDecimalRawString(cr)}"><td class="sample-serial-cell"><span class="rownum">${faNum(k)}</span>${excluded?'<span class="sample-excluded-badge no-print">کنارگذاشته</span>':''}<button type="button" class="sample-row-remove no-print" data-sample-remove="${k}" title="حذف فقط همین رویداد از کاربرگ نمونه؛ ردیف‌های هم‌شماره باقی می‌مانند و فایل منبع تغییر نمی‌کند" aria-label="حذف رویداد ردیف ${faNum(k)} از کاربرگ نمونه">×</button></td><td class="num sample-voucher">${esc(sampleDisplayDigits(doc))}</td><td class="sample-date date"><span class="sample-date-text">${esc(sampleDisplayDigits(r['تاریخ']??''))}</span></td><td class="desc l"><div class="sample-desc-text">${esc(desc)}</div>${sub}</td><td class="cp l">${cp}</td><td class="ref"></td><td class="num dr">${db.value?fmt(db):''}</td><td class="num cr">${cr.value?fmt(cr):''}</td>${Array.from({length:n},()=>'<td class="ctl"></td>').join('')}</tr>`;
   }).join('');
   const total=`<tr class="total tot"><td colspan="6" class="lbl">جمع اقلام رسیدگی‌شده</td><td class="num dr">${fmt(sd)}</td><td class="num cr">${fmt(sc)}</td><td colspan="${n}"></td></tr>`;
   // Same software-only opening/current/sample arithmetic as the approved worksheet.
-  const full=rowsForWorksheetAccount(w),sum=(a,f)=>a.reduce((t,r)=>t+parseAmount(r[f]),0);
+  const full=rowsForWorksheetAccount(w),sum=auditDecimalSumRows,zero={value:0n,scale:0};
   const op=full.filter(r=>r['نوع سند']==='ابتدای سال'),cur=full.filter(r=>r['نوع سند']!=='ابتدای سال');
-  const opNet=sum(op,'بدهکار')-sum(op,'بستانکار');
-  const opD=opNet>0?opNet:0,opC=opNet<0?-opNet:0;
-  const othD=sum(cur,'بدهکار')-sd,othC=sum(cur,'بستانکار')-sc;
-  const totD=opD+sd+othD,totC=opC+sc+othC,end=totD-totC;
+  const opNet=auditDecimalSubtract(sum(op,'بدهکار'),sum(op,'بستانکار'));
+  const opD=opNet.value>0n?opNet:zero,opC=opNet.value<0n?{value:-opNet.value,scale:opNet.scale}:zero;
+  const othD=auditDecimalSubtract(sum(cur,'بدهکار'),sd),othC=auditDecimalSubtract(sum(cur,'بستانکار'),sc);
+  const totD=auditDecimalAdd(auditDecimalAdd(opD,sd),othD),totC=auditDecimalAdd(auditDecimalAdd(opC,sc),othC),end=auditDecimalSubtract(totD,totC);
   const R=(label,d,cr,kind='')=>`<tr class="${kind}"><td class="lab">${label}</td><td class="num dr">${fmt(d)}</td>${samplePercentCell(d,totD)}<td class="num cr">${fmt(cr)}</td>${samplePercentCell(cr,totC)}</tr>`;
   const fullSubjectPath=w.keyPath.map(kp=>{const at=kp.indexOf('|'),code=at<0?kp:kp.slice(0,at),title=at<0?'':kp.slice(at+1);return code?`${title} (${sampleDisplayDigits(code)})`:title;}).filter(Boolean).join(' ← ');
   const lastKey=w.keyPath[w.keyPath.length-1],lastTitle=lastKey.slice(lastKey.indexOf('|')+1);
@@ -4138,7 +4274,8 @@ function sampleLedgerTableHTML(item){
   const sort=SAMPLE_LEDGER_SORT||{field:'date',dir:1};
   const ordered=rows.map((r,index)=>({r,index})).sort((a,b)=>{
     if(sort.field==='debit'||sort.field==='credit'){
-      const delta=parseAmount(a.r[sort.field==='debit'?'بدهکار':'بستانکار'])-parseAmount(b.r[sort.field==='debit'?'بدهکار':'بستانکار']);
+      const field=sort.field==='debit'?'بدهکار':'بستانکار';
+      const delta=auditDecimalCompare(auditDecimalRequired(a.r[field]),auditDecimalRequired(b.r[field]));
       if(delta)return delta*sort.dir;
     }else{const date=sampleDateCompare(a.r['تاریخ'],b.r['تاریخ']);if(date)return date*sort.dir;}
     return sampleNaturalCompare(a.r['شماره سند'],b.r['شماره سند'])||sampleNaturalCompare(a.r['شماره ردیف'],b.r['شماره ردیف'])||a.index-b.index;
@@ -4146,7 +4283,7 @@ function sampleLedgerTableHTML(item){
   const sortHead=(field,label)=>`<button type="button" class="ledger-sort" data-ledger-sort="${field}" aria-label="مرتب‌سازی بر اساس ${label}">${label} ${sort.field===field?(sort.dir<0?'▼':'▲'):'↕'}</button>`;
   return `<div class="sample-ledger-note">${note} · ${faNum(suspects)} مورد مشکوک از ${faNum(rows.length)} رویداد علامت خورده؛ فایل منبع تغییر نمی‌کند.</div>
     <div class="sample-population-tools"><div class="scrollx"><table><thead><tr><th>شماره ردیف</th><th>شماره سند</th><th>تاریخ سند</th><th>شرح سند / ردیف</th><th>${sortHead('debit','بدهکار')}</th><th>${sortHead('credit','بستانکار')}</th><th>انتخاب دستی در نمونه</th><th>کنارگذاری از جامعه</th></tr></thead><tbody>
-    ${ordered.map(({r,index})=>{const reason=sampleTransferReason(r),off=excluded.has(r),manual=manualSelected.has(r),docDesc=String(r['شرح سند']||'').trim(),rowDesc=String(r['شرح ردیف']||'').trim();return `<tr class="${reason?'transfer-candidate':''} ${off?'excluded':''} ${manual?'manual-picked':''}"><td>${esc(sampleDisplayDigits(r['شماره ردیف']??''))}</td><td>${esc(sampleDisplayDigits(r['شماره سند']??''))}</td><td>${esc(sampleDisplayDigits(r['تاریخ']??''))}</td><td>${docDesc?`<b>${esc(docDesc)}</b>`:''}${rowDesc&&rowDesc!==docDesc?`<small>${esc(rowDesc)}</small>`:''}${reason?` <b>— ${reason}</b>`:''}</td><td>${fmt(parseAmount(r['بدهکار']))}</td><td>${fmt(parseAmount(r['بستانکار']))}</td><td><input type="checkbox" data-manual-sample="${index}" ${manual?'checked':''} aria-label="انتخاب این رویداد در کاربرگ نمونه"></td><td><input type="checkbox" data-population-exclude="${index}" ${off?'checked':''} aria-label="کنارگذاری این رویداد از جامعهٔ نمونه‌گیری"></td></tr>`;}).join('')}
+    ${ordered.map(({r,index})=>{const reason=sampleTransferReason(r),off=excluded.has(r),manual=manualSelected.has(r),docDesc=String(r['شرح سند']||'').trim(),rowDesc=String(r['شرح ردیف']||'').trim();return `<tr class="${reason?'transfer-candidate':''} ${off?'excluded':''} ${manual?'manual-picked':''}"><td>${esc(sampleDisplayDigits(r['شماره ردیف']??''))}</td><td>${esc(sampleDisplayDigits(r['شماره سند']??''))}</td><td>${esc(sampleDisplayDigits(r['تاریخ']??''))}</td><td>${docDesc?`<b>${esc(docDesc)}</b>`:''}${rowDesc&&rowDesc!==docDesc?`<small>${esc(rowDesc)}</small>`:''}${reason?` <b>— ${reason}</b>`:''}</td><td>${fmt(auditDecimalRequired(r['بدهکار']))}</td><td>${fmt(auditDecimalRequired(r['بستانکار']))}</td><td><input type="checkbox" data-manual-sample="${index}" ${manual?'checked':''} aria-label="انتخاب این رویداد در کاربرگ نمونه"></td><td><input type="checkbox" data-population-exclude="${index}" ${off?'checked':''} aria-label="کنارگذاری این رویداد از جامعهٔ نمونه‌گیری"></td></tr>`;}).join('')}
     </tbody></table></div></div>`;
 }
 function syncTransferOptionForActive(){
@@ -4354,46 +4491,42 @@ function computeSample(i,cfg=SAMP_CFG,targetValue,excludedRows=[]){
   if(m==='top'&&cfg.tmode==='p'&&(v<1||v>100))return {err:'درصد هدف باید عددی بین ۱ تا ۱۰۰ باشد'};
   let res, msg='';
   if(m==='top'){
-    const base=cfg.base, pct=cfg.tmode==='p';
-    const amt=d=>base==='d'?d.debit:base==='c'?d.credit:d.debit+d.credit;
-    const total=docs.reduce((t,d)=>t+amt(d),0);
-    if(!(total>0)){
-      // مبنای انتخابی با سمتی که این حساب در آن نشسته جور نیست — بی‌صدا کاربرگ خالی نسازیم
-      const hasD=docs.some(d=>d.debit>0), hasC=docs.some(d=>d.credit>0);
-      const why = (hasC&&!hasD) ? 'این حساب فقط در سمت بستانکار نشسته، مبنا را روی بستانکار بگذارید'
-                : (hasD&&!hasC) ? 'این حساب فقط در سمت بدهکار نشسته، مبنا را روی بدهکار بگذارید'
-                : 'جمع مبنای انتخابی صفر است';
+    const base=cfg.base, pct=cfg.tmode==='p',zero={value:0n,scale:0};
+    const units=sampleEventUnits(docs),amount=u=>base==='d'?u.debitExact:base==='c'?u.creditExact:auditDecimalAdd(u.debitExact,u.creditExact);
+    const sum=(items,fn)=>items.reduce((n,item)=>auditDecimalAdd(n,fn(item)),zero);
+    const totalDebit=sum(units,u=>u.debitExact),totalCredit=sum(units,u=>u.creditExact),total=sum(units,amount);
+    if(total.value<=0n){
+      const hasD=totalDebit.value>0n,hasC=totalCredit.value>0n;
+      const why=(hasC&&!hasD)?'این حساب فقط در سمت بستانکار نشسته، مبنا را روی بستانکار بگذارید':(hasD&&!hasC)?'این حساب فقط در سمت بدهکار نشسته، مبنا را روی بدهکار بگذارید':'جمع مبنای انتخابی صفر است';
       return {err:'مبنای مبلغ نادرست — '+why};
     }
-    const units=sampleEventUnits(docs),totalDebit=docs.reduce((sum,d)=>sum+d.debit,0),totalCredit=docs.reduce((sum,d)=>sum+d.credit,0);
+    let targetValueExact;
+    try{targetValueExact=auditDecimalRequired(targetValue??input?.value??SAMP_TARGET);}catch(e){return {err:'مقدار هدف نامعتبر است'};}
     let minimumEventForced=false;
-    const ensureMinimumEvent=()=>{
-      if(res.sel.length)return;
-      const largest=units.filter(unit=>amt(unit)>0).sort((a,b)=>amt(b)-amt(a))[0];
-      if(largest){res={...res,sel:[largest],sum:amt(largest),count:1,unit:'row'};minimumEventForced=true;}
-    };
+    const largest=(items,fn)=>items.filter(u=>fn(u).value>0n).sort((a,b)=>auditDecimalCompare(fn(b),fn(a)))[0];
+    const ensureMinimumEvent=()=>{if(res.sel.length)return;const first=largest(units,amount);if(first){res={...res,sel:[first],sum:Number(auditDecimalRawString(amount(first))),sumExact:amount(first),count:1,unit:'row'};minimumEventForced=true;}};
     if(pct&&base==='b'){
-      const debitSelection=totalDebit>0?selTopApprox(units.filter(u=>u.debit>0),totalDebit*v/100,u=>u.debit,totalDebit):{sel:[]};
-      const creditSelection=totalCredit>0?selTopApprox(units.filter(u=>u.credit>0),totalCredit*v/100,u=>u.credit,totalCredit):{sel:[]};
+      const debitSelection=totalDebit.value>0n?sampleExactTop(units,sampleExactPercentTarget(totalDebit,targetValueExact),u=>u.debitExact,true):{sel:[]};
+      const creditSelection=totalCredit.value>0n?sampleExactTop(units,sampleExactPercentTarget(totalCredit,targetValueExact),u=>u.creditExact,true):{sel:[]};
       const debitEvents=[...debitSelection.sel],creditEvents=[...creditSelection.sel],forcedSides=[];
-      if(totalDebit>0&&!debitEvents.length){const largest=units.filter(u=>u.debit>0).sort((a,b)=>b.debit-a.debit)[0];if(largest){debitEvents.push(largest);forcedSides.push('بدهکار');}}
-      if(totalCredit>0&&!creditEvents.length){const largest=units.filter(u=>u.credit>0).sort((a,b)=>b.credit-a.credit)[0];if(largest){creditEvents.push(largest);forcedSides.push('بستانکار');}}
+      if(totalDebit.value>0n&&!debitEvents.length){const first=largest(units,u=>u.debitExact);if(first){debitEvents.push(first);forcedSides.push('بدهکار');}}
+      if(totalCredit.value>0n&&!creditEvents.length){const first=largest(units,u=>u.creditExact);if(first){creditEvents.push(first);forcedSides.push('بستانکار');}}
       const selectedByRow=new Map([...debitEvents,...creditEvents].map(unit=>[unit.rows[0],unit]));
       res={sel:[...selectedByRow.values()],count:selectedByRow.size,unit:'row'};
       ensureMinimumEvent();
-      const selectedDebit=res.sel.reduce((sum,u)=>sum+u.debit,0),selectedCredit=res.sel.reduce((sum,u)=>sum+u.credit,0);
-      msg=`پوشش بدهکار ${sampleCoveragePercent(selectedDebit,totalDebit).toLocaleString('fa-IR')}٪ از هدف ${v.toLocaleString('fa-IR')}٪؛ بستانکار ${sampleCoveragePercent(selectedCredit,totalCredit).toLocaleString('fa-IR')}٪ از همان هدف. هر سمت جداگانه و بر مبنای اقلام سال جاری محاسبه شده است.`;
+      const selectedDebit=sum(res.sel,u=>u.debitExact),selectedCredit=sum(res.sel,u=>u.creditExact);
+      msg=`پوشش بدهکار ${sampleExactCoverage(selectedDebit,totalDebit).toLocaleString('fa-IR')}٪ از هدف ${v.toLocaleString('fa-IR')}٪؛ بستانکار ${sampleExactCoverage(selectedCredit,totalCredit).toLocaleString('fa-IR')}٪ از همان هدف. هر سمت جداگانه و بر مبنای اقلام سال جاری محاسبه شده است.`;
       if(forcedSides.length)msg+=` برای پوشش حداقلی، بزرگ‌ترین رویداد سمت ${forcedSides.join(' و ')} انتخاب شد، چون هیچ ردیفی از آن سمت زیر هدف جا نمی‌شد.`;
     }else if(pct){
-      const selected=selTopApprox(units,total*v/100,amt,total);
+      const selected=sampleExactTop(units,sampleExactPercentTarget(total,targetValueExact),amount,true);
       res={...selected,count:selected.sel.length,unit:'row'};
       ensureMinimumEvent();
-      const baseName=base==='d'?'بدهکار':'بستانکار',actualPct=sampleCoveragePercent(res.sum,total);
+      const baseName=base==='d'?'بدهکار':'بستانکار',actualPct=sampleExactCoverage(res.sumExact,total);
       msg=`پوشش واقعی ${actualPct.toLocaleString('fa-IR')}٪ از جمع ${baseName} اقلام سال جاری؛ هدف ${v.toLocaleString('fa-IR')}٪ و انتخاب تقریبی از ردیف‌های کاملِ مرتب‌شده بر مبنای مبلغ`;
     }else{
-      res=selTop(units,v,amt);res.count=res.sel.length;res.unit='row';
-      const baseName = base==='d'?'بدهکار':base==='c'?'بستانکار':'بدهکار و بستانکار';
-      msg=`رسیدن به مبلغ ${fmt(v)} ریال از ستون ${baseName}`;
+      res=sampleExactTop(units,targetValueExact,amount);res.count=res.sel.length;res.unit='row';
+      const baseName=base==='d'?'بدهکار':base==='c'?'بستانکار':'بدهکار و بستانکار';
+      msg=`رسیدن به مبلغ ${fmt(targetValueExact)} ریال از ستون ${baseName}`;
     }
     if(minimumEventForced)msg+=' چون هیچ رویدادی زیر هدف جا نمی‌شد، بزرگ‌ترین رویداد حساب برای پوشش حداقلی انتخاب شد و ممکن است از هدف درصدی بیشتر باشد.';
     if(!res.sel.length)return {err:pct?'برای این حساب رویداد قابل نمونه‌گیری پیدا نشد؛ مبنای مبلغ را بررسی کنید.':'هیچ رویدادی بدون عبور از مبلغ هدف انتخاب نشد.'};
@@ -4523,6 +4656,8 @@ function anaLevelKey(w){
  * هیچ بخشی حدس زده نمی‌شود؛ اگر داده نبود، «اطلاعات موجود… کافی نیست» نوشته می‌شود.
  */
 function anaAnalyze(w){
+  // Do not emit an imprecise report while this engine still uses Number.
+  if(auditFractionAffected('analysis'))throw Error('محاسبات کاربرگ تحلیل برای مبالغ اعشاری هنوز تکمیل نشده است.');
   const lvl = anaLevelKey(w);
   const code = String(w.code||'').trim();
   const title = String(w.title||'').trim();
@@ -5045,7 +5180,7 @@ async function anaNextOpenSheet(draft,name){
 function analysisStepReady(n){
   if(n==='a1') return true;
   if(n==='a2') return true;
-  if(n==='a5') return !!ANA.nextDecision&&ANA.out.length>0;
+  if(n==='a5') return !auditFractionAffected('analysis')&&!!ANA.nextDecision&&ANA.out.length>0;
   return false;
 }
 
@@ -5066,6 +5201,7 @@ function renderAnalysisAccounts(){
       <div id="anaSelectedAccounts"></div>
       <div class="ana-nature-context-option"><label><input type="checkbox" id="anaIncludeCounterparts" ${ANA.includeCounterpartAccounts&&anaHasVoucherLineMapping()?'checked':''} ${anaHasVoucherLineMapping()?'':'disabled'}> در نگارش شرح ماهیت، اطلاعات حساب‌های طرف مقابل هم در اختیار هوش مصنوعی باشد</label><small>در صورت نگاشت «ردیف سند» به‌طور پیش‌فرض روشن است؛ قابل خاموش‌کردن است. عنوان حساب‌های سمت مخالف همراه شرح رویداد به سرویس هوش مصنوعی ارسال می‌شود؛ بدون مبلغ، شماره سند یا کد حساب مقابل. وجود آنها به‌تنهایی اثبات رابطه یا تسویه نیست.</small></div>
       <div class="ana-nature-context-option"><label><input type="checkbox" id="anaAutoCompanySearch" ${ANA.autoCompanySearch!==false?'checked':''}> جست‌وجوی خودکار نام شرکت در حساب‌های پرداختنی هنگام تهیه شرح ماهیت</label><small>نام عنوان حساب انتخابی به ایران‌روتر و سرویس جست‌وجوی آن ارسال می‌شود، نه شرح و مبالغ دفتر. برای هر حساب یک درخواست جداگانه، پیش از تأیید هزینه نگارش، ممکن است هزینه داشته باشد. مدل آزمایشی است و در صورت نیافتن منابع، شرح بر پایه اسناد تهیه می‌شود. نتیجه شرکت و نشانی‌ها نیازمند بازبینی است.</small></div>
+      ${auditFractionAffected('analysis')?'<p role="status" id="anaDecimalWarning" class="err">انتخاب حساب امکان‌پذیر است؛ ساخت کاربرگ اعشاری تا تکمیل محاسبات دقیق متوقف است.</p>':''}
       <div class="ana-picker-footer"><span id="anaSelectionCount"></span>
         <button type="button" class="btn primary ana-build-btn" id="anaBuildOutput" ${ANA.accounts.length?'':'disabled'}>ساخت کاربرگ حساب‌های انتخاب‌شده <span>←</span></button>
       </div>
@@ -5313,6 +5449,11 @@ function renderAnalysisParams(){
 
 // ---- a5 : کاربرگ آنالیز ----
 function buildAnalysisAll(){
+  if(auditFractionAffected('analysis')){
+    const notice=document.getElementById('anaDecimalWarning');
+    if(notice)notice.textContent='ساخت کاربرگ برای فایل اعشاری تا تکمیل محاسبات دقیق ممکن نیست؛ انتخاب حساب محفوظ است.';
+    return false;
+  }
   ANA.autoCompanySearch=ANA.autoCompanySearch!==false;
   ANA.out=[];
   ANA.aiBy={};
@@ -5327,6 +5468,7 @@ function buildAnalysisAll(){
 }
 function renderAnalysisOutput(){
   const el=document.getElementById('anaOutput'); if(!el) return;
+  if(auditFractionAffected('analysis')){el.innerHTML='<div class="card"><div class="card-b" role="status">نمایش کاربرگ تحلیل برای مبالغ اعشاری تا تکمیل محاسبات دقیق متوقف است.</div></div>';return;}
   if(!ANA.out.length){el.innerHTML='<div class="card"><div class="card-b">هنوز کاربرگی ساخته نشده است.</div></div>';return;}
   el.innerHTML=`<section class="ana-workspace ana-output-workspace">
     <header class="ana-workspace-head">
@@ -5457,14 +5599,20 @@ function anaLevelOptions(levelIdx){
       const parts=parents.map(x=>`${x.levelLabel}: ${x.title}${x.code?` (${x.code})`:''}`);
       parts.push(`${lvl.label}: ${title||'بدون عنوان'}${code?` (${code})`:''}`);
       const pathKeys=parents.map(x=>x.key).concat(key);
-      map.set(key,{levelIdx,levelLabel:lvl.label,key,pathKeys,code,title,pathLabel:parts.join(' ← '),rowCount:0,openingBalance:0,debit:0,credit:0});
+      map.set(key,{levelIdx,levelLabel:lvl.label,key,pathKeys,code,title,pathLabel:parts.join(' ← '),rowCount:0,openingBalance:0,debit:0,credit:0,_amounts:{opening:{value:0n,scale:0},debit:{value:0n,scale:0},credit:{value:0n,scale:0}}});
     }
     const w=map.get(key); w.rowCount++;
-    const opening=anaIsOpening(r);
-    if(opening) w.openingBalance+=parseAmount(r['بدهکار'])-parseAmount(r['بستانکار']);
-    else {w.debit+=parseAmount(r['بدهکار']); w.credit+=parseAmount(r['بستانکار']);}
+    const opening=anaIsOpening(r),debit=auditDecimalRequired(r['بدهکار']),credit=auditDecimalRequired(r['بستانکار']);
+    if(opening) w._amounts.opening=auditDecimalAdd(w._amounts.opening,auditDecimalSubtract(debit,credit));
+    else {w._amounts.debit=auditDecimalAdd(w._amounts.debit,debit);w._amounts.credit=auditDecimalAdd(w._amounts.credit,credit);}
   });
-  return [...map.values()].map(w=>({...w,closingBalance:w.openingBalance+w.debit-w.credit,...(ANA.nextLoaded?{nextInfo:anaYAccount(w)}:{})}));
+  return [...map.values()].map(w=>{
+    const {opening,debit,credit}=w._amounts,closing=auditDecimalAdd(opening,auditDecimalSubtract(debit,credit));delete w._amounts;
+    // The legacy numeric fields are retained for callers; picker display and
+    // sorting use the exact strings, not the compatibility approximations.
+    Object.assign(w,{openingBalance:Number(auditDecimalRawString(opening)),debit:Number(auditDecimalRawString(debit)),credit:Number(auditDecimalRawString(credit)),closingBalance:Number(auditDecimalRawString(closing)),openingBalanceExact:auditDecimalRawString(opening),debitExact:auditDecimalRawString(debit),creditExact:auditDecimalRawString(credit),closingBalanceExact:auditDecimalRawString(closing)});
+    return {...w,...(ANA.nextLoaded?{nextInfo:anaYAccount(w)}:{})};
+  });
 }
 
 function renderAnalysisLevelBoxes(){
@@ -5537,7 +5685,7 @@ function renderAnalysisAccountModalTable(){
   const query=norm(document.getElementById('anaAcctSearch').value).toLowerCase();
   const filtered=query?ANA.modalRows.filter(w=>norm(w.code+' '+w.title).toLowerCase().includes(query)):ANA.modalRows;
   const sorted=filtered.slice().sort((a,b)=>{
-    if(['openingBalance','debit','credit','closingBalance'].includes(sort.key))return (a[sort.key]-b[sort.key])*sort.dir;
+    if(['openingBalance','debit','credit','closingBalance'].includes(sort.key))return auditDecimalCompare(auditDecimalRequired(a[sort.key+'Exact']),auditDecimalRequired(b[sort.key+'Exact']))*sort.dir;
     return sampleAccountCollator.compare(String(a[sort.key]||''),String(b[sort.key]||''))*sort.dir;
   });
   const pages=Math.max(1,Math.ceil(sorted.length/SAMPLE_ACCOUNT_PAGE_SIZE));
@@ -5556,7 +5704,7 @@ function renderAnalysisAccountModalTable(){
     return `<tr class="ana-account-pick" data-i="${i}" ${ANA.pickerPath[levelIdx]?.key===w.key?'style="background:var(--ok-bg);"':''}>
       <td class="ctr"><input type="checkbox" class="ana-account-check" data-i="${i}" ${checked?'checked':''} aria-label="انتخاب ${esc(w.title)} برای آنالیز"></td>
       <td class="num">${esc(w.code||'—')}</td><td class="ana-acct-title">${esc(w.title||'بدون عنوان')}</td>
-      <td class="num">${fmtSignedBalance(w.openingBalance)}</td><td class="num">${fmt(w.debit)}</td><td class="num">${fmt(w.credit)}</td><td class="num">${fmtSignedBalance(w.closingBalance)}</td>${ANA.nextLoaded?`<td class="num" title="${esc(w.nextInfo.error||'جمع بدهکار منهای بستانکار تا پایان داده‌های فایل')}">${w.nextInfo.error?`نامشخص<small style="display:block;white-space:normal;min-width:180px;color:var(--muted)">${esc(w.nextInfo.error)}</small>`:anaYBalanceLabel(w.nextInfo.balance)}</td>`:''}
+      <td class="num">${fmtSignedBalance(auditDecimalRequired(w.openingBalanceExact))}</td><td class="num">${fmt(auditDecimalRequired(w.debitExact))}</td><td class="num">${fmt(auditDecimalRequired(w.creditExact))}</td><td class="num">${fmtSignedBalance(auditDecimalRequired(w.closingBalanceExact))}</td>${ANA.nextLoaded?`<td class="num" title="${esc(w.nextInfo.error||'جمع بدهکار منهای بستانکار تا پایان داده‌های فایل')}">${w.nextInfo.error?`نامشخص<small style="display:block;white-space:normal;min-width:180px;color:var(--muted)">${esc(w.nextInfo.error)}</small>`:anaYBalanceLabel(w.nextInfo.balance)}</td>`:''}
     </tr>`;
   }).join('')||`<tr><td colspan="${ANA.nextLoaded?8:7}" class="muted">حسابی با این جست‌وجو پیدا نشد.</td></tr>`;
   const mc=document.getElementById('anaModalCount'); if(mc) mc.textContent=`${fa(sorted.length)} حساب در این سطح`;
@@ -6659,8 +6807,7 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
  handleFile=function(file){park();state.source=null;state.mappingSettings=null;state.mappingNodes=[];state.confirmed=false;state.signature='';state.lastOpeningNumbers=null;state.mappingError=false;state.editing=false;state.editSnapshot=null;ANA.aiBy={};return baseFile(file);};
  // ماژول «اقلام سنواتی و راکد» فایل‌ها و تأیید افتتاحیهٔ مستقل خود را دارد و از این دروازه عبور می‌کند.
  gotoModule=function(mid,step){
-  // Keep the safety gate even for programmatic navigation; the explanation is shown at upload and on disabled module cards.
-  if(auditFractionAffected(mid))return;
+  // Decimal data may enter each module; unfinished calculations are guarded at their output boundary.
   if(mid==='sr'&&(!tracked()||!ready())){
     if(tracked()&&!ready()) openOpening();
     else window.alert('ابتدا فایل سال جاری را در صفحهٔ اصلی بارگذاری کنید و ستون‌ها و وضعیت افتتاحیه را تأیید کنید.');
@@ -7639,6 +7786,30 @@ function cpLabAmount(v){
  if(typeof v==='number')return Number.isFinite(v)?v:null;
  const s=cpLabText(v).replace(/[,٬\s]/g,'').replace(/٫/g,'.');return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)&&Number.isFinite(Number(s))?Number(s):null;
 }
+// Compare original monetary values exactly; legacy numeric fields remain for display.
+function cpExactAmount(v){
+ if(cpLabAmount(v)===null||(typeof v==='number'&&Number.isInteger(v)&&!Number.isSafeInteger(v)))return null;
+ let text=cpLabText(v).replace(/[,٬\s]/g,'').replace(/٫/g,'.');
+ // Number inputs can stringify in scientific notation; retain their decimal
+ // value rather than rejecting small configured tolerances or numeric cells.
+ if(typeof v==='number'&&/[eE]/.test(text)){
+  const m=text.match(/^([+-]?)(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/);if(!m)return null;
+  const digits=m[2]+(m[3]||''),point=m[2].length+Number(m[4]);
+  if(Math.abs(point)>1000)return null;
+  text=m[1]+(point<=0?'0.'+'0'.repeat(-point)+digits:point>=digits.length?digits+'0'.repeat(point-digits.length):digits.slice(0,point)+'.'+digits.slice(point));
+ }
+ text=text.replace(/(^|[(+\-])\./g,(_,prefix)=>prefix+'0.').replace(/\.(?=\)?$)/,'');
+ const parsed=auditDecimalParse(text);return parsed.ok?{value:parsed.value,scale:parsed.scale}:null;
+}
+function cpExactRowAmount(row){
+ const dr=cpExactAmount(row['بدهکار']),cr=cpExactAmount(row['بستانکار']);
+ return !dr||!cr?null:dr.value!==0n?dr:cr;
+}
+function cpExactRowSum(rows){
+ let sum={value:0n,scale:0};for(const row of rows){const amount=cpExactRowAmount(row);if(!amount)return null;sum=auditDecimalAdd(sum,amount);}return sum;
+}
+function cpExactAbs(a){return {value:a.value<0n?-a.value:a.value,scale:a.scale};}
+function cpExactNear(a,b,tolerance){return !!a&&!!b&&!!tolerance&&auditDecimalCompare(cpExactAbs(auditDecimalSubtract(a,b)),tolerance)<=0;}
 function cpLabDate(v){const s=cpLabText(v),m=s.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);if(!m||+m[2]<1||+m[2]>12||+m[3]<1||+m[3]>31)return null;return m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');}
 function cpLabContext(source){
  const dimensions=['کد شرکت','شرکت','کد شعبه','شعبه','کد دفتر','دفتر','سال مالی','کد واحد','واحد'].filter(k=>source.some(r=>cpLabText(r[k])!==''));
@@ -7692,13 +7863,15 @@ function cpVoucherOrderBlocks(summary){
  // Require strictly unique ascending voucher line numbers (supports 1..N, ۱..N, 10/20/30, or gaps after deleted memo lines)
  for(let i=1;i<ordered.length;i++){if(ordered[i].n<=ordered[i-1].n)return null;}
  // Sub-mode 1A: Minimal consecutive balanced sub-vouchers along ردیف سند
- const blocks=new Map();let pending=[],d=0,c=0;
+ const blocks=new Map();let pending=[],d={value:0n,scale:0},c={value:0n,scale:0};
+ const exactTolerance=cpExactAmount(tol);if(!exactTolerance)return null;
  for(const item of ordered){
-  pending.push(item.r);d+=item.x.d;c+=item.x.c;
-  if(d>0&&c>0&&Math.abs(d-c)<=tol){
+  const dr=cpExactAmount(item.r['بدهکار']),cr=cpExactAmount(item.r['بستانکار']);if(!dr||!cr)return null;
+  pending.push(item.r);d=auditDecimalAdd(d,dr);c=auditDecimalAdd(c,cr);
+  if(d.value>0n&&c.value>0n&&cpExactNear(d,c,exactTolerance)){
    const debit=pending.filter(r=>summary.amounts.get(r).d>0),credit=pending.filter(r=>summary.amounts.get(r).c>0);
    const block={rows:pending,debit,credit};for(const r of pending)blocks.set(r,block);
-   pending=[];d=0;c=0;
+   pending=[];d={value:0n,scale:0};c={value:0n,scale:0};
   }
  }
  if(!pending.length&&blocks.size===ordered.length){
@@ -7712,12 +7885,14 @@ function cpVoucherOrderBlocks(summary){
   const firstAllC=firstHalf.every(it=>it.x.c>0&&it.x.d===0)&&secondHalf.every(it=>it.x.d>0&&it.x.c===0);
   if(firstAllD||firstAllC){
    const pairsOk=firstHalf.every((it,idx)=>{
-    const a1=firstAllD?it.x.d:it.x.c,a2=firstAllD?secondHalf[idx].x.c:secondHalf[idx].x.d;
-    return Math.abs(a1-a2)<=tol;
+    const a1=cpExactAmount(it.r[firstAllD?'بدهکار':'بستانکار']),a2=cpExactAmount(secondHalf[idx].r[firstAllD?'بستانکار':'بدهکار']);
+    return !!a1&&!!a2&&cpExactNear(a1,a2,exactTolerance);
    });
    if(pairsOk){
-    const amtSet=new Set(firstHalf.map(it=>Math.round((firstAllD?it.x.d:it.x.c)*100)));
-    if(amtSet.size===k){
+    // Similar amounts cannot establish distinct pairs, even across a rounding boundary.
+    const sorted=firstHalf.map(it=>cpExactAmount(it.r[firstAllD?'بدهکار':'بستانکار'])).sort(auditDecimalCompare);
+    const unique=sorted.every((a,i)=>i===0||!cpExactNear(a,sorted[i-1],exactTolerance));
+    if(unique){
      const pBlocks=new Map();
      for(let idx=0;idx<k;idx++){
       const drRow=firstAllD?firstHalf[idx].r:secondHalf[idx].r;
@@ -7788,10 +7963,17 @@ function sampleDisplayDigits(value){
 }
 function samplePathText(value){return String(value??'').split(' ← ').map(part=>esc(part)).join(' <span class="sep">←</span> ');}
 function samplePercentCell(amount,total){
- const valid=Number.isFinite(amount)&&Number.isFinite(total)&&total>0;
- const value=valid?Math.round(amount/total*1000)/10:null;
+ const a=auditDecimalRequired(amount),t=auditDecimalRequired(total);
+ let value=null;
+ if(t.value>0n){
+  const scale=Math.max(a.scale,t.scale),numerator=a.value*auditDecimalPow(scale-a.scale)*1000n,denominator=t.value*auditDecimalPow(scale-t.scale);
+  // Match Math.round for signed halves without converting monetary amounts to floats.
+  const rounded=numerator>=0n?(numerator*2n+denominator)/(2n*denominator):-((-numerator*2n+denominator-1n)/(2n*denominator));
+  value=Number(rounded)/10;
+  if(!Number.isFinite(value))value=null;
+ }
  const drawable=value!==null&&value>=0&&value<=100;
- return `<td class="pct" data-pct-value="${value===null?'':value}"><span>${pctTxt(amount,total)}</span><i aria-hidden="true" style="--w:${value===null?0:value}%;${drawable?'':'display:none'}"></i></td>`;
+ return `<td class="pct" data-pct-value="${value===null?'':value}"><span>${value===null?'—':value.toLocaleString('fa-IR')+'٪'}</span><i aria-hidden="true" style="--w:${value===null?0:value}%;${drawable?'':'display:none'}"></i></td>`;
 }
 const SAMPLE_COL_NAMES=['ردیف','سند','تاریخ','شرح','طرف حساب','عطف','بدهکار','بستانکار','کنترل‌های حسابرسی'];
 function sampleMinColumnVector(orientation,n){
@@ -8162,23 +8344,23 @@ function sampleTemplatePreparePrint(host,opts){
   let lastVoucherPageIdx=-1;
   pages.forEach((p,idx)=>{if(!p.classList.contains('sample-recap-only-page'))lastVoucherPageIdx=idx;});
   if(lastVoucherPageIdx<0)lastVoucherPageIdx=0;
-  let debit=0,credit=0;
+  let debit={value:0n,scale:0},credit={value:0n,scale:0};
   pages.forEach((p,i)=>{
    const isLastSheet=i===pages.length-1;
    const isFinalVoucherPage=i===lastVoucherPageIdx;
    p.classList.toggle('sample-last-page',isLastSheet);
    const carry=p.querySelector('.sample-brought-forward');
-   if(carry){carry.querySelector('.dr').textContent=fmt(debit);carry.querySelector('.cr').textContent=fmt(credit);carry.dataset.debit=debit;carry.dataset.credit=credit;}
+   if(carry){carry.querySelector('.dr').textContent=fmt(debit);carry.querySelector('.cr').textContent=fmt(credit);carry.dataset.debit=auditDecimalRawString(debit);carry.dataset.credit=auditDecimalRawString(credit);}
    p.querySelectorAll('table.main>tbody>tr.item').forEach(row=>{
-    const d=Number(row.dataset.sampleDebit),c=Number(row.dataset.sampleCredit);
-    if(!Number.isFinite(d)||!Number.isFinite(c))throw new Error('مبلغ منبع برای محاسبه جمع صفحه موجود نیست.');
-    debit+=d;credit+=c;
+    if(row.dataset.sampleDebit===undefined||row.dataset.sampleCredit===undefined)throw new Error('مبلغ منبع برای محاسبه جمع صفحه موجود نیست.');
+    const d=auditDecimalRequired(row.dataset.sampleDebit),c=auditDecimalRequired(row.dataset.sampleCredit);
+    debit=auditDecimalAdd(debit,d);credit=auditDecimalAdd(credit,c);
    });
    const footer=p.querySelector('.sample-page-total');
    if(footer){
     footer.cells[0].textContent=isFinalVoucherPage?'جمع کل اقلام رسیدگی‌شده':'جمع تا پایان صفحهٔ '+faNum(i+1);
     footer.querySelector('.dr').textContent=fmt(debit);footer.querySelector('.cr').textContent=fmt(credit);
-    footer.dataset.debit=debit;footer.dataset.credit=credit;
+    footer.dataset.debit=auditDecimalRawString(debit);footer.dataset.credit=auditDecimalRawString(credit);
     if(isFinalVoucherPage)footer.classList.add('total','tot','sample-final-total');
    }
    p.dataset.pageIndex=i+1;p.dataset.pageCount=pages.length;
@@ -8399,7 +8581,7 @@ function cpReferenceTokens(row){
 function cpReferenceEvidence(row,ctx,evidence,groups){
  if(!ctx.referenceTokens)ctx.referenceTokens=new WeakMap();
  const tokens=r=>{if(!ctx.referenceTokens.has(r))ctx.referenceTokens.set(r,cpReferenceTokens(r));return ctx.referenceTokens.get(r);};
- const own=tokens(row),ownKeys=new Set(own.map(t=>t.key)),ownAmount=cpLabAmount(row['بدهکار'])||cpLabAmount(row['بستانکار']);
+ const own=tokens(row),ownKeys=new Set(own.map(t=>t.key)),ownAmount=cpExactRowAmount(row);
  const ownTypes=new Map();own.forEach(t=>{if(!ownTypes.has(t.type))ownTypes.set(t.type,new Set());ownTypes.get(t.type).add(t.id);});
  const conflicting=[...ownTypes.values()].some(ids=>ids.size>1);
  const matches=r=>{const ts=tokens(r),keys=new Set(ts.map(t=>t.key));return own.length>0&&!conflicting&&own.every(t=>keys.has(t.key))&&!ts.some(t=>ownTypes.has(t.type)&&!ownKeys.has(t.key));};
@@ -8407,11 +8589,11 @@ function cpReferenceEvidence(row,ctx,evidence,groups){
  const ownDescription=cpReferenceText(String(row['شرح سند']??'')+' '+String(row['شرح ردیف']??''));
  const support=groups.map(g=>{
   const matchedRows=g.rows.filter(matches),labels=[];
-  const equalAmount=g.rows.some(r=>(cpLabAmount(r['بدهکار'])||cpLabAmount(r['بستانکار']))===ownAmount);
-  const sum=g.rows.reduce((a,r)=>a+(cpLabAmount(r['بدهکار'])||cpLabAmount(r['بستانکار'])),0);
+  const equalAmount=!!ownAmount&&g.rows.some(r=>{const amount=cpExactRowAmount(r);return !!amount&&auditDecimalEqual(amount,ownAmount);});
+  const sum=cpExactRowSum(g.rows);
   if(matchedRows.length)labels.push('ارجاع مشترک: '+own.map(t=>t.type+' '+t.id).join('، '));
   if(equalAmount)labels.push('مبلغ یک ردیف برابر با نمونه');
-  if(sum===ownAmount&&g.rows.length>1)labels.push('جمع مبلغ این حساب برابر با نمونه');
+  if(sum&&ownAmount&&auditDecimalEqual(sum,ownAmount)&&g.rows.length>1)labels.push('جمع مبلغ این حساب برابر با نمونه');
   const gname=cpReferenceText(cpWorksheetDisplayLevels(g.rows[0]).map(l=>String(g.rows[0][l.title]??'').trim()).filter(Boolean).at(-1)||'');
   const literalName=(gname.length>=6&&ownDescription.includes(gname))||(name.length>=6&&g.rows.some(r=>cpReferenceText(String(r['شرح سند']??'')+' '+String(r['شرح ردیف']??'')).includes(name)));
   if(literalName)labels.push('نام حساب صریحاً در شرح آمده؛ به‌تنهایی کافی نیست');
@@ -8419,9 +8601,9 @@ function cpReferenceEvidence(row,ctx,evidence,groups){
  });
  const matched=support.filter(s=>s.matchedRows.length),otherRows=matched.flatMap(s=>s.matchedRows),otherSet=new Set(evidence.counterpart);
  const sameSide=evidence.document.filter(r=>!otherSet.has(r)&&matches(r));
- const amount=r=>cpLabAmount(r['بدهکار'])||cpLabAmount(r['بستانکار']);
- const ownTotal=sameSide.reduce((a,r)=>a+amount(r),0),oppositeTotal=otherRows.reduce((a,r)=>a+amount(r),0);
- const cohortBalanced=ownTotal>0&&oppositeTotal>0&&Math.abs(ownTotal-oppositeTotal)<=0.01;
+ const ownExact=cpExactRowSum(sameSide),oppositeExact=cpExactRowSum(otherRows);
+ const ownTotal=ownExact?Number(auditDecimalRawString(ownExact)):null,oppositeTotal=oppositeExact?Number(auditDecimalRawString(oppositeExact)):null;
+ const cohortBalanced=!!ownExact&&!!oppositeExact&&ownExact.value>0n&&oppositeExact.value>0n&&cpExactNear(ownExact,oppositeExact,cpExactAmount('0.01'));
  const selected=matched.length===1&&cohortBalanced&&!matched[0].key.startsWith('ROW:')?matched[0].key:null;
  return {tokens:own,support,selected,cohortBalanced,ownTotal,oppositeTotal,conflicting,reason:selected?'تطبیق '+own.map(t=>t.type+' '+t.id).join('، ')+' همراه با توازن مبالغ ردیف‌های دارای همین ارجاع؛ فقط تعیین حساب، نه اتصال یکتای ردیف یا تسویه.':'ارجاع صریح یکتا همراه با مبالغ سازگار به یک حساب نرسید؛ مبلغ و نام به‌تنهایی موجب اتصال خودکار نشدند.'};
 }
@@ -10700,13 +10882,13 @@ el('routerForget').onclick=()=>{
       }
       let allBalanced=true;
       for(const srows of sub.values()){
-       let sd=0,sc=0,ok=true;
+       let sd={value:0n,scale:0},sc={value:0n,scale:0},ok=true;
        for(const r of srows){
-        const d=cpLabAmount(r['بدهکار']),c=cpLabAmount(r['بستانکار']);
-        if(d===null||c===null||(d!==0&&c!==0)){ok=false;break;}
-        sd+=d;sc+=c;
+        const d=cpExactAmount(r['بدهکار']),c=cpExactAmount(r['بستانکار']);
+        if(!d||!c||(d.value!==0n&&c.value!==0n)){ok=false;break;}
+        sd=auditDecimalAdd(sd,d);sc=auditDecimalAdd(sc,c);
        }
-       if(!ok||Math.abs(sd-sc)>tol){allBalanced=false;break;}
+       if(!ok||!cpExactNear(sd,sc,cpExactAmount(tol))){allBalanced=false;break;}
       }
       if(!allBalanced){
        for(const r of groupRows)if(cpLabText(r[dim])==='')taintedBlankRows.add(r);
@@ -10734,10 +10916,10 @@ el('routerForget').onclick=()=>{
 
   for(const [k,rows] of documents){
    const amounts=new Map(),debit=[],credit=[];
-   let d=0,c=0,valid=true,hasStorno=false;
+   let d=0,c=0,exactD={value:0n,scale:0},exactC={value:0n,scale:0},valid=true,hasStorno=false;
    for(const r of rows){
-    const rawD=cpLabAmount(r['بدهکار']),rawC=cpLabAmount(r['بستانکار']);
-    if(rawD===null||rawC===null||(rawD!==0&&rawC!==0)){
+    const rawD=cpLabAmount(r['بدهکار']),rawC=cpLabAmount(r['بستانکار']),dr=cpExactAmount(r['بدهکار']),cr=cpExactAmount(r['بستانکار']);
+    if(rawD===null||rawC===null||!dr||!cr||(dr.value!==0n&&cr.value!==0n)){
      valid=false;
      amounts.set(r,{r,d:rawD,c:rawC,rawD,rawC});
      continue;
@@ -10746,12 +10928,12 @@ el('routerForget').onclick=()=>{
     // Keep positive magnitude in .d/.c for downstream display/group totals while
     // tracking exact signed sums for voucher balance & storno awareness.
     amounts.set(r,{r,d:rawD!==0?Math.abs(rawD):0,c:rawC!==0?Math.abs(rawC):0,signedD:rawD,signedC:rawC});
-    d+=rawD;c+=rawC;
-    if(rawD!==0)debit.push(r);
-    if(rawC!==0)credit.push(r);
+    d+=rawD;c+=rawC;exactD=auditDecimalAdd(exactD,dr);exactC=auditDecimalAdd(exactC,cr);
+    if(dr.value!==0n)debit.push(r);
+    if(cr.value!==0n)credit.push(r);
    }
-   const balanced=valid&&debit.length>0&&credit.length>0&&Math.abs(d-c)<=tol;
-   summaries.set(k,{rows,amounts,debit,credit,d:Math.abs(d),c:Math.abs(c),signedD:d,signedC:c,hasStorno,valid,balanced,tolerance:tol,completeness:'unknown'});
+   const balanced=valid&&debit.length>0&&credit.length>0&&cpExactNear(exactD,exactC,cpExactAmount(tol));
+   summaries.set(k,{rows,amounts,debit,credit,d:Math.abs(d),c:Math.abs(c),signedD:d,signedC:c,exactD,exactC,hasStorno,valid,balanced,tolerance:tol,completeness:'unknown'});
   }
 
   const collisions=[...numbers].filter(([,keys])=>[...keys].filter(k=>k!=='INCOMPLETE_KEY').length>1).map(([number,keys])=>({number,groups:[...keys].filter(k=>k!=='INCOMPLETE_KEY').length}));
@@ -10899,15 +11081,13 @@ el('routerForget').onclick=()=>{
   const tol=ctx.tolerance||0.01;
   const own=summary?.amounts?.get(row);
   if(!summary?.valid||!summary.balanced||!own)return {status:'none',keys:[],label:''};
-  const target=own.d||own.c;
-  if(!(target>0)||!Array.isArray(groups)||groups.length<2)return {status:'none',keys:[],label:''};
-  const ownSide=own.d>0?'debit':'credit',otherSide=ownSide==='debit'?'credit':'debit';
-  const groupTotals=groups.map(g=>({
-   key:g.key,
-   name:g.name,
-   total:cpWorksheetGroupTotal(g,otherSide),
-   ancillary:ANCILLARY_ACCT_RE.test(g.name)
-  })).filter(g=>g.total>0);
+  const rawTarget=cpExactRowAmount(row),target=rawTarget&&cpExactAbs(rawTarget),exactTolerance=cpExactAmount(tol);
+  if(!target||target.value<=0n||!exactTolerance||!Array.isArray(groups)||groups.length<2)return {status:'none',keys:[],label:''};
+  const ownSide=own.d>0?'debit':'credit',otherSide=ownSide==='debit'?'credit':'debit',field=otherSide==='debit'?'بدهکار':'بستانکار';
+  const groupTotals=groups.map(g=>{
+   let total={value:0n,scale:0};for(const r of g.rows){const value=cpExactAmount(r[field]);if(!value)return null;total=auditDecimalAdd(total,cpExactAbs(value));}
+   return {key:g.key,name:g.name,total,ancillary:ANCILLARY_ACCT_RE.test(g.name)};
+  }).filter(g=>g&&g.total.value>0n);
 
   if(groupTotals.length<2||groupTotals.length>16)return {status:'none',keys:[],label:''};
 
@@ -10916,19 +11096,19 @@ el('routerForget').onclick=()=>{
   let checks=0;
   function dfs(startIdx,chosen,sum){
    if(++checks>4000||solutions.length>2)return;
-   if(chosen.length>=1&&Math.abs(sum-target)<=tol){
+   if(chosen.length>=1&&cpExactNear(sum,target,exactTolerance)){
     solutions.push(chosen.map(x=>x.key));
     return;
    }
-   if(chosen.length>=maxSubset||sum>target+tol)return;
+   if(chosen.length>=maxSubset||auditDecimalCompare(sum,auditDecimalAdd(target,exactTolerance))>0)return;
    for(let i=startIdx;i<groupTotals.length;i++){
     chosen.push(groupTotals[i]);
-    dfs(i+1,chosen,sum+groupTotals[i].total);
+    dfs(i+1,chosen,auditDecimalAdd(sum,groupTotals[i].total));
     chosen.pop();
     if(solutions.length>2)return;
    }
   }
-  dfs(0,[],0);
+  dfs(0,[],{value:0n,scale:0});
 
   if(solutions.length===1){
    return {
@@ -10947,9 +11127,9 @@ el('routerForget').onclick=()=>{
   const sameSideRows=ownSide==='debit'?summary.debit:summary.credit;
   const ancSame=sameSideRows.filter(r=>r!==row&&ANCILLARY_ACCT_RE.test(cpWorksheetName(r)));
   if(ancSame.length>=1&&ancSame.length<=3){
-   const ancSum=ancSame.reduce((s,r)=>s+(summary.amounts.get(r)?.[ownSide==='debit'?'d':'c']||0),0);
-   if(ancSum>0){
-    const matches=groupTotals.filter(g=>Math.abs(g.total-(target+ancSum))<=tol);
+   const ancSum=ancSame.reduce((sum,r)=>{const value=cpExactAmount(r[ownSide==='debit'?'بدهکار':'بستانکار']);return value&&sum?auditDecimalAdd(sum,cpExactAbs(value)):null;},{value:0n,scale:0});
+   if(ancSum&&ancSum.value>0n){
+    const matches=groupTotals.filter(g=>cpExactNear(g.total,auditDecimalAdd(target,ancSum),exactTolerance));
     if(matches.length===1){
      return {
       status:'unique_with_ancillary',
@@ -11138,7 +11318,8 @@ el('routerForget').onclick=()=>{
    const acctKey=cpWorksheetAccountKey(r,ctx);
    if(acctKey.startsWith('ROW:'))continue;
    if(!byIntermediaryAcct.has(acctKey))byIntermediaryAcct.set(acctKey,[]);
-   byIntermediaryAcct.get(acctKey).push({row:r,docKey,side:cpWorksheetSide(r),amt:Math.abs(cpLabAmount(r['بدهکار'])||cpLabAmount(r['بستانکار'])||0),dateIdx:cpDateIndex(cpLabDate(r['تاریخ']))});
+   const exactAmount=cpExactRowAmount(r);if(!exactAmount)continue;
+   byIntermediaryAcct.get(acctKey).push({row:r,docKey,side:cpWorksheetSide(r),amt:Math.abs(cpLabAmount(r['بدهکار'])||cpLabAmount(r['بستانکار'])||0),amtExact:cpExactAbs(exactAmount),dateIdx:cpDateIndex(cpLabDate(r['تاریخ']))});
   }
   const tol=ctx.tolerance||0.01;
   for(const [,entries] of byIntermediaryAcct){
@@ -11146,7 +11327,7 @@ el('routerForget').onclick=()=>{
    const debits=entries.filter(e=>e.side==='debit'&&e.amt>0);
    const credits=entries.filter(e=>e.side==='credit'&&e.amt>0);
    for(const d of debits){
-    const matches=credits.filter(c=>c.docKey!==d.docKey&&Math.abs(c.amt-d.amt)<=tol&&d.dateIdx!==null&&c.dateIdx!==null&&Math.abs(c.dateIdx-d.dateIdx)<=7);
+    const matches=credits.filter(c=>c.docKey!==d.docKey&&cpExactNear(c.amtExact,d.amtExact,cpExactAmount(tol))&&d.dateIdx!==null&&c.dateIdx!==null&&Math.abs(c.dateIdx-d.dateIdx)<=7);
     // Strict non-guessing: only bridge if unique 1-to-1 clearing match within 7 days AND shared entity/token or exact 2-entry subaccount
     if(matches.length===1&&(entries.length===2||cpMeaningfulEventText(d.row['شرح ردیف'])===cpMeaningfulEventText(matches[0].row['شرح ردیف']))){
      const c=matches[0];
@@ -18341,7 +18522,13 @@ const topicName=d=>MW.topicNames.get(d.key)||d.name;
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const code=x=>SRE.normCode(x); const fa=x=>String(x).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const detailTitle=x=>String(x??'').trim()?String(x):'فاقد عنوان تفصیلی';
-const money=x=>x==null?'':(x<0n?'(':'')+fa((x<0n?-x:x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬'))+(x<0n?')':'');
+// One stable common scale for every current/prior ledger and session edit.
+// It matches the 100-place limit accepted by auditDecimalParse, so a later
+// period with finer precision cannot invalidate prior postings or cached sums.
+const MW_DECIMAL_SCALE=100,MW_DECIMAL_UNIT=auditDecimalPow(MW_DECIMAL_SCALE);
+function mwParseAmount(raw){const p=auditDecimalParse(raw);return p.ok?{ok:true,value:p.value*auditDecimalPow(MW_DECIMAL_SCALE-p.scale)}:p;}
+function mwRaw(value){const raw=auditDecimalRawString({value,scale:MW_DECIMAL_SCALE});return raw.includes('.')?raw.replace(/0+$/,'').replace(/\.$/,''):raw;}
+const money=x=>{if(x==null)return '';const rounded=auditDecimalRoundedInteger({value:x,scale:MW_DECIMAL_SCALE});return (rounded<0n?'(':'')+fa((rounded<0n?-rounded:rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬'))+(rounded<0n?')':'');};
 const key=(k,m)=>JSON.stringify([k,m]);
 function build(rows,excluded){
  const accounts=new Map(),issues=[];
@@ -18355,7 +18542,7 @@ function build(rows,excluded){
   // Compare the same terminal account identities used by the classification tree.
   // An opening on one detail does not establish an opening for another detail.
   const path=JSON.stringify(['کد حساب تفصیلی','کد تفصیلی یک','کد تفصیلی دو'].map((field,level)=>[level,code(r[field])]).filter(([,v])=>v));c.terminalPaths.add(path);if(r['نوع سند']==='ابتدای سال')c.openingPaths.add(path);
-  const d=SRE.parseAmount(r['بدهکار']),cr=SRE.parseAmount(r['بستانکار']),open=r['نوع سند']==='ابتدای سال';
+  const d=mwParseAmount(r['بدهکار']),cr=mwParseAmount(r['بستانکار']),open=r['نوع سند']==='ابتدای سال';
   const bothEmpty=String(r['بدهکار']??'').trim()===''&&String(r['بستانکار']??'').trim()==='';
   if(open){a.openingSeen++;c.openingSeen++;}
   if(!d.ok||!cr.ok||bothEmpty){c.bad++;a.bad++;if(open){c.openingBad++;a.openingBad++;}issues.push('مبلغ نامعتبر یا خالی در ردیف '+fa(index+1));return;}
@@ -18487,7 +18674,7 @@ function resolveMatch(title,context){
 function buildClassificationHierarchy(rows,excluded,closingDocs){
  const levels=[['کد حساب کل','عنوان حساب کل','کل'],['کد حساب معین','عنوان حساب معین','معین'],['کد حساب تفصیلی','عنوان حساب تفصیلی','تفصیلی'],['کد تفصیلی یک','عنوان تفصیلی یک','تفصیلی یک'],['کد تفصیلی دو','عنوان تفصیلی دو','تفصیلی دو']],nodes=new Map(),roots=[];
  rows.forEach(r=>{const kol=code(r['کد حساب کل']);if(!kol||MW.excludedMajors.has(kol)||excluded.has(code(r['شماره سند'])))return;const minor=code(r['کد حساب معین']),cid=key(kol,minor),path=[],rowNodes=[];let parent=null;
-  levels.forEach(([ck,tk,label],level)=>{const v=code(r[ck]);if(!v)return;path.push([level,v]);const id=level===1?cid:JSON.stringify(['hier',...path.map(x=>[...x])]);let node=nodes.get(id);if(!node){const title=level>=2?detailTitle(r[tk]):String(r[tk]||v),pathCopy=path.map(x=>[...x]);node={id,level,label,code:v,title,path:pathCopy,kol,cIds:new Set(),children:[],balance:0n,bad:0,openingSeen:0,openingBad:0,openingD:0n,openingC:0n,debit:0n,credit:0n,turnoverBad:0,terminalPaths:new Set(),openingPaths:new Set(),parent:parent?.id||''};nodes.set(id,node);if(parent)parent.children.push(id);else roots.push(id);}else if(level>=2&&node.title==='فاقد عنوان تفصیلی'&&String(r[tk]??'').trim())node.title=String(r[tk]);node.cIds.add(cid);rowNodes.push(node);parent=node;if(closingDocs.has(code(r['شماره سند'])))return;const d=SRE.parseAmount(r['بدهکار']),c=SRE.parseAmount(r['بستانکار']),opening=r['نوع سند']==='ابتدای سال',invalid=!d.ok||!c.ok||(String(r['بدهکار']??'').trim()===''&&String(r['بستانکار']??'').trim()==='');if(opening)node.openingSeen++;if(invalid){node.bad++;if(opening)node.openingBad++;else node.turnoverBad++;}else{node.balance+=d.value-c.value;if(opening){node.openingD+=d.value;node.openingC+=c.value;}else{node.debit+=d.value;node.credit+=c.value;}}});
+  levels.forEach(([ck,tk,label],level)=>{const v=code(r[ck]);if(!v)return;path.push([level,v]);const id=level===1?cid:JSON.stringify(['hier',...path.map(x=>[...x])]);let node=nodes.get(id);if(!node){const title=level>=2?detailTitle(r[tk]):String(r[tk]||v),pathCopy=path.map(x=>[...x]);node={id,level,label,code:v,title,path:pathCopy,kol,cIds:new Set(),children:[],balance:0n,bad:0,openingSeen:0,openingBad:0,openingD:0n,openingC:0n,debit:0n,credit:0n,turnoverBad:0,terminalPaths:new Set(),openingPaths:new Set(),parent:parent?.id||''};nodes.set(id,node);if(parent)parent.children.push(id);else roots.push(id);}else if(level>=2&&node.title==='فاقد عنوان تفصیلی'&&String(r[tk]??'').trim())node.title=String(r[tk]);node.cIds.add(cid);rowNodes.push(node);parent=node;if(closingDocs.has(code(r['شماره سند'])))return;const d=mwParseAmount(r['بدهکار']),c=mwParseAmount(r['بستانکار']),opening=r['نوع سند']==='ابتدای سال',invalid=!d.ok||!c.ok||(String(r['بدهکار']??'').trim()===''&&String(r['بستانکار']??'').trim()==='');if(opening)node.openingSeen++;if(invalid){node.bad++;if(opening)node.openingBad++;else node.turnoverBad++;}else{node.balance+=d.value-c.value;if(opening){node.openingD+=d.value;node.openingC+=c.value;}else{node.debit+=d.value;node.credit+=c.value;}}});
   if(parent)rowNodes.forEach(n=>{n.terminalPaths.add(parent.id);if(!closingDocs.has(code(r['شماره سند']))&&r['نوع سند']==='ابتدای سال')n.openingPaths.add(parent.id);});
  });
  nodes.forEach(n=>{n.openingComplete=n.terminalPaths.size>0&&[...n.terminalPaths].every(id=>n.openingPaths.has(id));});
@@ -18566,7 +18753,7 @@ function bindPriorFile(host){const f=MW.priorFile;host.querySelector('#mwPriorLe
  host.querySelector('#mwPriorClosingDetails')?.addEventListener('toggle',ev=>{f.docsOpen=ev.currentTarget.open;});host.querySelectorAll('[data-prior-doc-page]').forEach(el=>el.onclick=()=>{if(!priorCanRender(host))return;f.docPage+=Number(el.dataset.priorDocPage);f.docsOpen=true;render();});host.querySelectorAll('[data-prior-account-page]').forEach(el=>el.onclick=()=>{if(!priorCanRender(host))return;f.accountPage+=Number(el.dataset.priorAccountPage);render();});
  host.querySelectorAll('[data-prior-closing]').forEach(el=>el.onchange=()=>{if(!priorCanRender(host)){el.checked=!el.checked;return;}if(el.checked)f.closed.add(el.dataset.priorClosing);else f.closed.delete(el.dataset.priorClosing);f.reviewed=false;render();});
  host.querySelectorAll('[data-prior-match]').forEach(el=>el.onchange=()=>{if(!priorCanRender(host)){el.value=f.matches.get(el.dataset.priorMatch)||'';return;}if(el.value)f.matches.set(el.dataset.priorMatch,el.value);else f.matches.delete(el.dataset.priorMatch);f.reviewed=false;render();});
- host.querySelector('#mwPriorReview')?.addEventListener('change',ev=>{if(!priorCanRender(host)){ev.target.checked=f.reviewed;return;}if(ev.target.checked&&f.accounts.some(a=>!f.matches.has(a.code))){ev.target.checked=false;host.querySelector('#mwPriorLedgerError').textContent='برای تمام حساب‌های سال قبل، حساب جاری یا گزینه کنار گذاشتن را مشخص کنید؛ صفحه '+fa(Math.floor(f.accounts.findIndex(a=>!f.matches.has(a.code))/20)+1)+' را بررسی کنید.';return;}if(ev.target.checked&&f.closed.size){const sums=new Map();for(const r of f.rows){const doc=code(r['شماره سند']);if(!f.closed.has(doc))continue;const p=sums.get(doc)||{d:0n,c:0n};p.d+=SRE.parseAmount(r['بدهکار']).value;p.c+=SRE.parseAmount(r['بستانکار']).value;sums.set(doc,p);}const bad=[...sums].find(([,v])=>v.d!==v.c);if(bad){ev.target.checked=false;host.querySelector('#mwPriorLedgerError').textContent='سند بستن '+fa(bad[0])+' به‌تنهایی متوازن نیست؛ شماره سند و ردیف‌های فایل را بررسی کنید.';return;}}f.reviewed=ev.target.checked;if(f.reviewed){f.totals=new Map();for(const r of f.rows){if(f.closed.has(code(r['شماره سند'])))continue;const k=code(r['کد حساب کل']),v=SRE.parseAmount(r['بدهکار']).value-SRE.parseAmount(r['بستانکار']).value;f.totals.set(k,(f.totals.get(k)||0n)+v);}}render();});
+ host.querySelector('#mwPriorReview')?.addEventListener('change',ev=>{if(!priorCanRender(host)){ev.target.checked=f.reviewed;return;}if(ev.target.checked&&f.accounts.some(a=>!f.matches.has(a.code))){ev.target.checked=false;host.querySelector('#mwPriorLedgerError').textContent='برای تمام حساب‌های سال قبل، حساب جاری یا گزینه کنار گذاشتن را مشخص کنید؛ صفحه '+fa(Math.floor(f.accounts.findIndex(a=>!f.matches.has(a.code))/20)+1)+' را بررسی کنید.';return;}if(ev.target.checked&&f.closed.size){const sums=new Map();for(const r of f.rows){const doc=code(r['شماره سند']);if(!f.closed.has(doc))continue;const p=sums.get(doc)||{d:0n,c:0n};p.d+=mwParseAmount(r['بدهکار']).value;p.c+=mwParseAmount(r['بستانکار']).value;sums.set(doc,p);}const bad=[...sums].find(([,v])=>v.d!==v.c);if(bad){ev.target.checked=false;host.querySelector('#mwPriorLedgerError').textContent='سند بستن '+fa(bad[0])+' به‌تنهایی متوازن نیست؛ شماره سند و ردیف‌های فایل را بررسی کنید.';return;}}f.reviewed=ev.target.checked;if(f.reviewed){f.totals=new Map();for(const r of f.rows){if(f.closed.has(code(r['شماره سند'])))continue;const k=code(r['کد حساب کل']),v=mwParseAmount(r['بدهکار']).value-mwParseAmount(r['بستانکار']).value;f.totals.set(k,(f.totals.get(k)||0n)+v);}}render();});
 }
 function priorTemporaryTopic(id,m,sign){
  const f=MW.priorFile;if(!f?.rows||!f.reviewed){const values=[...m.values];values[6]=values[9]=null;return {...m,values,requiresCompletePrior:true,priorIssues:m.active?['فایل اسناد سال قبل و بررسی حساب‌ها و اسناد بستن تأیید نشده است']:[]};}
@@ -18584,6 +18771,7 @@ function renderMajorMapping(host){
  if(!codes.has(MW.mappingCode))MW.mappingCode=(MW.mappingView==='pending'?status.missing[0]?.code:accounts[0]?.code)||'';
  let filter=MW.mappingQuery||'',page=MW.mappingPage||0;const size=35;
  host.innerHTML=`<section class="mw-map-wizard" aria-labelledby="mwMapTitle"><h1 id="mwMapTitle">اتصال حساب‌های کل به سرفصل‌ها</h1><p>برای هر حساب کل یک سرفصل تأیید کنید؛ معین‌ها نیز متصل می‌شوند. حذف و بازگردانی ممکن است؛ پیشنهادها نیازمند تأییدند. اتصال‌ها فقط در این نشست می‌مانند.</p><div class="mw-map-toolbar"><p class="mw-map-progress" id="mwMapProgress" aria-live="polite"></p><div class="mw-map-bottom"><button type="button" class="btn primary" id="mwMapFinish">تأیید اتصال‌ها و نمایش کاربرگ‌ها</button></div></div><div class="mw-map-layout"><div class="mw-map-listbox"><label>نمایش حساب‌ها <select id="mwMapFilter"><option value="pending">حساب‌های باقی‌مانده</option><option value="linked">حساب‌های متصل‌شده</option><option value="excluded">حساب‌های حذف‌شده</option><option value="all">همه حساب‌ها</option></select></label><label>جست‌وجوی حساب کل <input type="search" id="mwMapSearch" placeholder="کد یا نام حساب" value="${e(filter)}"></label><div id="mwMapList" class="mw-map-list"></div><div class="mw-map-pagination"><button type="button" class="btn" id="mwMapPrevPage">صفحه قبل</button><span id="mwMapPages"></span><button type="button" class="btn" id="mwMapNextPage">صفحه بعد</button></div></div><div id="mwMapAccount" class="mw-map-account" aria-live="polite"></div></div><p class="err" id="mwMapError" role="status"></p><p class="err" id="mwMapExcludedWarning" role="status"></p>${excludedMajorBar()}</section>`;
+ if(auditFractionAffected('mainWorkpaper'))host.querySelector('#mwMapTitle').insertAdjacentHTML('afterend','<p id="mwDecimalWarning" role="status" class="err">اتصال حساب‌ها امکان‌پذیر است؛ نمایش کاربرگ اعشاری تا تکمیل و تأیید محاسبات دقیق متوقف است.</p>');
  host.querySelector('.mw-map-toolbar').insertAdjacentHTML('beforeend',priorFileWidget());bindPriorFile(host);
  const list=host.querySelector('#mwMapList'),panel=host.querySelector('#mwMapAccount'),error=host.querySelector('#mwMapError');
  const hasTopicDraft=()=>{const select=panel.querySelector('#mwMapDestination'),d=destinationList.find(x=>x.key===select?.value),name=panel.querySelector('#mwMapTopicName');return !!(d&&name&&name.value.trim()!==topicName(d)||panel.querySelector('#mwMapCustomName')?.value.trim());};
@@ -18623,18 +18811,18 @@ function renderMajorMapping(host){
  }
  viewSelect.onchange=()=>{const newView=viewSelect.value;if(!canLeaveAccount()){viewSelect.value=MW.mappingView;return;}MW.mappingView=newView;filter='';MW.mappingQuery='';host.querySelector('#mwMapSearch').value='';page=0;MW.mappingCode=findFiltered()[0]?.code||'';drawList();drawAccount();};host.querySelector('#mwMapSearch').oninput=event=>{filter=event.target.value;MW.mappingQuery=filter;page=0;drawList();panel._refreshMapNavigation?.();};host.querySelector('#mwMapPrevPage').onclick=()=>{page--;drawList();};host.querySelector('#mwMapNextPage').onclick=()=>{page++;drawList();};
  host.querySelectorAll('[data-map-bar-restore]').forEach(btn=>btn.onclick=()=>{if(canLeaveAccount())restoreExcludedMajor(btn.dataset.mapBarRestore);});
- host.querySelector('#mwMapFinish').onclick=()=>{if(!canLeaveAccount())return;sync();if(!mappingStatus().ready){progress();return;}const linked=new Set(MW.majorLinks.values());destinationList.forEach(d=>{if(linked.has(d.key)||MW.pinnedTopics.has(d.key))MW.hiddenTopics.delete(d.key);else MW.hiddenTopics.add(d.key);});MW.mappingDone=true;MW.mappingQuery='';applyAssetAutoPlacement();render();};progress();drawList();drawAccount();
+ host.querySelector('#mwMapFinish').onclick=()=>{if(!canLeaveAccount())return;sync();if(!mappingStatus().ready){progress();return;}if(auditFractionAffected('mainWorkpaper')){host.querySelector('#mwMapError').textContent='اتصال حساب‌ها امکان‌پذیر است؛ نمایش کاربرگ اعشاری تا تکمیل و تأیید همه محاسبات متوقف است.';return;}const linked=new Set(MW.majorLinks.values());destinationList.forEach(d=>{if(linked.has(d.key)||MW.pinnedTopics.has(d.key))MW.hiddenTopics.delete(d.key);else MW.hiddenTopics.add(d.key);});MW.mappingDone=true;MW.mappingQuery='';applyAssetAutoPlacement();render();};progress();drawList();drawAccount();
 }
 function header(title,ref){const c=SHEET_CFG;return `<div class="mw-head"><div class="mw-ref"></div><div class="mw-meta"><div><b>نام واحد مورد رسیدگی :</b> ${e(c.company||'')}</div><div><b>موضوع :</b> ${e(title)}</div><div><b>سال مالی مورد رسیدگی :</b> ${e(c.year||'')}</div></div><div class="mw-sign"><div><b>تاریخ تهیه :</b> ${e(c.date||'')}</div><div><b>تهیه‌کننده :</b> ${e(c.prep||'')}</div><div><b>بررسی‌کننده :</b> ${e(c.rev||'')}</div></div></div>`;}
 function tableHead(compact,layout,hasProjectedProfit=false){const {description,code,reference,amounts}=layout;return `<colgroup>${compact?`<col style="width:${description}%">`:`<col style="width:${code}%"><col style="width:${description}%">`}<col style="width:${reference}%">${amounts.map(amount=>`<col style="width:${amount}%">`).join('')}</colgroup><thead><tr>${compact?'<th rowspan="2">شرح</th>':`<th rowspan="2">${MW.detailId?'کد تفصیلی':mixedAssetLevels()?'کد حساب':MW.accountLevel==='major'?'کد کل':'کد معین'}</th><th rowspan="2">${MW.detailId?'عنوان تفصیلی':mixedAssetLevels()?'عنوان حساب':MW.accountLevel==='major'?'عنوان کل':'عنوان معین'}</th>`}<th rowspan="2">عطف</th><th rowspan="2">${hasProjectedProfit?'مانده دفتر / سود سال جاری':'مانده طبق دفاتر'}</th><th colspan="2">تعدیلات و اصلاحات</th><th rowspan="2">مانده پس از تعدیلات</th><th colspan="2">تغییرات در طبقه‌بندی</th><th rowspan="2">مانده نهایی</th><th rowspan="2">ارقام مقایسه‌ای</th><th colspan="2">تغییر طبقه‌بندی / تجدید ارائه</th><th rowspan="2">ارقام مقایسه‌ای نهایی</th></tr><tr><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th></tr></thead>`;}
 // Manual columns are local workpaper figures; blanks mean no adjustment, not a fabricated source balance.
 const fieldNames=['adjD','adjC','classD','classC','priorD','priorC'];
-function parseEdit(raw){if(!String(raw||'').trim())return {empty:true,ok:true,value:0n};const p=SRE.parseAmount(raw);return {empty:false,ok:p.ok&&/[0-9۰-۹٠-٩]/.test(raw)&&p.value>=0n,value:p.ok?p.value:0n};}
+function parseEdit(raw){if(!String(raw||'').trim())return {empty:true,ok:true,value:0n};const p=mwParseAmount(raw);return {empty:false,ok:p.ok&&/[0-9۰-۹٠-٩]/.test(raw)&&p.value>=0n,value:p.ok?p.value:0n};}
 function metrics(entries,id,sign=1n,postingFilter=null){
  const raw={...(MW.edits.get(id)||{})}, ids=new Set(entries.map(x=>x.c.id));
  // Registered reclassifications are balanced pairs, attached to ledger identities,
  // never to their temporary visual workpaper locations.
- for(const rec of MW.classifications)for(const leg of classificationLegs(rec)){const amount=BigInt(leg.amount);for(const [which,side,accountId] of [['source',leg.sourceSide,leg.source],['destination',leg.sourceSide==='D'?'C':'D',rec.destination]]){const node=classificationAccount(accountId);if(!node)continue;const applies=postingFilter?postingFilter(node,which,rec,leg):id.startsWith('A-')?classificationTopic(rec,which)===id:node.cIds.size===1&&ids.has([...node.cIds][0]);if(!applies)continue;const name=(rec.period==='prior'?'prior':'class')+side,previous=parseEdit(raw[name]);if(previous.ok)raw[name]=(previous.value+amount).toString();}}
+ for(const rec of MW.classifications)for(const leg of classificationLegs(rec)){const amount=BigInt(leg.amount);for(const [which,side,accountId] of [['source',leg.sourceSide,leg.source],['destination',leg.sourceSide==='D'?'C':'D',rec.destination]]){const node=classificationAccount(accountId);if(!node)continue;const applies=postingFilter?postingFilter(node,which,rec,leg):id.startsWith('A-')?classificationTopic(rec,which)===id:node.cIds.size===1&&ids.has([...node.cIds][0]);if(!applies)continue;const name=(rec.period==='prior'?'prior':'class')+side,previous=parseEdit(raw[name]);if(previous.ok)raw[name]=mwRaw(previous.value+amount);}}
  const fields=fieldNames.map(name=>parseEdit(raw[name]));
  const base=aggregate(entries),known=entries.filter(x=>x.c.openingSeen>x.c.openingBad),opening=known.length?known.reduce((n,x)=>n+x.c.openingD-x.c.openingC,0n):null;
  // A missing detail opening may be a genuinely new account, not a reason to
@@ -18656,8 +18844,8 @@ function row(label,amount,klass='',accountCode='',dest='',calc=null,id=''){
  const cells=Array.from({length:10},(_,i)=>{const v=calc?.values[i]??null,prior=i===6||i===9,missing=(calc?.active||calc?.manualPrior)&&v==null&&prior,issues=prior?(calc?.priorIssues||[]):[],partial=v!=null&&issues.length;return `<td class="mw-number" data-mw-calc-col="${i}"${issues.length?` data-mw-prior-issue="${e(JSON.stringify(issues))}"`:''}${missing?(calc?.manualPrior?' title="رقم صورت مالی سال قبل وارد نشده است"':' title="رقم مقایسه‌ای نامشخص است"'):partial?' title="جمع افتتاحیه‌های شناسایی‌شده؛ برخی افتتاحیه‌ها نیازمند بررسی‌اند"':''}><span class="mw-number-text">${missing?'—':money(v)}</span></td>`;}).join('');
  const labelHtml=e(label);
  // Preserve exact arithmetic and uncertainty for page continuation, not formatted text.
- const flow=!total&&calc&&id!=='A-72:eps'&&!klass.includes('mw-transfer-detail')?` data-mw-flow="${e(JSON.stringify({base:calc.base==null?null:String(calc.base),values:calc.values.map(v=>v==null?null:String(v)),active:calc.active,invalid:!!calc.invalid,priorIssues:calc.priorIssues||[],manualPrior:!!calc.manualPrior,requiresCompletePrior:!!calc.requiresCompletePrior}))}"`:'';
- return `<tr class="${klass}"${flow} data-mw-row="${e(id||('total:'+label))}" data-mw-amount="${amount==null?'':amount}">${total?`<td class="mw-description" colspan="${compact?2:3}">${labelHtml}</td>`:`${compact?'':`<td class="mw-code"><span class="mw-number-text">${e(fa(accountCode))}</span></td>`}<td class="mw-description">${labelHtml}</td><td class="mw-reference ${dest?'mw-topic-action-cell':''}">${controls}</td>`}<td class="mw-number"><span class="mw-number-text">${money(amount)}</span></td>${cells}</tr>`;
+ const flow=!total&&calc&&id!=='A-72:eps'&&!klass.includes('mw-transfer-detail')?` data-mw-flow="${e(JSON.stringify({base:calc.base==null?null:mwRaw(calc.base),values:calc.values.map(v=>v==null?null:mwRaw(v)),active:calc.active,invalid:!!calc.invalid,priorIssues:calc.priorIssues||[],manualPrior:!!calc.manualPrior,requiresCompletePrior:!!calc.requiresCompletePrior}))}"`:'';
+ return `<tr class="${klass}"${flow} data-mw-row="${e(id||('total:'+label))}" data-mw-amount="${amount==null?'':mwRaw(amount)}">${total?`<td class="mw-description" colspan="${compact?2:3}">${labelHtml}</td>`:`${compact?'':`<td class="mw-code"><span class="mw-number-text">${e(fa(accountCode))}</span></td>`}<td class="mw-description">${labelHtml}</td><td class="mw-reference ${dest?'mw-topic-action-cell':''}">${controls}</td>`}<td class="mw-number"><span class="mw-number-text">${money(amount)}</span></td>${cells}</tr>`;
 }
 function summaryData(model=MW.model){const byDest=new Map();model.accounts.filter(a=>!MW.excludedMajors.has(a.code)).forEach(a=>a.children.forEach(c=>{const dest=MW.links.get(c.id);if(!dest)return;if(!byDest.has(dest))byDest.set(dest,[]);byDest.get(dest).push({a,c});}));return byDest;}
 function statementModels(){const sameSource=CLOSING_REVIEW.source===MW.source,permanent=sameSource?selectedClosingDocs('permanent'):new Set(),temporary=sameSource?selectedClosingDocs('temporary'):new Set(),signature=JSON.stringify([[...permanent].sort(),[...temporary].sort()]);if(MW.statementCache?.base===MW.model&&MW.statementCache.signature===signature)return MW.statementCache.models;const exclude=docs=>new Set([...MW.excluded,...docs].map(code)),models={post:permanent.size?build(MW.source||[],exclude(permanent)):MW.model,pre:permanent.size||temporary.size?build(MW.source||[],exclude(new Set([...permanent,...temporary]))):MW.model};MW.statementCache={base:MW.model,signature,models};return models;}
@@ -18810,7 +18998,7 @@ function voucherAccount(r){const fields=['کد حساب کل','کد حساب م�
 // A later posting may rely on an earlier voucher's remaining balance. Never
 // silently invalidate that posting by editing or deleting its input.
 function voucherHasDependents(index){const first=MW.classifications[index];if(!first||first.transferMode!=='voucher')return false;return MW.classifications.slice(index+1).some(next=>next.period===first.period&&next.transferMode==='balance'&&[first.source,first.destination].some(a=>[next.source,next.destination].some(b=>{const x=classificationAccount(a),y=classificationAccount(b);return x&&y&&(classificationContains(x,y)||classificationContains(y,x));})));}
-function voucherRows(node,period){if(!node)return [];const closing=CLOSING_REVIEW.source===MW.source?new Set([...selectedClosingDocs('temporary'),...selectedClosingDocs('permanent')].map(code)):new Set();return (MW.source||[]).flatMap((r,i)=>{const n=voucherAccount(r),doc=code(r['شماره سند']),d=SRE.parseAmount(r['بدهکار']),c=SRE.parseAmount(r['بستانکار']);if(!n||!classificationContains(node,n)||!doc||MW.excluded.has(doc)||closing.has(doc)||(period==='prior'?r['نوع سند']!=='ابتدای سال':r['نوع سند']==='ابتدای سال')||!d.ok||!c.ok||d.value<0n||c.value<0n||(!d.value&&!c.value))return [];return [{i,r,n,doc,d:d.value,c:c.value}];});}
+function voucherRows(node,period){if(!node)return [];const closing=CLOSING_REVIEW.source===MW.source?new Set([...selectedClosingDocs('temporary'),...selectedClosingDocs('permanent')].map(code)):new Set();return (MW.source||[]).flatMap((r,i)=>{const n=voucherAccount(r),doc=code(r['شماره سند']),d=mwParseAmount(r['بدهکار']),c=mwParseAmount(r['بستانکار']);if(!n||!classificationContains(node,n)||!doc||MW.excluded.has(doc)||closing.has(doc)||(period==='prior'?r['نوع سند']!=='ابتدای سال':r['نوع سند']==='ابتدای سال')||!d.ok||!c.ok||d.value<0n||c.value<0n||(!d.value&&!c.value))return [];return [{i,r,n,doc,d:d.value,c:c.value}];});}
 function classificationForm(){
  const edit=Number.isInteger(MW.classEdit)?MW.classifications[MW.classEdit]:null;
  const records=MW.classifications.map((r,i)=>`<tr><td class="mw-class-operations"><button type="button" data-class-edit="${i}" aria-label="ویرایش ثبت ${fa(i+1)}">ویرایش</button> <button type="button" data-class-delete="${i}" aria-label="حذف ثبت ${fa(i+1)}">حذف</button></td><td>${fa(i+1)}</td><td>${r.period==='prior'?'مقایسه‌ای':'جاری'}</td><td>${e(classificationDisplay(r,'source'))}</td><td>${e(classificationDisplay(r,'destination'))}</td><td dir="ltr">${(()=>{const t=classificationSides(r).source;return t.D&&t.C?money(t.D)+' / '+money(t.C):money(t.D+t.C);})()}</td><td>${e(r.description)}${r.voucherRefs?.length?' — '+e(r.voucherRefs.map(fa).join('، ')):r.voucherDocs?.length?' — سند '+e(r.voucherDocs.map(fa).join('، ')):''}</td></tr>`).join('');
@@ -19039,7 +19227,7 @@ function workpaperCarryBoundaries(data,rows){
   if(!tr.dataset.mwFlow){items.push({skip:true});continue;}
   const groupKey=tr.dataset.mwFlowSection?'section:'+tr.dataset.mwFlowSection:'heading:'+headingId,name=tr.dataset.mwFlowName||heading;
   if(groupKey!==lastKey){segment++;lastKey=groupKey;running=[];}
-  const m=JSON.parse(tr.dataset.mwFlow),number=v=>v==null?null:BigInt(v);running.push({base:number(m.base),values:m.values.map(number),active:m.active,invalid:m.invalid,priorIssues:m.priorIssues||[],manualPrior:!!m.manualPrior,requiresCompletePrior:!!m.requiresCompletePrior});
+  const m=JSON.parse(tr.dataset.mwFlow),number=v=>v==null?null:mwParseAmount(v).value;running.push({base:number(m.base),values:m.values.map(number),active:m.active,invalid:m.invalid,priorIssues:m.priorIssues||[],manualPrior:!!m.manualPrior,requiresCompletePrior:!!m.requiresCompletePrior});
   items.push({segment,name,total:sumMetrics(running)});
  }
  const boundary=Array(rows.length+1).fill(null);let previous=null;
@@ -19149,11 +19337,11 @@ function printPaper(){const pages=document.querySelectorAll('#mwPreview .mw-pape
 function previewTools(){if(MW.view==='accounts'&&MW.detailId)return '<div class="mw-preview-tools"><button type="button" class="btn" data-mw-detail-back>بازگشت به کاربرگ معین‌ها</button></div>';if(MW.view==='accounts'&&MW.assetGl)return '<div class="mw-preview-tools"><button type="button" class="btn" data-mw-asset-gl-back>بازگشت به کاربرگ دارایی ثابت مشهود</button></div>';if(MW.view==='accounts'&&MW.accountLevel==='minor'&&!isFixedAsset(workpaperAccounts().find(a=>a.code===MW.active)))return '<div class="mw-preview-tools"><button type="button" class="btn" data-mw-major-back>بازگشت به سطح کل</button></div>';if(MW.view==='asset-analysis')return '<div class="mw-preview-tools"><p>قالب از عناوین دفتر ساخته شده است؛ مبالغ و گردش‌ها محاسبه نشده‌اند.</p></div>';if(MW.view==='accounts'&&isFixedAsset(workpaperAccounts().find(a=>a.code===MW.active))){const a=workpaperAccounts().find(a=>a.code===MW.active);return `<div class="mw-preview-tools">${MW.accountLevel==='minor'?'<button type="button" class="btn" data-mw-major-back>بازگشت به سطح کل</button>':''}<p>برای انتخاب حساب یا تعیین بخش نمایش از دکمه انتخاب حساب استفاده کنید؛ دفتر تغییر نمی‌کند.${[...MW.assetAutoMoved.values()].some(x=>x.destination===a.code)?' حساب‌های شناسایی‌شده خودکار اضافه شده‌اند و از انتخاب حساب قابل بازگردانی هستند.':''}</p><div class="mw-asset-extra"><b>افزودن یا برداشت اقلام پایین کاربرگ</b><p>اقلام افزوده‌شده در سطح معین دیده می‌شوند؛ برای هر قلم می‌توانید حساب کل یا معین را از تراز انتخاب کنید. قلم نگهداری‌شده برای فروش فقط پس از انتخاب یا تشخیص حساب واقعی نمایش داده می‌شود.</p>${assetExtraItems.map(([id,label])=>{const active=assetExtraSet(a).has(id)||paperEntries(a).some(x=>assetSection(a,x)===id);return `<div class="mw-asset-review-item"><span>${e(label)}</span><span class="mw-asset-actions">${active?`<button type="button" class="btn" data-mw-asset-choose="${e(id)}" aria-label="انتخاب حساب برای ${e(label)}">انتخاب حساب</button>`:''}<button type="button" class="btn" data-mw-asset-extra="${e(id)}" aria-label="${active?'برداشت':'افزودن'} ${e(label)}">${active?'برداشتن':'افزودن'}</button></span></div>`;}).join('')}</div></div>`;}const sheet=summaries.find(s=>s.id===MW.view);if(!sheet)return '';const hidden=destinationList.filter(d=>d.id===sheet.id&&MW.hiddenTopics.has(d.key));return `<div class="mw-preview-tools">${sheet.id==='A-70'?'<p>در نمونه، دریافتنی‌ها در هر دو بخش جاری و غیرجاری آمده‌اند؛ سررسید حساب‌های متصل را بررسی کنید.</p>':sheet.id==='A-71'?'<p>در نمونه، پرداختنی‌ها در هر دو بخش جاری و غیرجاری آمده‌اند؛ سررسید حساب‌های متصل را بررسی کنید.</p>':''}${sheet.id==='A-72'?`<details class="mw-eps" ${MW.epsOpen?'open':''}><summary>ورود اختیاری سود / زیان پایه هر سهم</summary><p>رقم قابل اتکا را وارد کنید؛ خالی‌گذاشتن هر دو مقدار، ردیف را پنهان می‌کند.</p><div class="mw-eps-fields"><label>سال جاری (ریال) <input data-mw-eps="current" inputmode="decimal" maxlength="70" value="${e(MW.eps.current)}"></label><label>سال مقایسه‌ای (ریال) <input data-mw-eps="prior" inputmode="decimal" maxlength="70" value="${e(MW.eps.prior)}"></label><button type="button" class="btn" data-mw-eps-save>ثبت ارقام هر سهم</button></div><p class="err" data-mw-eps-error role="alert"></p></details>`:''}<p>در پیش‌نمایش، <b>＋</b> برای بازبینی اتصال و <b>×</b> برای حذف سرفصل است.</p>${hidden.length?`<details><summary>افزودن / بازگردانی سرفصل‌های پنهان (${fa(hidden.length)})</summary>${hidden.map(d=>`<button type="button" class="btn" data-mw-topic-restore="${e(d.key)}">بازگردانی ${e(d.group+' — '+topicName(d))}</button>`).join('')}</details>`:''}</div>`;}
 // Manual prior financial statements are a separate, session-only presentation
 // layer. Signed rial inputs refer to the displayed statement line, not a ledger.
-function parseManualPrior(raw){let v=SRE.latinDigits(String(raw??'')).trim();if(!v)return {ok:true,empty:true};v=v.replace(/[\s,٬]/g,'');let neg=false;if(/^\(.*\)$/.test(v)){neg=true;v=v.slice(1,-1);}if(v.startsWith('-')){if(neg)return {ok:false};neg=true;v=v.slice(1);}else if(v.startsWith('+'))v=v.slice(1);if(!/^\d{1,70}$/.test(v))return {ok:false};const n=BigInt(v);return {ok:true,empty:false,value:neg?-n:n};}
+function parseManualPrior(raw){let v=SRE.latinDigits(String(raw??'')).trim();if(!v)return {ok:true,empty:true};v=v.replace(/[\s,٬]/g,'');let neg=false;if(/^\(.*\)$/.test(v)){neg=true;v=v.slice(1,-1);}if(v.startsWith('-')){if(neg)return {ok:false};neg=true;v=v.slice(1);}else if(v.startsWith('+'))v=v.slice(1);if(!/^\d{1,70}$/.test(v))return {ok:false};const n=BigInt(v)*MW_DECIMAL_UNIT;return {ok:true,empty:false,value:neg?-n:n};}
 function manualPriorTopics(){return [...destinationList];}
 function manualPriorBalance(){const assets=summariesRows(summaries.find(s=>s.id==='A-70')).totalPrior,liabilities=summariesRows(summaries.find(s=>s.id==='A-71')).totalPrior;return {assets,liabilities,difference:assets!=null&&liabilities!=null?assets-liabilities:null};}
 function manualPriorStatus(){const missing=manualPriorTopics().filter(d=>!MW.manualPrior.has(d.key)).length,{difference}=manualPriorBalance();return (difference==null?'تراز مقایسه‌ای دارایی‌ها و بدهی‌ها و حقوق مالکانه هنوز قابل محاسبه نیست؛ مبالغ خالی را تکمیل کنید.':difference===0n?'اختلاف تراز مقایسه‌ای دارایی‌ها و بدهی‌ها و حقوق مالکانه: صفر.':'اختلاف تراز مقایسه‌ای دارایی‌ها و بدهی‌ها و حقوق مالکانه: '+money(difference)+' ریال؛ ارقام را بازبینی کنید.')+(missing?' '+fa(missing)+' سرفصل در چهار کاربرگ هنوز مبلغ دستی ندارد.':'');}
-function openManualPriorDialog(){const dialog=document.getElementById('mwPriorDialog'),host=document.getElementById('mwPriorDialogContent');if(!dialog||!host)return;const topics=manualPriorTopics();host.innerHTML=`<div class="mw-topic-dialog-head"><h2 id="mwPriorTitle">ارقام صورت‌های مالی سال قبل</h2><button type="button" class="btn" data-prior-cancel>بستن</button></div><p class="hint">عدد هر سرفصل را مطابق صورت مالی سال قبل به ریال وارد کنید؛ هزینه‌ها و اقلام کاهنده را با علامت منفی یا پرانتز وارد کنید. خالی یعنی نامشخص، نه صفر. جمع‌ها خودکار محاسبه می‌شوند. این ارقام در هر دو ستون مقایسه‌ای می‌آیند و ثبت‌های طبقه‌بندی و دفتر را تغییر نمی‌دهند.</p><div class="mw-prior-list">${summaries.map(sheet=>{const list=topics.filter(d=>d.id===sheet.id);return `<details ${sheet.id===(summaries.some(s=>s.id===MW.view)?MW.view:'A-70')?'open':''}><summary>${e(sheet.title)} (${fa(list.length)} سرفصل)</summary>${list.map(d=>`<label class="mw-prior-input"><span>${e(d.group)} — ${e(topicName(d))}</span><input type="text" inputmode="decimal" data-mw-prior-field="${e(d.key)}" value="${e(MW.manualPrior.has(d.key)?String(MW.manualPrior.get(d.key)):'')}" placeholder="نامشخص" aria-label="${e(sheet.title+' — '+d.group+' — '+topicName(d))}"></label>`).join('')}</details>`;}).join('')}</div><p class="err" data-prior-error role="alert"></p><div class="mw-topic-dialog-foot"><button type="button" class="btn" data-prior-zero>صفر برای همه خانه‌های خالی</button><button type="button" class="btn primary" data-prior-save>ثبت ارقام</button><button type="button" class="btn" data-prior-cancel>انصراف</button></div>`;const inputs=[...host.querySelectorAll('[data-mw-prior-field]')],initial=inputs.map(x=>x.value),changed=()=>inputs.some((x,i)=>x.value!==initial[i]),cancel=()=>{if(changed()&&!confirm('تغییرات ارقام دستی ثبت نشده است. بدون ثبت خارج می‌شوید؟'))return;dialog.close();};host.querySelectorAll('[data-prior-cancel]').forEach(b=>b.onclick=cancel);dialog.oncancel=event=>{event.preventDefault();cancel();};host.querySelector('[data-prior-zero]').onclick=()=>{if(!confirm('همه خانه‌های خالیِ هر چهار کاربرگ، صفر ثبت شوند؟ فقط اگر از صفر بودن آنها مطمئن هستید تأیید کنید. سپس دکمه ثبت ارقام را بزنید.'))return;inputs.forEach(i=>{if(!i.value.trim())i.value='0';});};host.querySelector('[data-prior-save]').onclick=()=>{const next=new Map(MW.manualPrior);for(const input of inputs){const parsed=parseManualPrior(input.value);if(!parsed.ok){host.querySelector('[data-prior-error]').textContent='مبلغ باید عدد صحیح ریالی باشد؛ برای اقلام کاهنده از منفی یا پرانتز استفاده کنید.';input.closest('details').open=true;input.focus();return;}if(parsed.empty)next.delete(input.dataset.mwPriorField);else next.set(input.dataset.mwPriorField,parsed.value);}MW.manualPrior=next;for(const d of topics)if(next.has(d.key)&&next.get(d.key)!==0n){MW.hiddenTopics.delete(d.key);MW.pinnedTopics.add(d.key);}dialog.close();render();};dialog.showModal();}
+function openManualPriorDialog(){const dialog=document.getElementById('mwPriorDialog'),host=document.getElementById('mwPriorDialogContent');if(!dialog||!host)return;const topics=manualPriorTopics();host.innerHTML=`<div class="mw-topic-dialog-head"><h2 id="mwPriorTitle">ارقام صورت‌های مالی سال قبل</h2><button type="button" class="btn" data-prior-cancel>بستن</button></div><p class="hint">عدد هر سرفصل را مطابق صورت مالی سال قبل به ریال وارد کنید؛ هزینه‌ها و اقلام کاهنده را با علامت منفی یا پرانتز وارد کنید. خالی یعنی نامشخص، نه صفر. جمع‌ها خودکار محاسبه می‌شوند. این ارقام در هر دو ستون مقایسه‌ای می‌آیند و ثبت‌های طبقه‌بندی و دفتر را تغییر نمی‌دهند.</p><div class="mw-prior-list">${summaries.map(sheet=>{const list=topics.filter(d=>d.id===sheet.id);return `<details ${sheet.id===(summaries.some(s=>s.id===MW.view)?MW.view:'A-70')?'open':''}><summary>${e(sheet.title)} (${fa(list.length)} سرفصل)</summary>${list.map(d=>`<label class="mw-prior-input"><span>${e(d.group)} — ${e(topicName(d))}</span><input type="text" inputmode="decimal" data-mw-prior-field="${e(d.key)}" value="${e(MW.manualPrior.has(d.key)?mwRaw(MW.manualPrior.get(d.key)):'')}" placeholder="نامشخص" aria-label="${e(sheet.title+' — '+d.group+' — '+topicName(d))}"></label>`).join('')}</details>`;}).join('')}</div><p class="err" data-prior-error role="alert"></p><div class="mw-topic-dialog-foot"><button type="button" class="btn" data-prior-zero>صفر برای همه خانه‌های خالی</button><button type="button" class="btn primary" data-prior-save>ثبت ارقام</button><button type="button" class="btn" data-prior-cancel>انصراف</button></div>`;const inputs=[...host.querySelectorAll('[data-mw-prior-field]')],initial=inputs.map(x=>x.value),changed=()=>inputs.some((x,i)=>x.value!==initial[i]),cancel=()=>{if(changed()&&!confirm('تغییرات ارقام دستی ثبت نشده است. بدون ثبت خارج می‌شوید؟'))return;dialog.close();};host.querySelectorAll('[data-prior-cancel]').forEach(b=>b.onclick=cancel);dialog.oncancel=event=>{event.preventDefault();cancel();};host.querySelector('[data-prior-zero]').onclick=()=>{if(!confirm('همه خانه‌های خالیِ هر چهار کاربرگ، صفر ثبت شوند؟ فقط اگر از صفر بودن آنها مطمئن هستید تأیید کنید. سپس دکمه ثبت ارقام را بزنید.'))return;inputs.forEach(i=>{if(!i.value.trim())i.value='0';});};host.querySelector('[data-prior-save]').onclick=()=>{const next=new Map(MW.manualPrior);for(const input of inputs){const parsed=parseManualPrior(input.value);if(!parsed.ok){host.querySelector('[data-prior-error]').textContent='مبلغ باید عدد صحیح ریالی باشد؛ برای اقلام کاهنده از منفی یا پرانتز استفاده کنید.';input.closest('details').open=true;input.focus();return;}if(parsed.empty)next.delete(input.dataset.mwPriorField);else next.set(input.dataset.mwPriorField,parsed.value);}MW.manualPrior=next;for(const d of topics)if(next.has(d.key)&&next.get(d.key)!==0n){MW.hiddenTopics.delete(d.key);MW.pinnedTopics.add(d.key);}dialog.close();render();};dialog.showModal();}
 function openPaperPicker(defaultBucket=''){
  if(MW.view!=='accounts')return;
  const dest=MW.active,accounts=workpaperAccounts(),items=accounts.flatMap(a=>a.children.map(c=>({a,c}))),byId=new Map(items.map(x=>[x.c.id,x]));
@@ -19197,7 +19385,7 @@ function positionSheetMenu(){const menu=document.getElementById('mwSheetMenu'),t
 window.addEventListener('resize',()=>{positionSheetMenu();updateWorkpaperNavArrows();});
 window.addEventListener('scroll',positionSheetMenu,true);
 function render(){return keepWorkpaperScroll(renderContent);}
-function renderContent(){sync();const h=document.getElementById('mainWorkpaperModule');if(!h)return;const acc=workpaperAccounts();if(!MW.mappingDone||!mappingStatus().ready){MW.mappingDone=false;renderMajorMapping(h);return;}
+function renderContent(){sync();const h=document.getElementById('mainWorkpaperModule');if(!h)return;const acc=workpaperAccounts();if(auditFractionAffected('mainWorkpaper')){renderMajorMapping(h);return;}if(!MW.mappingDone||!mappingStatus().ready){MW.mappingDone=false;renderMajorMapping(h);return;}
  // Hidden sheets remain in the data model and keep their ledger and final-statement links.
  const occupied=new Set();acc.forEach(a=>a.children.forEach(c=>occupied.add(MW.paperAssignments.get(c.id)||a.code)));
  occupied.forEach(code=>{MW.visibleEmptyPapers.delete(code);MW.visibleEmptyAnalyses.delete(code);});
@@ -19515,6 +19703,152 @@ button.app-dialog-close:hover{border-color:var(--accent,#476d5a)!important;backg
 button.app-dialog-close:focus-visible{outline:3px solid var(--accent,#476d5a)!important;outline-offset:2px!important}
 button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
 }
+</style>
+<style>
+/* Financial workspace: screen UI only.  Printed and preview sheets keep their own geometry. */
+@media screen {
+  #appVersionBar {min-height:48px;padding:7px 24px!important;background:#174e51!important;border-bottom:0;color:#fff!important}
+  #appVersionBar .brand-lockup b {font-size:.96rem;color:#fff}
+  #appVersionBar .brand-mark {background:#fff;color:#174e51;border-radius:2px}
+  #importStoragePanel {padding:5px 24px!important;background:#fff!important;justify-content:flex-start;font-size:.72rem!important;min-height:38px}
+  #importStorageStatus {margin-inline-end:auto;font-weight:600}
+  #importStoragePanel button {background:#f7f9f9;min-height:28px}
+  #projectMeta {max-width:1110px!important;grid-template-columns:1fr!important;margin:20px auto 36px!important;overflow:visible;border:1px solid #cbd8d8!important;background:#fff!important}
+  #projectMeta .meta-intro {padding:0 22px;background:#f7fafa;color:#213b3b;border-bottom:1px solid #d5e1e0;display:grid;grid-template-columns:minmax(170px,1fr) auto;gap:10px;align-items:center;min-height:68px}
+  #projectMeta .meta-intro-main {margin:0}
+  #projectMeta .meta-intro h1 {font-size:1rem;color:#183e3e;margin:0}
+  #projectMeta .meta-intro-main p {font-size:.72rem;color:#687c7a}
+  #projectMeta .meta-kicker,#projectMeta .meta-number,#projectMeta .meta-side-note {display:none}
+  #projectMeta .meta-path {display:flex;gap:0;align-items:center}
+  #projectMeta .meta-path-row {padding:0 14px;min-height:45px;border:0;border-inline-start:1px solid #d7e2e1;color:#7d8e8c}
+  #projectMeta .meta-path-row>span {color:#738e89}
+  #projectMeta .meta-path-row.is-current,#projectMeta .meta-path-row.is-current>span {color:#12615d}
+  #projectMeta .meta-path-row small {display:none}
+  #projectMeta .meta-form {padding:22px 24px 24px}
+  #projectMeta .meta-form-heading {margin:0 0 18px;padding:0 0 12px}
+  #projectMeta .meta-form h2 {font-size:1.05rem}
+  #projectMeta .section-eyebrow {display:none}
+  #projectMeta .meta-fields {grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  #projectMeta .meta-company {grid-column:span 2}
+  #projectMeta .meta-note {padding:8px 12px}
+  #projectMeta .meta-actions {margin-top:14px;border-top:1px solid #dce5e4;padding-top:12px}
+  .wrap {max-width:none;padding:0 24px 24px}
+  .topbar {position:relative;display:flex;gap:0;background:#fff;margin:0 -24px 16px;padding:0 24px 0;border-bottom:1px solid #cbd8d8}
+  .topbar .modbar {order:1;border:0;gap:0}
+  .topbar .mod {font-size:.78rem;font-weight:600;min-height:43px;padding:8px 16px}
+  .topbar .mod.active,.topbar .mod.active:hover {background:#edf6f5;color:#115b58;border-bottom:3px solid #126660}
+  .topbar #routerPanel,.topbar #usageOpen,.topbar .topbar-tools {margin-top:6px;margin-bottom:6px}
+  .topbar .topbar-tools {gap:5px}
+  .topbar .topbar-tools button:not(.app-dialog-close) {border-radius:2px;box-shadow:none}
+  .topbar .theme-btn,.topbar .back-top-btn,.topbar .back-top-btn:not(:disabled),.topbar #usageOpen,.topbar #editProjectMeta,.topbar .router-mini>summary {background:#f7f9f9;border-color:#ccd9d8;min-height:34px}
+  .topbar .stepper {background:#f5f8f8;border-top:1px solid #e1e9e8;margin:0 -24px;padding:0 24px;flex-basis:calc(100% + 48px);gap:0 18px}
+  .topbar .stepper .step {min-height:36px;padding:5px 4px;gap:6px}
+  .topbar .stepper .step i {width:19px;height:19px;border-radius:2px}
+  .topbar .step-count {color:#627775}
+  #moduleHome .year-entry-heading {align-items:center;margin:0 0 12px}
+  #moduleHome .year-upload-grid {grid-template-columns:minmax(0,1fr);gap:0;border:1px solid #ccdada;background:#fff}
+  #moduleHome .year-upload-tile {display:grid;grid-template-columns:minmax(175px, .8fr) minmax(0,2fr);align-items:center;gap:10px 18px;padding:10px 14px;border:0;border-bottom:1px solid #e1e9e8;background:transparent;box-shadow:none}
+  #moduleHome .year-upload-tile:last-child {border-bottom:0}
+  #moduleHome .year-upload-tile {border-top:1px solid transparent}
+  #moduleHome .year-upload-tile.is-loaded {border-top-color:var(--year-complete-border);border-inline-start:3px solid var(--year-complete-border);background:color-mix(in srgb,var(--year-complete-fill) 30%,var(--panel))}
+  #moduleHome .year-upload-tile.is-loaded .drop {border:2px solid var(--year-complete-border);background:var(--year-complete-fill)}
+  #moduleHome .year-tile-heading {align-items:center}
+  #moduleHome .year-tile-heading h2 {font-size:.86rem}
+  #moduleHome .year-tile-kicker {margin:0}
+  #moduleHome .year-upload-tile .drop {min-height:65px;display:flex;flex-direction:row;justify-content:flex-start;flex-wrap:wrap;gap:5px 10px;padding:8px 10px;text-align:right;background:#f8fbfa;border:1px dashed #b7cecb}
+  #moduleHome .year-upload-tile .drop .upload-icon {width:28px;height:28px;margin:0;border-radius:2px;flex:0 0 28px}
+  #moduleHome .year-upload-tile .drop .big {margin:0;font-size:.76rem}
+  #moduleHome .year-upload-tile .drop .sub2 {margin:0;min-height:0;font-size:.7rem;flex:1 1 140px}
+  #moduleHome .year-upload-tile .drop .btn {margin-inline-start:auto;min-height:32px;padding:4px 12px}
+  #moduleHome .year-upload-tile .file-types {margin:0}
+  #moduleHome .year-upload-tile .year-tile-actions {grid-column:1 / -1}
+  #moduleHome .entry-grid {max-width:none}
+  #moduleHome .entry-tile {min-height:58px;grid-template-columns:34px minmax(0,1fr);padding:8px 14px}
+  #moduleHome .year-entry-footer {border-top:1px solid #d4e0df;padding-top:12px}
+  /* Common section surfaces and controls, excluding every printable sheet. */
+  .stage:not(#moduleHome) :where(.card,.ana-picker-card,.balance-picker-launch,.mw-map-listbox,.mw-map-account,.sr-review-panel,.sr-removed-bar,.sr-confirm-panel):not(.sheet):not(.sheet *):not(.mw-paper):not(.mw-paper *):not(.sr-paper):not(.sr-paper *):not(.variance-print-page):not(.variance-print-page *) {border-radius:2px!important;box-shadow:none!important}
+  .stage:not(#moduleHome) :where(.btn,button.confirm,.entry-back):not(.sheet *):not(.mw-paper *):not(.sr-paper *):not(.variance-print-page *) {border-radius:2px;box-shadow:none;min-height:34px;padding:5px 12px}
+  .stage:not(#moduleHome) :where(.btn.primary,.btn.confirm,button.confirm):not(.sheet *):not(.mw-paper *):not(.sr-paper *):not(.variance-print-page *) {background:#16645f;border-color:#16645f;color:#fff}
+  .stage:not(#moduleHome) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea):not(.sheet *):not(.mw-paper *):not(.sr-paper *):not(.variance-print-page *) {border-radius:2px!important;min-height:35px}
+  .stage:not(#moduleHome) :where(.card,.ana-picker-card):not(.sheet *):not(.mw-paper *):not(.sr-paper *):not(.variance-print-page *) {padding:16px 18px}
+  .stage:not(#moduleHome) :where(.card>h1,.ana-workspace-head h1,.sr-workspace-hero h1,.mw-map-wizard>h1) {font-size:1.2rem;line-height:1.6;letter-spacing:0}
+  .stage:not(#moduleHome) :where(.card>h1,.ana-workspace-head,.sr-workspace-hero,.mw-map-wizard>h1) {border-inline-start:3px solid #19726a;padding-inline-start:12px}
+  .ana-workspace-head {margin:0 0 14px;align-items:center}
+  .ana-workspace-head p {margin-bottom:0;font-size:.8rem}
+  .ana-picker-card .ana-card-title {padding-bottom:10px;border-bottom:1px solid #dce6e5}
+  .ana-picker-card .ana-card-title h2 {font-size:.96rem}
+  #accountArea .card>.sub {margin-bottom:12px}
+  #levelsHost,.ana-levels {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border:0;margin:12px 0}
+  #levelsHost .level-box,.ana-levels .level-box {display:flex;flex-flow:column nowrap;align-items:stretch;gap:4px;min-width:0;min-height:75px;padding:9px 10px;border:1px solid #d7e2e1;border-radius:2px;background:#f7fafa}
+  #levelsHost .level-box-top,.ana-levels .level-box-top {flex:0 0 auto}
+  #levelsHost .level-box-value,.ana-levels .level-box-value {flex:0 0 auto;width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.6;font-size:.74rem}
+  #levelsHost .level-box.chosen,.ana-levels .level-box.chosen {border-color:#4c958d;background:#ecf6f4}
+  .ana-nature-context-option {border-radius:2px;padding:8px 10px;margin:8px 0}
+  .ana-picker-footer {margin-top:12px;padding-top:10px}
+  .sr-workspace-hero.sr-report-hero {padding:0 0 0 12px;margin:0 0 14px;border:0;border-inline-start:3px solid #19726a;border-radius:0;background:transparent;box-shadow:none}
+  .sr-workspace-hero.sr-report-hero h1 {font-size:1.2rem;line-height:1.6;margin:0;color:var(--ink)}
+  .sr-workspace-hero.sr-report-hero p {font-size:.78rem;line-height:1.7;margin:0;color:var(--muted)}
+  .sr-workspace-hero .sr-workspace-kicker {font-size:.72rem}
+  #srReport .balance-picker-launch {max-width:none;margin:0 0 12px;padding:12px 14px;box-shadow:none;border-radius:2px}
+  #srReport .balance-picker-launch>div {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #srReport .balance-picker-launch strong {font-size:.88rem}
+  #srReport :where(.sr-preview-section,.sr-review-panel,.sr-removed-bar,.sr-confirm-panel) {border-radius:2px;box-shadow:none}
+  #mainWorkpaperModule .mw-map-wizard>p {font-size:.8rem;line-height:1.7;color:var(--muted);margin:4px 0 12px}
+  #mainWorkpaperModule .mw-map-toolbar {padding:8px 10px;margin:0 0 10px;border:1px solid #d6e2e0;background:#f6f9f8}
+  #mainWorkpaperModule .mw-map-layout {gap:10px}
+  #mainWorkpaperModule .mw-map-listbox,#mainWorkpaperModule .mw-map-account {border-radius:2px;box-shadow:none;padding:12px}
+  #mainWorkpaperModule .mw-map-item {border-radius:2px}
+  .modal-overlay .modal-box:not(.sheet):not(.mw-paper) {border-radius:2px}
+  .modal-overlay .modal-head {padding:9px 14px;background:#f2f7f6;border-bottom:1px solid #cadbd9}
+  .modal-overlay button.app-dialog-close {border-radius:2px!important}
+  @media(max-width:700px) {
+    #appVersionBar {padding:7px 12px!important}
+    #importStoragePanel {padding:6px 12px!important}
+    #projectMeta {margin:12px!important}
+    #projectMeta .meta-intro {grid-template-columns:1fr;padding:12px 14px;gap:4px}
+    #projectMeta .meta-path {overflow-x:auto}
+    #projectMeta .meta-path-row {padding:0 8px;min-height:30px;white-space:nowrap}
+    #projectMeta .meta-form {padding:15px}
+    #projectMeta .meta-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #projectMeta .meta-company {grid-column:1 / -1}
+    .wrap {padding:0 12px 20px}
+    .topbar {margin:0 -12px 12px;padding:0 12px}
+    .topbar .stepper {margin:0 -12px;padding:0 12px;flex-basis:calc(100% + 24px)}
+    #moduleHome .year-upload-tile {grid-template-columns:1fr;gap:7px}
+    #moduleHome .year-upload-tile .drop {min-height:0}
+    #moduleHome .year-upload-tile .drop .btn {margin-inline-start:0}
+    #levelsHost,.ana-levels {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ana-workspace-head {align-items:flex-start}
+  }
+  :root[data-theme="dark"] #appVersionBar {background:#123e3d!important;color:#fff!important}
+  :root[data-theme="dark"] #importStoragePanel,:root[data-theme="dark"] .topbar {background:#202d2c!important;color:#e7efed}
+  :root[data-theme="dark"] #projectMeta {background:#202d2c!important;border-color:#40504d!important}
+  :root[data-theme="dark"] #projectMeta .meta-intro,:root[data-theme="dark"] .topbar .stepper {background:#253632;color:#e7efed}
+  :root[data-theme="dark"] #projectMeta .meta-intro h1 {color:#e7efed}
+  :root[data-theme="dark"] #projectMeta .meta-intro-main p {color:#bbceca}
+  :root[data-theme="dark"] #projectMeta .meta-path-row.is-current {color:#a1ded4}
+  :root[data-theme="dark"] .topbar .mod.active {background:#29433f;color:#d1eee8;border-bottom-color:#84c8bd}
+  :root[data-theme="dark"] #moduleHome .year-upload-grid {background:#202d2c;border-color:#40504d}
+  :root[data-theme="dark"] #moduleHome .year-upload-tile .drop,:root[data-theme="dark"] #levelsHost .level-box,:root[data-theme="dark"] .ana-levels .level-box {background:#293936;border-color:#536b66}
+  :root[data-theme="dark"] #moduleHome .year-upload-tile.is-loaded .drop {background:var(--year-complete-fill);border-color:var(--year-complete-border)}
+  :root[data-theme="dark"] #mainWorkpaperModule .mw-map-toolbar {background:#293936;border-color:#536b66}
+  :root[data-theme="dark"] .modal-overlay .modal-head {background:#293936;border-color:#536b66}
+  @media(prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #appVersionBar {background:#123e3d!important;color:#fff!important}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #importStoragePanel,:root:not([data-theme="light"]):not([data-theme="dark"]) .topbar {background:#202d2c!important;color:#e7efed}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #projectMeta {background:#202d2c!important;border-color:#40504d!important}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #projectMeta .meta-intro,:root:not([data-theme="light"]):not([data-theme="dark"]) .topbar .stepper {background:#253632;color:#e7efed}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #projectMeta .meta-intro h1 {color:#e7efed}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #projectMeta .meta-intro-main p {color:#bbceca}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #projectMeta .meta-path-row.is-current {color:#a1ded4}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) .topbar .mod.active {background:#29433f;color:#d1eee8;border-bottom-color:#84c8bd}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #moduleHome .year-upload-grid {background:#202d2c;border-color:#40504d}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #moduleHome .year-upload-tile .drop,:root:not([data-theme="light"]):not([data-theme="dark"]) #levelsHost .level-box,:root:not([data-theme="light"]):not([data-theme="dark"]) .ana-levels .level-box {background:#293936;border-color:#536b66}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #moduleHome .year-upload-tile.is-loaded .drop {background:var(--year-complete-fill);border-color:var(--year-complete-border)}
+    :root:not([data-theme="light"]):not([data-theme="dark"]) #mainWorkpaperModule .mw-map-toolbar,:root:not([data-theme="light"]):not([data-theme="dark"]) .modal-overlay .modal-head {background:#293936;border-color:#536b66}
+  }
+}
+
 </style>
 </body>
 </html>

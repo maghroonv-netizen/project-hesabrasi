@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: independent decimal engine works in Chromium without loading the application
+ok 1 - independent decimal engine works in Chromium without loading the application
+  ---
+  duration_ms: 329.445147
+  type: 'test'
+  ...
+# Subtest: Chromium compares large opposite signs and sums canceling overflow without losing scale
+ok 2 - Chromium compares large opposite signs and sums canceling overflow without losing scale
+  ---
+  duration_ms: 153.652786
+  type: 'test'
+  ...
+# Subtest: exact addition, subtraction, balance and unequal decimal scales
+ok 3 - exact addition, subtraction, balance and unequal decimal scales
+  ---
+  duration_ms: 1.921573
+  type: 'test'
+  ...
+# Subtest: display rounds once, away from zero at half, without changing amounts
+ok 4 - display rounds once, away from zero at half, without changing amounts
+  ---
+  duration_ms: 0.623271
+  type: 'test'
+  ...
+# Subtest: parses exact large, small, Persian, signed, grouped and scientific input
+ok 5 - parses exact large, small, Persian, signed, grouped and scientific input
+  ---
+  duration_ms: 1.167149
+  type: 'test'
+  ...
+# Subtest: invalid input and excessive precision fail explicitly, not as zero
+ok 6 - invalid input and excessive precision fail explicitly, not as zero
+  ---
+  duration_ms: 0.729581
+  type: 'test'
+  ...
+# Subtest: comparison and explicit double boundary preserve their documented meaning
+ok 7 - comparison and explicit double boundary preserve their documented meaning
+  ---
+  duration_ms: 0.321562
+  type: 'test'
+  ...
+# Subtest: amount objects cannot be silently converted to Number or mixed with foreign scales
+ok 8 - amount objects cannot be silently converted to Number or mixed with foreign scales
+  ---
+  duration_ms: 0.451606
+  type: 'test'
+  ...
+# Subtest: random exact arithmetic and display match an independent Python Decimal oracle
+ok 9 - random exact arithmetic and display match an independent Python Decimal oracle
+  ---
+  duration_ms: 41.365474
+  type: 'test'
+  ...
+# Subtest: real 1403 ledger: independent Decimal totals, every document and every minor account
+ok 10 - real 1403 ledger: independent Decimal totals, every document and every minor account
+  ---
+  duration_ms: 505.764459
+  type: 'test'
+  ...
+# Subtest: compare accepts opposite-sign 1000-digit amounts without overflow in the difference
+ok 11 - compare accepts opposite-sign 1000-digit amounts without overflow in the difference
+  ---
+  duration_ms: 0.65164
+  type: 'test'
+  ...
+# Subtest: sum permits temporary overflow followed by cancellation
+ok 12 - sum permits temporary overflow followed by cancellation
+  ---
+  duration_ms: 0.65553
+  type: 'test'
+  ...
+# Subtest: sum with mixed scales is independent of order even when an intermediate exceeds the limit
+ok 13 - sum with mixed scales is independent of order even when an intermediate exceeds the limit
+  ---
+  duration_ms: 0.722998
+  type: 'test'
+  ...
+# Subtest: sum rejects only the final result when it exceeds the supported range
+ok 14 - sum rejects only the final result when it exceeds the supported range
+  ---
+  duration_ms: 0.433535
+  type: 'test'
+  ...
+# Subtest: compare orders adjacent negative decimals and differing scales exactly
+ok 15 - compare orders adjacent negative decimals and differing scales exactly
+  ---
+  duration_ms: 0.127297
+  type: 'test'
+  ...
+# Subtest: sum retains four decimal places through mixed signs and zeroes
+ok 16 - sum retains four decimal places through mixed signs and zeroes
+  ---
+  duration_ms: 0.160256
+  type: 'test'
+  ...
+# Subtest: baseline HTML opens without the later demo shell and retains decimal functions and guards
+ok 17 - baseline HTML opens without the later demo shell and retains decimal functions and guards
+  ---
+  duration_ms: 479.330454
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2319.90323
