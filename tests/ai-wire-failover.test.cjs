@@ -13,6 +13,7 @@ const core={
 };
 const context={window:{HesabrasiAI:true},HesabrasiAI:core,AbortController,setTimeout,clearTimeout,Date,Math,JSON,Number,String,Error,
  fresh:()=>true,adFits:()=>true,cleanTok:x=>String(x||''),adIsReasoningModel:()=>false,adCost:()=>null,
+ aiVisibleText:data=>{const content=data?.choices?.[0]?.message?.content;if(typeof content==='string')return content.trim();if(Array.isArray(content))return content.filter(part=>part&&part.type==='text'&&typeof part.text==='string').map(part=>part.text).join('').trim();return '';},aiEmptyTextDetail:()=> 'empty response',
  adManualProfile:(model,contextTokens)=>({model,contextTokens,inputTokens:null,outputTokens:null,charLimit:null,inputPrice:null,outputPrice:null,source:'user_declared_not_provider_verified'}),
  adCheckOperationBudget:(op,plan)=>{if(op.used+plan.maxCalls>op.plan.maxCalls)throw Error('budget');},
  usageOperationStart:()=>{},usageNewId:()=>String(++counter),usageDecision:()=>{},AI_TIMEOUT_MS:1000,AD_PROVIDER:'a',

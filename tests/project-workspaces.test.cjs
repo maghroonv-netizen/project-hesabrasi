@@ -65,82 +65,72 @@ test('the standalone app opens a login gate first, then a real dashboard with no
   assert.equal(w.document.querySelector('#projectMeta').hidden, true);
   assert.equal(w.document.querySelectorAll('#auditDashboard input[type=file]').length, 0, 'the dashboard contains no Excel input');
   assert.deepEqual([...w.document.querySelectorAll('.audit-metric strong')].map(node=>node.textContent), ['۰','۰','۰','۰','۰'], 'empty workpaper status is shown as zero');
-  assert.ok(w.document.querySelector('[data-product-view="details"]'));
+  assert.equal(w.document.querySelector('[data-product-view="details"]'), null, 'case details and file upload have a single manager entry point');
   assert.ok(w.document.querySelector('[data-product-view="files"]'));
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
-test('case details and Excel intake are optional subviews inside case management', async t => {
+test('case details and Excel intake share one manager view and preserve the selected state', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await login(w);
   assert.ok(w.document.querySelector('#auditDashboard'), 'the first post-login destination is the dashboard');
   w.document.querySelector('[data-product-view="files"]').click();
-  assert.equal(w.eval('ENTRY.phase'), 'upload', 'file intake is reachable without first entering case details');
-  assert.ok(w.document.querySelector('#homePick'), 'Excel intake is shown only inside its case-management subview');
-  assert.equal(w.document.querySelector('#auditPageHeading h1').textContent, 'ورود اطلاعات پرونده');
-  w.document.querySelector('[data-product-view="details"]').click();
-  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'case details reopen from their submenu');
-  assert.equal(w.document.body.classList.contains('meta-stage-active'), true);
-  assert.equal(w.getComputedStyle(w.document.querySelector('.wrap')).display, 'none', 'underlying upload UI is hidden to prevent overlap');
+  assert.equal(w.eval('ENTRY.phase'), 'upload', 'file intake is reachable directly from the manager entry');
+  assert.ok(w.document.querySelector('#homePick'), 'Excel intake is shown in case management');
+  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'case details and file intake share the same manager screen');
+  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'the intake workflow is available beside case metadata');
   w.document.querySelector('#metaCompany').value = 'نمونه شرکت';
   w.document.querySelector('#metaCompany').dispatchEvent(new w.Event('input', { bubbles: true }));
   w.document.querySelector('#metaContinue').click();
-  await wait(30);
-  assert.equal(w.document.querySelector('#projectMeta').hidden, true, 'saving details returns to the prior view');
+  await wait(40);
+  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'case metadata remains editable in the unified manager');
   assert.equal(w.document.querySelector('#auditDashboard').hidden, true);
-  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'the previous Excel-intake subview is restored');
+  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'Excel intake remains active after confirming details');
   assert.equal(w.document.querySelector('#auditShellCompany').textContent, 'نمونه شرکت');
+  assert.equal(w.eval('SHEET_CFG.prep'), 'audit', 'the preparer is derived from the active demo user');
+  assert.equal(w.eval('SHEET_CFG.rev'), '', 'reviewer remains blank');
+  assert.ok(w.eval('SHEET_CFG.date') && !w.eval('SHEET_CFG.date').includes('/'), 'preparation date is automatically stored as Jalali month and year only');
+  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1, 'the manager has a unique restorable tab');
+  w.document.querySelector('#auditModuleNav [data-product-view="ai"]').click();
+  assert.equal(w.document.querySelector('#auditAIWorkspace').hidden, false, 'AI is a separate workspace view');
+  assert.equal(w.document.querySelector('#routerPanel').parentElement.id, 'auditAIControls', 'the existing provider/model connection panel is moved into AI');
+  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 2, 'AI and case management use distinct page tabs');
+  [...w.document.querySelectorAll('.audit-doc-tab')].find(tab=>tab.dataset.auditTab==='view:files').querySelector('[data-audit-open-tab]').click();
+  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'returning to the manager tab restores its intake view');
+  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'returning preserves the unified case-details view');
+  const navToggle = w.document.querySelector('#auditMobileNavToggle');
+  navToggle.click();
+  assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-collapsed'), true, 'desktop navigation can be collapsed');
+  navToggle.click();
+  assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-collapsed'), false, 'desktop navigation can be restored');
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
-test('custom workpapers get unique persistent IDs, editable financial-statement taxonomy, status, favorites and recents', async t => {
+test('end users cannot create workpapers or subgroups, while developer registry entries appear in the live tree', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await login(w);
   const sidebar = w.document.querySelector('.audit-product-nav');
-  sidebar.querySelector('[data-create-category]').click();
-  const categoryDialog = w.document.querySelector('#auditCreateCategoryDialog');
-  const categoryForm = categoryDialog.querySelector('form');
-  categoryForm.elements.parentId.value = 'position-assets';
-  categoryForm.elements.title.value = 'سپرده‌های مسدودی';
-  categoryForm.requestSubmit();
-  const category = w.eval(`JSON.parse(localStorage.getItem('hesabrasi.workpaper-catalog.v1')).scopes['__بدون-نام-پرونده__::'].customCategories[0]`);
-  assert.equal(category.title, 'سپرده‌های مسدودی');
-  sidebar.querySelector('[data-create-workpaper]').click();
-  const createForm = w.document.querySelector('#auditCreateWorkpaperDialog form');
-  createForm.elements.title.value = 'کاربرگ سپرده‌های مسدودی';
-  createForm.elements.categoryId.value = category.id;
-  createForm.elements.purpose.value = 'کنترل محدودیت برداشت و تأییدیه بانک';
-  createForm.requestSubmit();
-  const custom = w.document.querySelector('#auditCustomWorkspace');
-  assert.equal(custom.hidden, false);
-  assert.ok(custom.textContent.includes('کاربرگ سپرده‌های مسدودی'));
-  assert.ok(custom.textContent.includes('در حال انجام'), 'opening the new workpaper displays its in-progress status');
-  const customRecord = w.eval(`JSON.parse(localStorage.getItem('hesabrasi.workpaper-catalog.v1')).scopes['__بدون-نام-پرونده__::'].customWorkpapers[0]`);
-  assert.match(customRecord.id, /^custom-workpaper-/);
-  assert.equal(customRecord.categoryId, category.id);
-  assert.equal(customRecord.status, 'inProgress', 'opening the actual custom workpaper records an in-progress state');
-  const amount = custom.querySelector('[data-row-field="amount"]');
-  amount.value = '۱۲٬۵۰۰'; amount.dispatchEvent(new w.Event('input', { bubbles: true }));
-  assert.equal(custom.querySelector('[data-custom-total]').textContent, '۱۲٬۵۰۰', 'Persian digits and the Persian thousands separator parse as an integer amount');
-  amount.value = '12.5'; amount.dispatchEvent(new w.Event('input', { bubbles: true }));
-  assert.equal(custom.querySelector('[data-custom-total]').textContent, 'نامعتبر', 'fractional rial amounts are rejected instead of silently rounded');
-  amount.value = '-250'; amount.dispatchEvent(new w.Event('input', { bubbles: true }));
-  assert.ok(custom.querySelector('[data-custom-total]').textContent.includes('۲۵۰') && /[−-]/.test(custom.querySelector('[data-custom-total]').textContent), 'negative integer amounts are supported with locale-aware formatting');
-  const status = custom.querySelector('[data-custom-field="status"]');
-  status.value = 'review'; status.dispatchEvent(new w.Event('change', { bubbles: true }));
-  assert.equal(w.eval(`JSON.parse(localStorage.getItem('hesabrasi.workpaper-catalog.v1')).scopes['__بدون-نام-پرونده__::'].statuses['${customRecord.id}']`), 'review');
-  custom.querySelector('[data-custom-favorite]').click();
-  assert.ok(w.eval(`JSON.parse(localStorage.getItem('hesabrasi.workpaper-catalog.v1')).scopes['__بدون-نام-پرونده__::'].favorites.includes('${customRecord.id}')`));
-  const categorySelect = custom.querySelector('[data-custom-field="categoryId"]');
-  categorySelect.value = 'group:A-70:0'; categorySelect.dispatchEvent(new w.Event('change', { bubbles: true }));
-  await wait(30);
-  assert.ok(custom.textContent.includes('دارایی‌های غیرجاری'), 'changing classification moves the custom workpaper into the new financial-statement branch');
-  const globalSearch = w.document.querySelector('[data-catalog-search]');
-  globalSearch.value = 'سپرده‌های مسدودی'; globalSearch.dispatchEvent(new w.Event('input', { bubbles: true }));
-  assert.ok(w.document.querySelector('.audit-product-tree [data-catalog-open]'), 'global tree search finds the new item');
-  assert.equal(errors.length, 0, errors.join('\\n'));
+  assert.equal(sidebar.querySelector('[data-create-workpaper]'), null);
+  assert.equal(sidebar.querySelector('[data-create-category]'), null);
+  assert.equal(w.document.querySelector('#auditCreateWorkpaperDialog'), null);
+  assert.equal(w.document.querySelector('#auditCreateCategoryDialog'), null);
+  assert.ok(w.HesabrasiWorkpaperRegistry, 'the developer extension API is available without an end-user creation form');
+  const categoryId = w.HesabrasiWorkpaperRegistry.registerCategory({id:'dev-category:cash-confirmations',title:'تأییدیه‌های نقد',parentId:'position-assets'});
+  w.HesabrasiWorkpaperRegistry.registerWorkpaper({id:'dev-workpaper:cash-confirmation',title:'کاربرگ تأییدیه بانک',code:'CASH-CNF-01',categoryId,moduleId:'sample'});
+  const search = w.document.querySelector('[data-catalog-search]');
+  const positionBranch = w.document.querySelector('[data-catalog-category="position"]');
+  positionBranch.open = false; await wait(15);
+  search.value = 'CASH-CNF-01'; search.dispatchEvent(new w.Event('input', { bubbles: true }));
+  const item = w.document.querySelector('.audit-product-tree .audit-tree-item:not([hidden]) .audit-tree-open[data-catalog-search-text*="cash-cnf-01"]');
+  assert.ok(item, 'the developer-defined workpaper is discoverable by its stable code');
+  assert.ok(positionBranch.open, 'search opens the path to the matching result');
+  assert.ok(item.title.includes('تأییدیه‌های نقد'), 'the workpaper exposes its taxonomy path');
+  search.value = ''; search.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(15);
+  assert.equal(positionBranch.open, false, 'clearing search restores the previously collapsed taxonomy tree');
+  assert.equal(w.HesabrasiWorkpaperRegistry.list()[0].categoryId, categoryId);
+  assert.equal(errors.length, 0, errors.join('\n'));
 });
 
 test('the main workpaper keeps its real mapping workflow and exposes searchable existing sheets in the desktop tree', async t => {
@@ -174,6 +164,39 @@ test('the main workpaper keeps its real mapping workflow and exposes searchable 
   assert.ok([...tree.querySelectorAll('[data-audit-tree-pair]')].some(pair => !pair.hidden && pair.textContent.includes('موجودی نقد')),
     'the tree filters the actual existing general-ledger workpapers using Latin digits');
   assert.equal(errors.length, 0, errors.join('\\n'));
+});
+
+test('theme selection persists globally and printed workpapers retain white A4 page rules', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  const button = w.document.querySelector('#themeBtn');
+  assert.ok(button);
+  button.click();
+  const selected = w.document.documentElement.getAttribute('data-theme');
+  assert.ok(['dark','light'].includes(selected));
+  assert.equal(w.localStorage.getItem('audit-theme'), selected, 'theme choice is saved immediately');
+  button.click();
+  assert.notEqual(w.document.documentElement.getAttribute('data-theme'), selected, 'the theme toggles across the whole root document');
+  assert.ok(/@page\s*\{[^}]*size:\s*A4/i.test(html), 'official workpaper print layout declares A4');
+  assert.ok(/@media\s+print[\s\S]{0,2000}(?:background:\s*#fff|background-color:\s*white)/i.test(html), 'print styles preserve a white page independent of the selected screen theme');
+  assert.equal(errors.length, 0, errors.join('\n'));
+});
+
+test('ledger period detection accepts Persian and Gregorian dates but never silently sets legal period end', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`SHEET_CFG.year='';SHEET_CFG.periodEnd='';auditCurrentImportFile={name:'Ledger 1404-06-30.xlsx'};currentHeaders=['شماره سند','تاریخ سند'];FULL_ROWS=[{'شماره سند':'1','تاریخ سند':'۱۴۰۴/۰۱/۰۲'},{'شماره سند':'2','تاریخ سند':'2025-09-21'}];ACCOUNT_ROWS=FULL_ROWS;`);
+  const detected = w.HesabrasiCaseMetadata.detect();
+  assert.equal(detected.ok, true);
+  assert.equal(detected.count, 2, 'Persian Jalali and Gregorian dates are both parsed');
+  assert.equal(w.eval('SHEET_CFG.periodEnd'), '', 'the last ledger entry is not silently asserted as legal period end');
+  assert.equal(w.eval('SHEET_CFG.year'), '1404', 'detected year is proposed only when the user has not entered one');
+  assert.match(w.document.querySelector('#metaDateDetection').textContent, /ثابت نمی‌کند/);
+  w.eval(`currentHeaders=['تاریخ سند','تاریخ ثبت'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۴/۰۱/۰۲','تاریخ ثبت':'۱۴۰۴/۰۱/۰۳'}]`);
+  assert.equal(w.HesabrasiCaseMetadata.detect().reason, 'ambiguous-date-sources', 'two equally plausible date columns require review');
+  assert.equal(errors.length, 0, errors.join('\n'));
 });
 
 test('one global tab represents a module while its internal stage changes, without replacing final modules', async t => {

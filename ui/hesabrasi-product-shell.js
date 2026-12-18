@@ -8,6 +8,11 @@
   const statusLabels = { notStarted:'شروع نشده', inProgress:'در حال انجام', review:'نیازمند بررسی', completed:'تکمیل شده', final:'نهایی شده' };
   const statusValues = Object.keys(statusLabels);
   const memoryScopes = Object.create(null);
+  const developerCategories = new Map();
+  const developerWorkpapers = new Map();
+  const catalogTreeOpen = new Map([['position',true],['position-assets',true],['position-liabilities-equity',true],['income',true],['comprehensive',true],['tools',true]]);
+  const workspaceTabs = [{key:'view:dashboard',label:'داشبورد',view:'dashboard'}];
+  let activeTabKey='view:dashboard';
   let activeView = 'dashboard';
   let returnView = 'dashboard';
   let activeItemId = '';
@@ -38,17 +43,59 @@
     try {
       const saved=JSON.parse(localStorage.getItem('hesabrasi.case-meta.v1')||'null');
       if(saved&&typeof saved==='object'){
-        for(const key of ['company','year','date','prep','rev'])if(typeof saved[key]==='string'&&(!cfg()[key]||!String(cfg()[key]).trim()))cfg()[key]=saved[key];
+        for(const key of ['company','year','periodEnd','date','prep','rev'])if(typeof saved[key]==='string'&&(!cfg()[key]||!String(cfg()[key]).trim()))cfg()[key]=saved[key];
       }
       document.querySelectorAll('[data-project-cfg]').forEach(input=>{input.value=cfg()[input.dataset.projectCfg]||'';});
     } catch (_) {}
   }
   function persistCaseMetadata() {
     try {
-      const saved={};for(const key of ['company','year','date','prep','rev'])saved[key]=String(cfg()[key]||'');
+      const saved={};for(const key of ['company','year','periodEnd','date','prep','rev'])saved[key]=String(cfg()[key]||'');
       localStorage.setItem('hesabrasi.case-meta.v1',JSON.stringify(saved));
     } catch (_) { uiStatus='اطلاعات پرونده در مرورگر ذخیره نشد.'; }
   }
+  function jalaliMonthYear(date=new Date()) {
+    try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'}).format(date).replace(/‎/g,'').trim();}
+    catch(_){return new Intl.DateTimeFormat('fa-IR',{month:'long',year:'numeric'}).format(date);}
+  }
+  function detectLedgerPeriod() {
+    const info=$('metaDateDetection'),status=$('metaFileStatus'),yearInput=$('metaYear');
+    const data=rows();
+    if(!data.length){if(info)info.textContent='پس از بارگذاری دفتر، تاریخ‌های معتبر بررسی می‌شوند.';if(status)status.textContent='فایلی برای بررسی بارگذاری نشده است.';return null;}
+    const headers=(Array.isArray(currentHeaders)&&currentHeaders.length?currentHeaders:Object.keys(data[0]||{})).map(String);
+    const candidates=[];
+    const fileTitle=String(SRE.latinDigits((typeof auditCurrentImportFile!=='undefined'&&auditCurrentImportFile?.name)||(typeof CP_LAB_META!=='undefined'&&CP_LAB_META?.file?.name)||''));
+    const titleDates=[];
+    for(const match of fileTitle.matchAll(/(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{8})/g)){try{const parsed=SRE.parseDate(match[0]);if(parsed?.ok)titleDates.push(parsed.day);}catch(_){}}
+    for(const header of headers){
+      const compact=normalize(header).replace(/[\s_-]/g,'');
+      const headerScore=/(تاریخ|date)/i.test(compact)?(/(تاریخسند|تاریخ|documentdate|date)/i.test(compact)?10:3):0;
+      if(!headerScore)continue;
+      const values=[];for(const row of data){const raw=row?.[header];if(raw===null||raw===undefined||String(raw).trim()==='')continue;let parsed;try{parsed=SRE.parseDate(raw);}catch(_){parsed=null;}if(parsed?.ok)values.push(parsed.day);}
+      if(values.length)candidates.push({header,headerScore,values});
+    }
+    if(titleDates.length)candidates.push({header:'عنوان فایل',headerScore:1,values:titleDates});
+    candidates.sort((a,b)=>b.headerScore-a.headerScore||b.values.length-a.values.length);
+    if(!candidates.length){if(info)info.textContent='ستون تاریخ معتبر پیدا نشد؛ عنوان فایل، عنوان ستون و نمونه مقادیر را بررسی کنید.';if(status)status.textContent='تاریخ فایل قابل تشخیص نبود.';return {ok:false,reason:'date-column-not-found'};}
+    const top=candidates[0],tied=candidates.filter(candidate=>candidate.headerScore===top.headerScore&&candidate.values.length===top.values.length);
+    if(tied.length>1){if(info)info.textContent=`چند ستون تاریخ معتبر پیدا شد (${tied.map(item=>item.header).join('، ')}). پایان دوره به‌طور خودکار تعیین نشد.`;return {ok:false,reason:'ambiguous-date-columns',columns:tied.map(item=>item.header)};}
+    const latest=Math.max(...top.values),earliest=Math.min(...top.values),latestJ=SRE.dayToJalali(latest),earliestJ=SRE.dayToJalali(earliest),latestText=SRE.formatDay(latest),earliestText=SRE.formatDay(earliest);
+    const multiYear=latestJ.jy!==earliestJ.jy;
+    if(yearInput&&!yearInput.value){yearInput.value=String(latestJ.jy);cfg().year=String(latestJ.jy);persistCaseMetadata();}
+    const range=`از ${earliestText} تا ${latestText}`;
+    if(info)info.textContent=`${top.header==='عنوان فایل'?'عنوان فایل':'ستون «'+top.header+'»'}: ${top.values.length.toLocaleString('fa-IR')} تاریخ معتبر؛ بازهٔ اسناد ${range}. آخرین سند به‌تنهایی پایان قانونی دوره را ثابت نمی‌کند؛ تاریخ پایان را جداگانه بررسی و در صورت لزوم وارد کنید.${multiYear?' فایل بیش از یک سال شمسی دارد؛ دورهٔ اصلی نیازمند تأیید است.':''}`;
+    if(status)status.textContent=`فایل دفتر خوانده شده · ${top.values.length.toLocaleString('fa-IR')} تاریخ معتبر · آخرین سند ${latestText}`;
+    return {ok:true,column:top.header,count:top.values.length,earliest:earliestText,latest:latestText,jalaliYear:latestJ.jy,containsMultipleYears:multiYear};
+  }
+  function renderCaseStatus(){detectLedgerPeriod();}
+  function renderAIWorkspace() {
+    const host=$('auditAIWorkspace');if(!host)return;
+    if(!host.querySelector('#auditAIControls'))host.innerHTML='<section class="audit-panel audit-ai-page"><div class="audit-panel-heading"><div><h2>هوش مصنوعی</h2><p>تنظیم ارائه‌دهنده، کلید API، مدل، آزمون اتصال و مصرف سرویس‌ها در همین بخش قرار دارند.</p></div></div><p class="audit-ai-warning">کلیدها در همین نشست مرورگر نگهداری می‌شوند. برای استفادهٔ حرفه‌ای، داده‌های محرمانه را فقط با رضایت و سیاست سازمانی ارسال کنید.</p><div id="auditAIControls"></div></section>';
+    const controls=host.querySelector('#auditAIControls');
+    for(const id of ['routerPanel','usageOpen']){const node=$(id);if(node&&node.parentElement!==controls)controls.append(node);}
+    const panel=$('routerPanel');if(panel){const summary=panel.querySelector(':scope > summary');if(summary)summary.firstChild.textContent='تنظیمات اتصال و مدل‌های AI ';}
+  }
+  function installAIWorkspace() {renderAIWorkspace();}
   function readCatalog() {
     const key = scopeKey();
     if (memoryScopes[key]) return memoryScopes[key];
@@ -80,11 +127,11 @@
   }
   function makeBaseCategories(snapshot) {
     const cats = [
-      { id:'position', title:'کاربرگ‌های صورت وضعیت مالی', parentId:'', kind:'root' },
+      { id:'position', title:'صورت وضعیت مالی', parentId:'', kind:'root' },
       { id:'position-assets', title:'دارایی‌ها', parentId:'position', kind:'group' },
       { id:'position-liabilities-equity', title:'بدهی‌ها و حقوق مالکانه', parentId:'position', kind:'group' },
-      { id:'income', title:'کاربرگ‌های صورت سود و زیان', parentId:'', kind:'root' },
-      { id:'comprehensive', title:'کاربرگ‌های صورت سود و زیان جامع', parentId:'', kind:'root' },
+      { id:'income', title:'صورت سود و زیان', parentId:'', kind:'root' },
+      { id:'comprehensive', title:'صورت سود و زیان جامع', parentId:'', kind:'root' },
       { id:'tools', title:'سایر کاربرگ‌ها و ابزارهای حسابرسی', parentId:'', kind:'root' },
       { id:'unclassified', title:'نیازمند طبقه‌بندی', parentId:'tools', kind:'group' }
     ];
@@ -99,6 +146,7 @@
         cats.push({ id:key, title:label, parentId:parent, kind:'statement-group', statementId:id, groupIndex:gIndex });
       }
     }
+    let added=true;while(added){added=false;for(const cat of developerCategories.values()){if(!cats.some(item=>item.id===cat.id)&&cats.some(item=>item.id===cat.parentId)){cats.push({...cat});added=true;}}}
     for (const cat of readCatalog().customCategories || []) {
       if (cat && typeof cat.id === 'string' && typeof cat.title === 'string' && cat.id.startsWith('custom-category-')) cats.push(cat);
     }
@@ -145,6 +193,7 @@
     const availableModules = modules().filter(module => ['sample','analysis','sr','variance'].includes(module.id));
     for (const module of availableModules) items.push({ id:`module:${module.id}`, title:module.name, description:module.desc || '', type:'module', moduleId:module.id, categoryId:'tools', ready:appReady() });
     for (const item of readCatalog().customWorkpapers || []) items.push({ ...item, type:'custom', ready:true });
+    for (const def of developerWorkpapers.values()) if(baseCategories.some(cat=>cat.id===def.categoryId)) items.push({...def,type:'developer',ready:true});
     catalogItems = items;
     return { snapshot, items, categories:baseCategories };
   }
@@ -162,12 +211,15 @@
     if (header) header.textContent = caseName || 'پرونده‌ای انتخاب نشده';
   }
   function showView(view) {
+    if(view==='details')view='files';
     activeView = view;
-    const dashboard = $('auditDashboard'), meta = $('projectMeta'), wrap = document.querySelector('#auditShellContent>.wrap'), custom = $('auditCustomWorkspace');
+    const dashboard = $('auditDashboard'), meta = $('projectMeta'), wrap = document.querySelector('#auditShellContent>.wrap'), custom = $('auditCustomWorkspace'), ai=$('auditAIWorkspace'), developer=$('auditDeveloperWorkspace');
     if (dashboard) dashboard.hidden = view !== 'dashboard';
-    if (meta) meta.hidden = view !== 'details';
+    if (meta) meta.hidden = !['details','files'].includes(view);
     if (wrap) wrap.hidden = !['core','files'].includes(view);
     if (custom) custom.hidden = view !== 'custom';
+    if (ai) ai.hidden = view !== 'ai';
+    if (developer) developer.hidden = view !== 'developer';
     document.body.classList.toggle('meta-stage-active', view === 'details');
     const content = $('auditShellContent'); if (content) content.dataset.activeView = view;
     renderProductHeading(); renderDashboard(); refreshSidebar();
@@ -179,7 +231,7 @@
   }
   function dashboardMarkup() {
     const { items } = buildCatalog();
-    const all = items.filter(item => ['statement','account','module','custom'].includes(item.type) && (item.type==='custom' || item.ready===true));
+    const all = items.filter(item => ['statement','account','module','custom','developer'].includes(item.type) && (item.type==='custom' || item.ready===true));
     const counts = { total:all.length, prepared:0, progress:0, complete:0, review:0 };
     for (const item of all) {
       const status = statusFor(item.id);
@@ -204,7 +256,7 @@
       { id:'module:variance', label:'نوسانات هزینه', icon:'↗' }
     ].map(link => { const item=all.find(candidate=>candidate.id===link.id); return item ? `<button type="button" class="audit-quick-card ${item.ready?'':'is-disabled'}" data-catalog-open="${esc(item.id)}" ${item.ready?'':'disabled'}><span>${link.icon}</span><b>${esc(link.label)}</b><small>${item.ready?'بازکردن بخش':'پس از تأیید فایل دفتر'}</small></button>` : ''; }).join('');
     const recentHtml = recents.length ? recents.map(({item}) => `<button type="button" class="audit-recent-row" data-catalog-open="${esc(item.id)}"><span>${esc(item.title)}</span><small>${esc(statusLabels[statusFor(item.id)] || statusLabels.notStarted)}</small></button>`).join('') : '<p class="audit-empty-note">هنوز فعالیتی ثبت نشده است. پس از بازکردن یک کاربرگ، آخرین فعالیت‌ها اینجا دیده می‌شوند.</p>';
-    return `<div class="audit-dashboard-wrap"><section class="audit-welcome"><div><span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، ${esc(authUser || 'حسابرس')}</h1><p>وضعیت پرونده را ببینید و از همین‌جا به کاربرگ‌های واقعی برسید.</p></div><div class="audit-case-status ${info.ready?'is-ready':'is-pending'}"><span class="audit-status-dot"></span><div><b>${esc(info.label)}</b><small>${esc(info.detail)}</small></div></div></section><section class="audit-dashboard-case"><div><small>پروندهٔ فعال</small><b>${esc(String(cfg().company || '').trim() || 'هنوز مشخصات پرونده ثبت نشده')}</b><span>${cfg().year?`سال مالی ${esc(cfg().year)}`:'اطلاعات سربرگ هنوز تکمیل نشده'}</span></div><button type="button" class="audit-secondary" data-product-view="details">مشخصات پرونده</button></section><section class="audit-metrics" aria-label="آمار کاربرگ‌ها">${cards.map(([title,value,hint])=>`<article class="audit-metric"><small>${title}</small><strong>${Number(value).toLocaleString('fa-IR')}</strong><span>${hint}</span></article>`).join('')}</section><div class="audit-dashboard-grid"><section class="audit-panel"><div class="audit-panel-heading"><div><h2>دسترسی سریع</h2><p>ماژول‌های واقعی نرم‌افزار؛ تا آماده‌شدن دفتر غیرفعال می‌مانند.</p></div><button type="button" class="audit-link-button" data-product-view="catalog">نمایش طبقه‌بندی کاربرگ‌ها</button></div><div class="audit-quick-grid">${quick || '<p class="audit-empty-note">ماژول آماده‌ای برای نمایش وجود ندارد.</p>'}</div></section><section class="audit-panel"><div class="audit-panel-heading"><div><h2>آخرین فعالیت‌ها</h2><p>از تاریخچهٔ واقعی همین مرورگر.</p></div></div><div class="audit-recent-list">${recentHtml}</div></section></div><p class="audit-dashboard-footnote">حالت ورود نمایشی است؛ وضعیت‌ها و کاربرگ‌های سفارشی روی همین مرورگر ذخیره می‌شوند.</p></div>`;
+    return `<div class="audit-dashboard-wrap"><section class="audit-welcome"><div><span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، ${esc(authUser || 'حسابرس')}</h1><p>وضعیت پرونده را ببینید و از همین‌جا به کاربرگ‌های واقعی برسید.</p></div><div class="audit-case-status ${info.ready?'is-ready':'is-pending'}"><span class="audit-status-dot"></span><div><b>${esc(info.label)}</b><small>${esc(info.detail)}</small></div></div></section><section class="audit-dashboard-case"><div><small>پروندهٔ فعال</small><b>${esc(String(cfg().company || '').trim() || 'هنوز مشخصات پرونده ثبت نشده')}</b><span>${cfg().year?`سال مالی ${esc(cfg().year)}`:'اطلاعات سربرگ هنوز تکمیل نشده'}</span></div><button type="button" class="audit-secondary" data-product-view="files">مدیریت پرونده / بارگذاری فایل‌های اکسل</button></section><section class="audit-metrics" aria-label="آمار کاربرگ‌ها">${cards.map(([title,value,hint])=>`<article class="audit-metric"><small>${title}</small><strong>${Number(value).toLocaleString('fa-IR')}</strong><span>${hint}</span></article>`).join('')}</section><div class="audit-dashboard-grid"><section class="audit-panel"><div class="audit-panel-heading"><div><h2>دسترسی سریع</h2><p>ماژول‌های واقعی نرم‌افزار؛ تا آماده‌شدن دفتر غیرفعال می‌مانند.</p></div><button type="button" class="audit-link-button" data-product-view="catalog">نمایش طبقه‌بندی کاربرگ‌ها</button></div><div class="audit-quick-grid">${quick || '<p class="audit-empty-note">ماژول آماده‌ای برای نمایش وجود ندارد.</p>'}</div></section><section class="audit-panel"><div class="audit-panel-heading"><div><h2>آخرین فعالیت‌ها</h2><p>از تاریخچهٔ واقعی همین مرورگر.</p></div></div><div class="audit-recent-list">${recentHtml}</div></section></div><p class="audit-dashboard-footnote">حالت ورود نمایشی است؛ وضعیت‌ها و کاربرگ‌های سفارشی روی همین مرورگر ذخیره می‌شوند.</p></div>`;
   }
   function renderDashboard() {
     const host = $('auditDashboard'); if (!host) return;
@@ -218,10 +270,11 @@
     const host = $('auditPageHeading'); if (!host) return;
     const item = catalogItems.find(entry => entry.id === activeItemId) || null;
     let crumb = 'داشبورد'; let title = 'داشبورد حسابرسی';
-    if (activeView === 'details') { crumb='مدیریت پرونده / مشخصات پرونده'; title='مشخصات پرونده'; }
-    else if (activeView === 'files') { crumb='مدیریت پرونده / بارگذاری فایل‌های اکسل'; title=entry().phase==='ready'?'مدیریت فایل‌های پرونده':'ورود اطلاعات پرونده'; }
+    if (activeView === 'details'||activeView === 'files') { crumb='مدیریت پرونده / بارگذاری فایل‌های اکسل'; title='مدیریت پرونده'; }
+    else if (activeView === 'ai') { crumb='هوش مصنوعی'; title='تنظیمات هوش مصنوعی'; }
+    else if (activeView === 'developer') { crumb='کاربرگ‌های توسعه‌دهنده'; title=item?.title||'کاربرگ'; }
     else if (activeView === 'catalog') { crumb='کاربرگ‌ها / طبقه‌بندی صورت‌های مالی'; title='درخت کاربرگ‌ها'; }
-    else if (activeView === 'custom') { const custom=readCatalog().customWorkpapers.find(x=>x.id===activeCustomId); crumb=`کاربرگ‌ها / ${categoryPath(custom?.categoryId).join(' / ')}`; title=custom?.title || 'کاربرگ جدید'; }
+    else if (activeView === 'custom') { const custom=readCatalog().customWorkpapers.find(x=>x.id===activeCustomId); crumb=`کاربرگ‌ها / ${categoryPath(custom?.categoryId).join(' / ')}`; title=custom?.title || 'کاربرگ'; }
     else if (activeView === 'core' && item) { crumb=`${categoryPath(item.categoryId).join(' / ')} / ${item.title}`; title=item.title; }
     else if (activeView === 'core') { crumb='کاربرگ‌ها / ابزارهای حسابرسی'; title=(modules()).find(x=>x.id===CUR_MODULE)?.name || 'کاربرگ حسابرسی'; }
     const signature = `${activeView}|${crumb}|${title}|${item?.id||''}|${item?statusFor(item.id):''}`;
@@ -248,13 +301,13 @@
     const leaves = items.filter(item => item.categoryId === cat.id);
     const nested = children.map(child => renderCategory(child,categories,items,query)).join('');
     const entries = leaves.map(item => {
-      const matches = !query || normalize(`${item.title} ${item.id} ${item.description||''}`).includes(query);
+      const matches = !query || normalize(`${item.title} ${item.id} ${item.code||''} ${item.description||''}`).includes(query);
       if (!matches) return '';
       const fav = readCatalog().favorites.includes(item.id);
       const status = statusLabels[statusFor(item.id)] || statusLabels.notStarted;
       const disabled = item.ready === false && item.type !== 'custom';
-      const kind = item.type === 'topic' ? 'سرفصل' : item.type === 'account' ? 'حساب کل' : item.type === 'module' ? 'ابزار' : item.type === 'custom' ? 'سفارشی' : 'کاربرگ';
-      return `<div class="audit-tree-item"><button type="button" class="audit-tree-open" data-catalog-open="${esc(item.id)}" ${disabled?'disabled':''} title="${esc(categoryPath(item.categoryId).join(' / '))}"><span class="audit-tree-kind">${kind}</span><b>${esc(item.title)}</b><small>${esc(status)}</small></button><button type="button" class="audit-tree-favorite ${fav?'is-favorite':''}" data-catalog-favorite="${esc(item.id)}" aria-label="${fav?'حذف از':'افزودن به'} علاقه‌مندی‌ها">${fav?'★':'☆'}</button></div>`;
+      const kind = item.type === 'topic' ? 'سرفصل' : item.type === 'account' ? 'حساب کل' : item.type === 'module' ? 'ابزار' : 'کاربرگ';
+      return `<div class="audit-tree-item"><button type="button" class="audit-tree-open" data-catalog-open="${esc(item.id)}" data-catalog-search-text="${esc(normalize(`${item.title} ${item.id} ${item.code||''} ${item.description||''} ${categoryPath(item.categoryId).join(' ')}`))}" ${disabled?'disabled':''} title="${esc(categoryPath(item.categoryId).join(' / '))}"><span class="audit-tree-kind">${kind}</span><b>${esc(item.title)}</b><small>${esc(status)}</small></button><button type="button" class="audit-tree-favorite ${fav?'is-favorite':''}" data-catalog-favorite="${esc(item.id)}" aria-label="${fav?'حذف از':'افزودن به'} علاقه‌مندی‌ها">${fav?'★':'☆'}</button></div>`;
     }).join('');
     const any = !!(nested || entries);
     if (!any) return '';
@@ -264,34 +317,45 @@
   }
   function toolCategory() {
     const categories = baseCategories;
-    const items = catalogItems.filter(item=>item.type==='module'||item.type==='custom');
+    const items = catalogItems.filter(item=>item.type==='module'||item.type==='custom'||item.type==='developer');
     return renderCategory(categories.find(cat=>cat.id==='tools'),categories,items,'');
   }
   function renderProductNav(host) {
-    const queryInput = host.querySelector('[data-catalog-search]');
-    const query = normalize(queryInput?.value || '');
-    const { categories, items } = { categories:baseCategories, items:catalogItems };
-    const tree = categories.filter(cat=>!cat.parentId&&cat.id!=='tools').map(cat=>renderCategory(cat,categories,items,query)).join('');
-    const tools = renderCategory(categories.find(cat=>cat.id==='tools'),categories,items,query);
-    const favoriteEntries = items.filter(item=>readCatalog().favorites.includes(item.id));
-    const recents = readCatalog().recent.map(row=>items.find(item=>item.id===row.id)).filter(Boolean).slice(0,5);
-    const compactLinks = list => list.map(item=>`<button type="button" class="audit-nav-shortcut" data-catalog-open="${esc(item.id)}" ${item.ready===false?'disabled':''}>${esc(item.title)}</button>`).join('') || '<small class="audit-nav-empty">موردی ثبت نشده است.</small>';
-    host.innerHTML = `<div class="audit-product-controls"><label class="audit-global-search-label"><span>جست‌وجوی سراسری</span><input type="search" data-catalog-search value="${esc(queryInput?.value||'')}" placeholder="نام حساب، کاربرگ یا بخش…" aria-label="جست‌وجوی سراسری کاربرگ‌ها"></label><div class="audit-product-actions"><button type="button" data-create-workpaper>＋ کاربرگ جدید</button><button type="button" data-create-category>＋ زیرگروه</button></div></div><button type="button" class="audit-product-dashboard ${activeView==='dashboard'?'is-active':''}" data-product-view="dashboard"><span>⌂</span>داشبورد</button><details class="audit-product-section audit-case-section" open><summary>مدیریت پرونده</summary><div class="audit-product-section-body"><button type="button" class="audit-nav-shortcut ${activeView==='details'?'is-active':''}" data-product-view="details">مشخصات پرونده</button><button type="button" class="audit-nav-shortcut ${activeView==='files'?'is-active':''}" data-product-view="files">بارگذاری فایل‌های اکسل</button><small>پرونده و داده‌ها مستقل از وضعیت ورود به ماژول‌ها هستند.</small></div></details><div class="audit-tree-toolbar"><b>طبقه‌بندی کاربرگ‌ها</b><span>${items.filter(item=>['statement','account','module','custom'].includes(item.type)).length.toLocaleString('fa-IR')} کاربرگ</span></div><div class="audit-product-tree" data-product-tree>${tree}${tools}</div><details class="audit-product-section"><summary>علاقه‌مندی‌ها</summary><div class="audit-product-section-body">${compactLinks(favoriteEntries)}</div></details><details class="audit-product-section"><summary>آخرین کاربرگ‌ها</summary><div class="audit-product-section-body">${compactLinks(recents)}</div></details><div class="audit-product-footer"><span>${activeCaseStatus().ready?'● پرونده آمادهٔ رسیدگی':'○ هنوز دادهٔ دفتر تأیید نشده'}</span><button type="button" data-demo-logout>خروج از حساب آزمایشی</button></div>`;
-    host.querySelector('[data-catalog-search]')?.addEventListener('input', event=>{
+    const queryInput=host.querySelector('[data-catalog-search]'),query=normalize(queryInput?.value||'');
+    const categories=baseCategories,items=catalogItems;
+    const tree=categories.filter(cat=>!cat.parentId).map(cat=>renderCategory(cat,categories,items,query)).join('');
+    const favoriteEntries=items.filter(item=>readCatalog().favorites.includes(item.id));
+    const recents=readCatalog().recent.map(row=>items.find(item=>item.id===row.id)).filter(Boolean).slice(0,5);
+    const compactLinks=list=>list.map(item=>`<button type="button" class="audit-nav-shortcut" data-catalog-open="${esc(item.id)}" ${item.ready===false?'disabled':''}>${esc(item.title)}</button>`).join('')||'<small class="audit-nav-empty">موردی ثبت نشده است.</small>';
+    host.innerHTML=`<label class="audit-global-search-label"><span>جست‌وجوی سراسری</span><input type="search" data-catalog-search value="${esc(queryInput?.value||'')}" placeholder="نام فارسی، کد یا عنوان کاربرگ…" aria-label="جست‌وجوی سراسری کاربرگ‌ها"></label>
+      <button type="button" class="audit-product-dashboard ${activeView==='dashboard'?'is-active':''}" data-product-view="dashboard"><span aria-hidden="true">⌂</span>داشبورد</button>
+      <button type="button" class="audit-nav-shortcut ${['files','details'].includes(activeView)?'is-active':''}" data-product-view="files">مدیریت پرونده / بارگذاری فایل‌های اکسل</button>
+      <button type="button" class="audit-nav-shortcut ${activeView==='ai'?'is-active':''}" data-product-view="ai">هوش مصنوعی</button>
+      <div class="audit-tree-toolbar"><b>طبقه‌بندی کاربرگ‌ها</b><span>${items.filter(item=>['statement','account','module','custom','developer'].includes(item.type)).length.toLocaleString('fa-IR')} مورد</span></div>
+      <div class="audit-product-tree" data-product-tree>${tree}</div>
+      <details class="audit-product-section"><summary>علاقه‌مندی‌ها</summary><div class="audit-product-section-body">${compactLinks(favoriteEntries)}</div></details>
+      <details class="audit-product-section"><summary>آخرین کاربرگ‌ها</summary><div class="audit-product-section-body">${compactLinks(recents)}</div></details>
+      <div class="audit-product-footer"><span>${activeCaseStatus().ready?'● پرونده آمادهٔ رسیدگی':'○ هنوز دادهٔ دفتر تأیید نشده'}</span><button type="button" data-demo-logout>خروج از حساب</button></div>`;
+    const treeHost=host.querySelector('[data-product-tree]');
+    treeHost?.querySelectorAll('[data-catalog-category]').forEach(node=>{
+      const id=node.dataset.catalogCategory;
+      node.open=Boolean(query)||catalogTreeOpen.get(id)===true;
+      node.addEventListener('toggle',()=>{if(!normalize(host.querySelector('[data-catalog-search]')?.value||''))catalogTreeOpen.set(id,node.open);});
+    });
+    host.querySelector('[data-catalog-search]')?.addEventListener('input',event=>{
       const q=normalize(event.target.value);
-      const container=host.querySelector('[data-product-tree]');
-      container?.querySelectorAll('[data-catalog-category]').forEach(node=>{
-        const own=normalize(node.querySelector(':scope > summary')?.textContent || '').includes(q);
-        const child=[...node.querySelectorAll('.audit-tree-open')].some(button=>normalize(button.textContent).includes(q));
-        node.hidden=!!q&&!own&&!child;
-        if(q&&(own||child))node.open=true;
+      treeHost?.querySelectorAll('[data-catalog-category]').forEach(node=>{
+        const own=normalize(node.querySelector(':scope > summary')?.textContent||'').includes(q);
+        const child=[...node.querySelectorAll('.audit-tree-open')].some(button=>(button.dataset.catalogSearchText||normalize(button.textContent)).includes(q));
+        node.hidden=!!q&&!own&&!child;node.open=!!q&&(own||child)||!q&&catalogTreeOpen.get(node.dataset.catalogCategory)===true;
       });
-      container?.querySelectorAll('.audit-tree-open').forEach(button=>{button.closest('.audit-tree-item').hidden=!!q&&!normalize(button.textContent).includes(q);});
+      treeHost?.querySelectorAll('.audit-tree-item').forEach(row=>{const button=row.querySelector('.audit-tree-open');row.hidden=!!q&&!normalize(button?.textContent||'').includes(q);});
     });
   }
   function ensureProductNav() {
     const root = $('auditModuleNav'); if (!root) return;
     root.querySelector('.audit-nav-home')?.remove();
+    root.querySelector('.audit-nav-case-workspace')?.remove();
     root.querySelectorAll('.audit-nav-bottom [data-shell-case], .audit-nav-bottom [data-shell-year-files]').forEach(node=>node.remove());
     let host = root.querySelector('.audit-product-nav');
     if (!host) { host=document.createElement('div'); host.className='audit-product-nav'; root.append(host); }
@@ -317,6 +381,12 @@
       renderProductHeading();
       return;
     }
+    if (item.type==='developer') {
+      if(item.moduleId){showView('core');gotoModule(item.moduleId,item.step);renderProductHeading();return;}
+      const host=$('auditDeveloperWorkspace');showView('developer');
+      if(typeof item.open==='function'&&host){try{item.open(host,{id:item.id,title:item.title,categoryPath:categoryPath(item.categoryId),config:cfg(),rows:rows(),accounts:accounts()});}catch(error){host.textContent='اجرای کاربرگ تعریف‌شده ناموفق بود: '+String(error?.message||error);}}
+      return;
+    }
     if (item.type==='statement' || item.type==='topic' || item.type==='account') {
       if (item.ready===false) { showView('dashboard'); return; }
       showView('core');
@@ -335,7 +405,8 @@
     activeItemId=id;
     recordRecent(item);
     buildCatalog();
-    if(item.type==='custom'){ activeCustomId=item.id; renderCustomWorkpaper(item.id); showView('custom'); return; }
+    if(item.type==='custom'){ activeCustomId=item.id;addWorkspaceTab({key:'item:'+item.id,label:item.title,view:'custom',itemId:item.id});renderCustomWorkpaper(item.id);showView('custom');return; }
+    addWorkspaceTab({key:'item:'+item.id,label:item.title,view:'core',itemId:item.id,moduleId:item.moduleId||'mainWorkpaper'});
     openCoreWorkpaper(item);
   }
   function toggleFavorite(id) {
@@ -349,7 +420,7 @@
     buildCatalog();
     const categories=baseCategories, items=catalogItems;
     const roots=categories.filter(cat=>!cat.parentId).map(cat=>renderCategory(cat,categories,items,'')).join('');
-    host.innerHTML=`<section class="audit-panel audit-catalog-page"><div class="audit-panel-heading"><div><h2>درخت پویای کاربرگ‌ها</h2><p>کاربرگ‌های واقعی و سفارشی بر اساس طبقه‌بندی ثبت‌شده در جای خود قرار می‌گیرند.</p></div><button type="button" data-create-workpaper>＋ ایجاد کاربرگ</button></div><div class="audit-product-tree">${roots}</div><p class="audit-empty-note">کاربرگ‌های A-70 تا A-73 و سرفصل‌های واقعی از موتور کاربرگ اصلی خوانده می‌شوند؛ حساب‌های فاقد اتصال در «نیازمند طبقه‌بندی» می‌مانند.</p></section>`;
+    host.innerHTML=`<section class="audit-panel audit-catalog-page"><div class="audit-panel-heading"><div><h2>درخت پویای کاربرگ‌ها</h2><p>کاربرگ‌های واقعی و سفارشی بر اساس طبقه‌بندی ثبت‌شده در جای خود قرار می‌گیرند.</p></div></div><div class="audit-product-tree">${roots}</div><p class="audit-empty-note">کاربرگ‌های A-70 تا A-73 و سرفصل‌های واقعی از موتور کاربرگ اصلی خوانده می‌شوند؛ حساب‌های فاقد اتصال در «نیازمند طبقه‌بندی» می‌مانند.</p></section>`;
   }
   function categoryOptions(selected='') {
     return baseCategories.filter(cat=>cat.id!=='tools'&&cat.id!=='position'&&cat.id!=='income'&&cat.id!=='comprehensive').map(cat=>`<option value="${esc(cat.id)}" ${cat.id===selected?'selected':''}>${esc(categoryPath(cat.id).join(' / '))}</option>`).join('');
@@ -450,8 +521,10 @@
   function completeLogin(username='') {
     const shell=$('auditDesktopShell'), gate=$('auditAuthGate'), form=$('auditLoginForm');
     if(!shell||!gate)return;
-    authUser=String(username||'').trim()||'کاربر';
+    authUser=String(username||'').trim()||'حسابرس';
     window.__AUDIT_DISPLAY_NAME=authUser;
+    cfg().prep=authUser;cfg().rev='';cfg().date=jalaliMonthYear();
+    persistCaseMetadata();
     try{sessionStorage.setItem(AUTH_KEY,authUser);}catch(_){}
     gate.hidden=true; shell.hidden=false; document.body.classList.remove('audit-booting');
     if(form){form.querySelector('.audit-login-error').textContent='';form.querySelector('.audit-login-submit').disabled=false;}
@@ -502,6 +575,8 @@
     if(!$('auditDashboard')) {const dashboard=document.createElement('section');dashboard.id='auditDashboard';dashboard.setAttribute('aria-label','داشبورد حسابرسی');content.prepend(dashboard);}
     if(!$('auditCatalogWorkspace')) {const catalog=document.createElement('section');catalog.id='auditCatalogWorkspace';catalog.hidden=true;catalog.setAttribute('aria-label','طبقه‌بندی کاربرگ‌ها');content.append(catalog);}
     if(!$('auditCustomWorkspace')) {const custom=document.createElement('section');custom.id='auditCustomWorkspace';custom.hidden=true;custom.setAttribute('aria-label','کاربرگ سفارشی');content.append(custom);}
+    if(!$('auditAIWorkspace')) {const ai=document.createElement('section');ai.id='auditAIWorkspace';ai.hidden=true;ai.setAttribute('aria-label','هوش مصنوعی');content.append(ai);}
+    if(!$('auditDeveloperWorkspace')) {const developer=document.createElement('section');developer.id='auditDeveloperWorkspace';developer.hidden=true;developer.setAttribute('aria-label','کاربرگ توسعه‌دهنده');content.append(developer);}
     const meta=$('projectMeta'), wrap=content.querySelector('.wrap'); if(meta)meta.hidden=true; if(wrap)wrap.hidden=true;
     document.body.classList.remove('meta-stage-active');
   }
@@ -509,36 +584,80 @@
     if(activeView!=='catalog')return;
     renderCatalogPage();
   }
+  function renderWorkspaceTabs() {
+    const host=$('auditGlobalTabs');if(!host)return;
+    host.innerHTML=workspaceTabs.map(tab=>`<div class="audit-doc-tab ${tab.key===activeTabKey?'is-active':''}" data-product-tab="${esc(tab.key)}"><button type="button" class="audit-doc-tab-open" data-product-tab-open="${esc(tab.key)}" ${tab.key===activeTabKey?'aria-current="page"':''} title="${esc(tab.label)}"><span class="audit-tab-mark" aria-hidden="true">▤</span><span class="audit-doc-tab-title">${esc(tab.label)}</span></button><button type="button" class="audit-doc-tab-close" data-product-tab-close="${esc(tab.key)}" aria-label="بستن زبانهٔ ${esc(tab.label)}">×</button></div>`).join('');
+  }
+  function addWorkspaceTab(tab) {
+    let existing=workspaceTabs.find(row=>row.key===tab.key);
+    if(!existing){existing={...tab};workspaceTabs.push(existing);}else Object.assign(existing,tab);
+    activeTabKey=existing.key;renderWorkspaceTabs();return existing;
+  }
+  function renderCaseUpload() {
+    const original=entry().phase;ENTRY.phase='upload';renderModuleHome();ENTRY.phase=original;paint();
+  }
+  function activateWorkspaceTab(key) {
+    const tab=workspaceTabs.find(row=>row.key===key);if(!tab)return;
+    activeTabKey=key;renderWorkspaceTabs();
+    if(tab.view==='dashboard'){activeItemId='';showView('dashboard');}
+    else if(tab.view==='files'){showView('files');CUR_MODULE='home';renderCaseUpload();}
+    else if(tab.view==='ai'){showView('ai');renderAIWorkspace();}
+    else if(tab.view==='catalog'){showView('catalog');renderCatalogPage();}
+    else if(tab.view==='custom'){activeCustomId=tab.itemId;activeItemId=tab.itemId;renderCustomWorkpaper(tab.itemId);showView('custom');}
+    else if(tab.view==='core'){const item=itemById(tab.itemId);if(item)openCoreWorkpaper(item);else if(tab.moduleId){showView('core');gotoModule(tab.moduleId,tab.step);}}
+    renderProductHeading();
+  }
+  function closeWorkspaceTab(key) {
+    const index=workspaceTabs.findIndex(row=>row.key===key);if(index<0)return;
+    const wasActive=activeTabKey===key;workspaceTabs.splice(index,1);
+    if(!workspaceTabs.length)workspaceTabs.push({key:'view:dashboard',label:'داشبورد',view:'dashboard'});
+    if(wasActive){const fallback=workspaceTabs[Math.max(0,index-1)]||workspaceTabs[0];activateWorkspaceTab(fallback.key);}
+    else renderWorkspaceTabs();
+  }
+  function navigateProductView(view,label,key=`view:${view}`) {
+    addWorkspaceTab({key,label,view});activateWorkspaceTab(key);
+  }
+  function syncModuleTab(module,step) {
+    if(activeView!=='core')return;
+    const tab=workspaceTabs.find(row=>row.key===activeTabKey);if(!tab)return;
+    tab.moduleId=module;tab.step=String(step??'');
+    const custom=itemById(tab.itemId);
+    const mod=modules().find(row=>row.id===module);
+    const stepTitle=(moduleSteps()[module]||[]).find(row=>String(row.n)===String(step))?.title;
+    tab.label=custom?.title||((mod?.name||'کاربرگ')+(stepTitle?' · '+stepTitle:''));
+    renderWorkspaceTabs();
+  }
+  function handleWorkspaceTabClick(event) {
+    const close=event.target.closest('[data-product-tab-close]'),open=event.target.closest('[data-product-tab-open]');
+    if(close){event.preventDefault();event.stopPropagation();closeWorkspaceTab(close.dataset.productTabClose);return;}
+    if(open){event.preventDefault();event.stopPropagation();activateWorkspaceTab(open.dataset.productTabOpen);}
+  }
   function handleAppNav(event) {
-    const target=event.target.closest('[data-product-view],[data-catalog-open],[data-catalog-favorite],[data-create-workpaper],[data-create-category],[data-demo-logout]');
+    const target=event.target.closest('[data-product-view],[data-catalog-open],[data-catalog-favorite],[data-demo-logout]');
     if(!target)return;
     if(target.matches('[data-product-view]')){
       const view=target.dataset.productView;
-      if(view==='dashboard'){activeItemId='';showView('dashboard');}
-      else if(view==='catalog'){activeItemId='';openCategoryPage();}
-      else if(view==='details'){
+      if(view==='dashboard'){activeItemId='';navigateProductView('dashboard','داشبورد');}
+      else if(view==='catalog'){activeItemId='';navigateProductView('catalog','طبقه‌بندی کاربرگ‌ها');renderCatalogPage();}
+      else if(view==='details'||view==='files'){
         returnView=activeView==='details'?'dashboard':activeView;
-        if(returnView==='core'||returnView==='custom')returnView='dashboard';
-        showView('details');
-        const trigger=$('editProjectMeta'); if(trigger)trigger.click();
+        if(returnView==='core'||returnView==='custom'||returnView==='files')returnView='dashboard';
+        document.body.classList.remove('meta-stage-active');navigateProductView('files','مدیریت پرونده / بارگذاری فایل‌های اکسل');
+        CUR_MODULE='home';renderCaseUpload();drawer(false);
       }
-      else if(view==='files'){
-        showView('files'); document.body.classList.remove('meta-stage-active');
-        CUR_MODULE='home'; ENTRY.phase='upload'; renderModuleHome(); paint();
-      }
+      else if(view==='ai'){navigateProductView('ai','هوش مصنوعی');renderAIWorkspace();}
       renderProductHeading();
       return;
     }
     if(target.matches('[data-catalog-open]')){openItem(target.dataset.catalogOpen);return;}
     if(target.matches('[data-catalog-favorite]')){toggleFavorite(target.dataset.catalogFavorite);return;}
-    if(target.matches('[data-create-workpaper]')){addWorkpaperDialog();return;}
-    if(target.matches('[data-create-category]')){addCategoryDialog();return;}
     if(target.matches('[data-demo-logout]')){signOut();return;}
   }
   function installDelegates() {
     const nav=$('auditModuleNav'); if(nav)nav.addEventListener('click',handleAppNav);
+    $('auditGlobalTabs')?.addEventListener('click',handleWorkspaceTabClick);
     const dashboard=$('auditShellContent'); if(dashboard)dashboard.addEventListener('click',event=>{
-      if(event.target.closest('[data-product-view],[data-catalog-open],[data-catalog-favorite],[data-create-workpaper],[data-create-category]'))handleAppNav(event);
+      if(event.target.closest('[data-product-view],[data-catalog-open],[data-catalog-favorite]'))handleAppNav(event);
     });
     document.addEventListener('change',event=>{
       const status=event.target.closest('[data-item-status]'); if(status){setStatus(status.dataset.itemStatus,status.value);renderProductHeading();renderDashboard();refreshSidebar();return;}
@@ -548,14 +667,10 @@
     const custom=$('auditCustomWorkspace'); if(custom){custom.addEventListener('click',handleCustomClick);}
     document.addEventListener('click',event=>{
       if(event.target.closest('[data-dialog-close]')){event.target.closest('dialog')?.close();return;}
-      if(event.target.closest('#metaContinue'))setTimeout(()=>{if($('projectMeta')?.hidden){showView(returnView);}},0);
-      if(event.target.closest('#yearFilesContinue'))setTimeout(()=>{if(entry().phase==='ready'){showView('dashboard');activeItemId='';}},0);
+      if(event.target.closest('#metaContinue')){persistCaseMetadata();detectLedgerPeriod();returnView='files';document.body.classList.remove('meta-stage-active');showView('files');renderProductHeading();}
+      if(event.target.closest('#yearFilesContinue'))setTimeout(()=>{if(entry().phase==='ready'){navigateProductView('dashboard','داشبورد');activeItemId='';}},0);
     });
-    document.addEventListener('submit',event=>{
-      if(event.target.matches('[data-create-workpaper-form]')){event.preventDefault();saveCustomWorkpaper(event.target);}
-      if(event.target.matches('[data-create-category-form]')){event.preventDefault();saveCustomCategory(event.target);}
-    });
-    document.addEventListener('audit-import-confirmed',()=>setTimeout(()=>{buildCatalog();renderDashboard();refreshSidebar();},0));
+    document.addEventListener('audit-import-confirmed',()=>setTimeout(()=>{buildCatalog();renderDashboard();refreshSidebar();detectLedgerPeriod();renderCaseStatus();},0));
     document.addEventListener('audit-shared-years-changed',()=>{renderDashboard();});
     window.addEventListener('hesabrasi-catalog-updated',()=>{buildCatalog();renderDashboard();renderProductHeading();});
     window.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&$('auditAuthGate')?.hidden){event.preventDefault();$('auditModuleNav')?.querySelector('[data-catalog-search]')?.focus();}});
@@ -566,16 +681,43 @@
       if(event.target.closest('[data-dialog-close]'))event.target.closest('dialog')?.close();
     });
   }
+  function registerDeveloperCategory(definition) {
+    const id=String(definition?.id||''),title=String(definition?.title||'').trim(),parentId=String(definition?.parentId||'');
+    if(!/^dev-category:[A-Za-z0-9][A-Za-z0-9._:-]{1,90}$/.test(id)||!title||!parentId)throw new Error('شناسهٔ پایدار، عنوان و شناسهٔ والد لازم است.');
+    if(developerCategories.has(id)||baseCategories.some(cat=>cat.id===id))throw new Error('شناسهٔ دسته‌بندی تکراری است.');
+    buildCatalog();if(!baseCategories.some(cat=>cat.id===parentId))throw new Error('شناسهٔ والد در طبقه‌بندی موجود پیدا نشد.');
+    developerCategories.set(id,{id,title,parentId,kind:'developer-category'});buildCatalog();refreshSidebar();return id;
+  }
+  function registerDeveloperWorkpaper(definition) {
+    const id=String(definition?.id||''),title=String(definition?.title||'').trim(),categoryId=String(definition?.categoryId||'');
+    if(!/^dev-workpaper:[A-Za-z0-9][A-Za-z0-9._:-]{1,90}$/.test(id)||!title||!categoryId)throw new Error('شناسهٔ پایدار، عنوان و شناسهٔ دسته‌بندی لازم است.');
+    if(developerWorkpapers.has(id)||catalogItems.some(item=>item.id===id))throw new Error('شناسهٔ کاربرگ تکراری است.');
+    buildCatalog();if(!baseCategories.some(cat=>cat.id===categoryId))throw new Error('شناسهٔ دسته‌بندی در درخت موجود پیدا نشد.');
+    if(typeof definition.open!=='function'&&!modules().some(module=>module.id===definition.moduleId))throw new Error('برای کاربرگ، تابع بازکردن یا شناسهٔ ماژول معتبر لازم است.')
+    const item={id,title,categoryId,description:String(definition.description||''),code:String(definition.code||id),moduleId:definition.moduleId||'',step:definition.step||undefined,open:typeof definition.open==='function'?definition.open:null};
+    developerWorkpapers.set(id,item);buildCatalog();refreshSidebar();window.dispatchEvent(new CustomEvent('hesabrasi-developer-workpapers-updated',{detail:{id}}));return id;
+  }
+  function installDeveloperRegistry() {
+    window.HesabrasiWorkpaperRegistry=Object.freeze({
+      registerCategory:registerDeveloperCategory,
+      registerWorkpaper:registerDeveloperWorkpaper,
+      list:()=>[...developerWorkpapers.values()].map(({open,...item})=>({...item}))
+    });
+  }
   function init() {
+    window.__HESABRASI_TABS_OVERRIDE__=true;
     restoreCaseMetadata(); injectStyles(); buildDashboardAndViews(); buildCatalog();
-    ensureDialogs(); installDelegates(); mountLogin();
-    ensureProductNav(); renderDashboard(); renderProductHeading();
+    installDelegates(); mountLogin();
+    ensureProductNav(); renderDashboard(); renderProductHeading(); renderWorkspaceTabs();
+    detectLedgerPeriod();
     if(window.__HESABRASI_LOGIN_REQUESTED__)completeLogin(window.__HESABRASI_LOGIN_REQUESTED__.username||'');
     const root=$('auditModuleNav');
     if(root){const observer=new MutationObserver(()=>{buildCatalog();ensureProductNav();});observer.observe(root,{childList:true,subtree:false});}
     const head=$('auditPageHeading'); if(head){const observer=new MutationObserver(()=>renderProductHeading());observer.observe(head,{childList:true,subtree:true});}
+    const baseGoto=gotoModule;gotoModule=function(module,step){const result=baseGoto(module,step);syncModuleTab(module,step??CUR_STEP);return result;};
+    const baseStep=gotoStep;gotoStep=function(step){const result=baseStep(step);syncModuleTab(CUR_MODULE,step);return result;};
     const content=$('auditShellContent');if(content){const observer=new MutationObserver(()=>{if(activeView==='core')renderProductHeading();});observer.observe(content,{childList:true,subtree:true});}
     window.addEventListener('resize',()=>{});
   }
-  try { init(); window.__HESABRASI_PRODUCT_LAYER_READY__=true; } catch (error) { window.__HESABRASI_PRODUCT_LAYER_ERROR__=String(error?.stack||error); console.error('Product shell initialization failed',error); }
+  try { init(); installDeveloperRegistry(); installAIWorkspace(); window.HesabrasiCaseMetadata={detect:detectLedgerPeriod,monthYear:jalaliMonthYear}; window.__HESABRASI_PRODUCT_LAYER_READY__=true; } catch (error) { window.__HESABRASI_PRODUCT_LAYER_ERROR__=String(error?.stack||error); console.error('Product shell initialization failed',error); }
 })();
