@@ -10,7 +10,8 @@
     "test:variance": "node --test tests/expense-variance.test.cjs tests/variance-workpaper.test.cjs tests/variance-workpaper-browser.test.cjs",
     "test:main-workpaper": "node --test tests/main-workpaper-browser.test.cjs",
     "test:account-picker": "node --test tests/account-balance-picker-browser.test.cjs",
-    "test:workpaper-styles": "node --test tests/other-workpapers-browser.test.cjs tests/sampling-preview.test.cjs tests/variance-workpaper-browser.test.cjs"
+    "test:workpaper-styles": "node --test tests/other-workpapers-browser.test.cjs tests/sampling-preview.test.cjs tests/variance-workpaper-browser.test.cjs",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "devDependencies": {
     "jsdom": "26.1.0",

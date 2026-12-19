@@ -2444,18 +2444,16 @@ body.meta-stage-active .wrap{display:none!important;}
 <section id="projectMeta" dir="rtl" aria-labelledby="projectMetaTitle">
   <aside class="meta-intro">
     <span class="meta-kicker"><span class="meta-kicker-dot"></span> شروع یک پرونده</span>
-    <div class="meta-intro-main"><span class="meta-number" aria-hidden="true">۰۱</span><h1>پرونده حسابرسی</h1><p>مشخصات پرونده را وارد کنید.</p></div>
-    <div class="meta-path" aria-label="مراحل شروع"><div class="meta-path-row is-current"><span>۰۱</span><b>مشخصات پرونده</b><small>مرحلهٔ فعلی</small></div><div class="meta-path-row"><span>۰۲</span><b>بارگذاری فایل</b></div><div class="meta-path-row"><span>۰۳</span><b>انتخاب ماژول</b></div></div>
+    <div class="meta-intro-main"><span class="meta-number" aria-hidden="true">۰۱</span><h1>پرونده حسابرسی</h1><p>ابتدا فایل اکسل اسناد را بارگذاری کنید؛ سپس مشخصات پرونده را تکمیل کنید.</p></div>
+    <div class="meta-path" aria-label="مراحل شروع"><div class="meta-path-row"><span>۰۱</span><b>بارگذاری فایل اکسل</b></div><div class="meta-path-row is-current"><span>۰۲</span><b>مشخصات پرونده</b><small>پس از بارگذاری</small></div><div class="meta-path-row"><span>۰۳</span><b>انتخاب ماژول</b></div></div>
     <p class="meta-side-note">محیط کاری برای رسیدگی، تحلیل و تهیهٔ کاربرگ</p>
   </aside>
   <div class="meta-form">
-    <div class="meta-form-heading"><span class="section-eyebrow">اطلاعات پرونده <span aria-hidden="true">/</span> ۰۱</span><h2 id="projectMetaTitle">اطلاعات عمومی پرونده</h2><p>این مشخصات در سربرگ کاربرگ‌های همین پرونده استفاده می‌شوند.</p></div>
+    <div class="meta-form-heading"><span class="section-eyebrow">اطلاعات پرونده</span><h2 id="projectMetaTitle">اطلاعات عمومی پرونده</h2><p>این مشخصات در سربرگ کاربرگ‌های همین پرونده استفاده می‌شوند.</p></div>
     <div class="meta-fields">
       <label class="meta-company">نام واحد مورد رسیدگی <span class="field-required">ضروری</span><input id="metaCompany" data-project-cfg="company" placeholder="نام شرکت یا واحد" autocomplete="organization" required></label>
-      <label>سال مالی مورد رسیدگی <span class="field-optional">پیشنهادی از فایل · قابل اصلاح</span><input id="metaYear" data-project-cfg="year" placeholder="پس از بررسی تاریخ‌های دفتر تکمیل می‌شود"></label>
-      <label>تاریخ پایان دوره مالی <span class="field-optional">ورود یا تأیید حسابرس</span><input id="metaPeriodEnd" data-project-cfg="periodEnd" placeholder="مثلاً ۱۴۰۴/۰۶/۳۱"><small>آخرین تاریخ سند پایان قانونی دوره را ثابت نمی‌کند؛ تاریخ پایان را فقط پس از تأیید وارد کنید.</small></label>
-      <p id="metaDateDetection" class="meta-detection" role="status">پس از بارگذاری دفتر، عنوان ستون و نمونه تاریخ‌ها بررسی می‌شود.</p>
-      <p id="metaFileStatus" class="meta-file-status" role="status">فایلی برای بررسی بارگذاری نشده است.</p>
+      <label>سال مالی مورد رسیدگی <span class="field-optional">قابل ویرایش</span><input id="metaYear" data-project-cfg="year" placeholder="سال مالی"></label>
+      <label>تاریخ پایان دوره مالی <span class="field-optional">قابل ویرایش</span><input id="metaPeriodEnd" data-project-cfg="periodEnd" placeholder="مثلاً ۱۴۰۴/۱۲/۲۹"></label>
     </div>
     <div class="meta-note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><p>نام واحد و دورهٔ مالی را بررسی کنید. تهیه‌کننده و تاریخ تهیه از ورود جاری گرفته می‌شوند؛ اطلاعات پرونده در همین مرورگر نگهداری می‌شود.</p></div>
     <div class="meta-actions"><p id="metaStatus" role="status">مشخصات پرونده با تأیید شما ذخیره می‌شوند.</p><button type="button" class="confirm" id="metaContinue">تأیید مشخصات <span aria-hidden="true">←</span></button></div>
@@ -2488,7 +2486,7 @@ body.meta-stage-active .wrap{display:none!important;}
 <button type="button" id="usageOpen" class="btn ghost">مصرف AI</button>
 
 <div class="topbar-tools">
-        <button class="back-top-btn" id="globalBackBtn" type="button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل"><span aria-hidden="true">→</span><span>صفحه قبل</span></button>
+        <button class="back-top-btn" id="globalBackBtn" type="button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل"><span aria-hidden="true">←</span><span>بازگشت</span></button>
         <span class="step-count" id="stepCount"></span>
         <button class="theme-btn" id="themeBtn" type="button" title="روشن / تاریک">🌙 حالت تاریک</button>
       </div>
@@ -2637,7 +2635,6 @@ const YEAR_UPLOAD_ICON='<span class="upload-icon" aria-hidden="true"><svg viewBo
 function entryUpload(){
  const ready=!!(FULL_ROWS.length&&ACCOUNT_ROWS.length&&window.sharedOpeningReady?.()),name=ready?(auditCurrentImportFile?.name||CP_LAB_META.file?.name||'فایل سال جاری'):'';
  return `
-  <span class="section-eyebrow">آماده‌سازی پرونده <span aria-hidden="true">/</span> ۰۲</span>
   <div class="year-entry-heading"><div><h1>بارگذاری اسناد سال‌های مالی</h1><p class="sub">ابتدا فایل سال جاری و سپس در صورت نیاز، فایل سال‌های دیگر را جداگانه انتخاب و تأیید کنید.</p></div><span class="year-entry-private">فایل‌ها فقط در همین مرورگر خوانده می‌شوند</span></div>
   <div class="year-upload-grid" id="yearUploadGrid">
    <article class="year-upload-tile ${ready?'is-loaded':''}" data-year-tile="current">
@@ -2653,16 +2650,11 @@ function entryUpload(){
 
 function entryCols(){
   const isSheet=ENTRY.phase==='sheet';
-  return `
-    <button type="button" id="entryBack" class="entry-back">← بازگشت به بارگذاری فایل</button>
-    <h1>${isSheet?'انتخاب برگه‌ی اطلاعات':'تعیین ستون‌های سند حسابداری'}</h1>
-    <p class="sub">${isSheet?'برگه‌ای را انتخاب کنید که ردیف‌های اسناد حسابداری در آن قرار دارد.':'مشخص کنید هر ستون از فایل شما نماینده‌ی چه چیزی است.'}</p>
-    <div id="colHost"></div>`;
+  return isSheet?`<section class="audit-sheet-stage"><div id="colHost"></div></section>`:`<section class="audit-column-stage"><header class="audit-column-stage-head"><span class="audit-eyebrow">فایل اکسل اسناد</span><h1>ستون‌های فایل را تطبیق دهید</h1><p>برای هر داده، ستون متناظر را انتخاب کنید؛ پیشنهادها قابل بازبینی‌اند.</p></header><div id="colHost"></div></section>`;
 }
 
 function entryReady(){
   return `
-    <span class="section-eyebrow">پرونده آماده است <span aria-hidden="true">/</span> ۰۳</span>
     <h1>انتخاب ماژول کار</h1>
     <p class="sub">فایل اکسل آماده است. هیچ ماژولی خودکار اجرا نمی‌شود؛ برای شروع، یکی از ماژول‌های زیر را خودتان انتخاب کنید.</p>
     <div id="missingYearNotice"></div>
@@ -3046,32 +3038,22 @@ function sheetScore(wb, name){
 }
 
 function showSheetPicker(wb){
-  const infos = wb.SheetNames.map(name => ({name, ...sheetScore(wb,name)}));
-  const best = infos.reduce((a,b)=> b.score > a.score ? b : a, infos[0]);
-  let rowsHtml = infos.map(info => `
-    <div class="map-row">
-      <div class="map-label" style="flex:0 0 auto;">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-          <input type="radio" name="sheetpick" value="${info.name}" ${info.name===best.name?'checked':''}>
-          ${info.name}
-        </label>
-      </div>
-      <div style="color:var(--muted);font-size:.85rem;">${info.rowCount.toLocaleString('fa-IR')} سطر — ${info.score.toLocaleString('fa-IR')} از ${EXPECTED.length} فیلد استاندارد شناسایی شد</div>
-    </div>`).join('');
-  results.innerHTML = `
-    <div class="card">
-      <h2>این فایل چند برگه (Sheet) دارد — کدام برگه، داده اصلی است؟</h2>
-      <p class="hint" style="margin-top:-6px;margin-bottom:14px;">برنامه برگه‌ای را که بیشترین تطابق با ستون‌های استاندارد داشت پیش‌فرض انتخاب کرده، اما می‌توانید عوضش کنید.</p>
-      ${rowsHtml}
-      <div class="btnrow"><button class="confirm" id="confirmSheetBtn">تأیید برگه و ادامه</button></div>
-    </div>`;
-  document.getElementById('confirmSheetBtn').addEventListener('click', () => {
-    const chosen = document.querySelector('input[name="sheetpick"]:checked').value;
-    loadSheet(wb, chosen);
-  });
-  if(CUR_MODULE==='home'){
-    ENTRY.phase='sheet'; renderModuleHome(); paint();
-  }
+  const infos=wb.SheetNames.map(name=>({name,...sheetScore(wb,name)}));
+  const best=infos.reduce((a,b)=>b.score>a.score?b:a,infos[0]);
+  const cards=infos.map((info,index)=>`<label class="audit-sheet-choice ${info.name===best.name?'is-recommended':''}">
+    <input type="radio" name="sheetpick" value="${String(info.name).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}" ${info.name===best.name?'checked':''}>
+    <span class="audit-sheet-choice-icon" aria-hidden="true">▦</span>
+    <span class="audit-sheet-choice-copy"><b>${String(info.name).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</b><small>${info.rowCount.toLocaleString('fa-IR')} ردیف در برگه</small></span>
+    <span class="audit-sheet-match">${info.score.toLocaleString('fa-IR')} ستون منطبق</span>
+    ${info.name===best.name?'<span class="audit-sheet-recommended">پیشنهاد برنامه</span>':''}
+  </label>`).join('');
+  results.innerHTML=`<section class="audit-sheet-picker">
+    <div class="audit-sheet-picker-head"><span class="audit-eyebrow">انتخاب برگه</span><h1>داده‌های حسابداری در کدام برگه است؟</h1><p>این فایل چند برگه دارد؛ برگهٔ دارای ردیف‌های اسناد را انتخاب کنید. پیشنهاد پیش‌فرض بر اساس تطبیق ستون‌هاست.</p></div>
+    <div class="audit-sheet-choice-list">${cards}</div>
+    <div class="audit-sheet-picker-actions"><span>فایل: ${String(auditCurrentImportFile?.name||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</span><button type="button" class="confirm" id="confirmSheetBtn">استفاده از این برگه</button></div>
+  </section>`;
+  document.getElementById('confirmSheetBtn').addEventListener('click',()=>{const chosen=document.querySelector('input[name="sheetpick"]:checked')?.value;if(chosen)loadSheet(wb,chosen);});
+  if(CUR_MODULE==='home'){ENTRY.phase='sheet';renderModuleHome();paint();}
 }
 
 function loadSheet(wb, sheetName){
@@ -3463,6 +3445,7 @@ function confirmMapping(){
     customMapping.forEach(cf => obj[cf.name] = r[cf.colIdx] ?? '');
     return obj;
   });
+  document.dispatchEvent(new Event('audit-ledger-loaded'));
 
   // داده‌ها آماده‌اند؛ کاربر اکنون وارد محیط نرم‌افزار می‌شود
 // <<<CP-LAB-MAPPING-BEGIN>>>
@@ -5057,7 +5040,7 @@ function sharedYearRender(){
  }
  host.innerHTML=form;
  const heading=document.getElementById('sharedYearPageHeading'),back=document.getElementById('sharedYearBack');
- if(heading&&draft){const review=draft.status==='review',sheet=draft.status==='choose-sheet';heading.innerHTML=`<h1>${review?'مرحلهٔ مشترک: تعیین و تأیید افتتاحیه':sheet?'انتخاب برگه‌ی اطلاعات':'تعیین ستون‌های سند حسابداری'}</h1><p class="sub">${review?'ستون‌ها ← افتتاحیه و بستن حساب‌ها ← تأیید فایل':sheet?'برگه‌ای را انتخاب کنید که ردیف‌های اسناد حسابداری در آن قرار دارد.':'مشخص کنید هر ستون از فایل شما نماینده‌ی چه چیزی است.'}</p><p class="hint">${esc(SHARED_YEAR_LABEL[draft.role])} — ${esc(draft.name)}</p>`;if(back){back.disabled=!!draft.pending;back.textContent=review&&draft.rows?'← بازگشت به تعیین ستون‌ها':sheet?'← بازگشت به بارگذاری فایل':draft.names?.length>1&&['mapping','error'].includes(draft.status)?'← بازگشت به انتخاب برگه':'← بازگشت به بارگذاری فایل';}}
+ if(heading&&draft){const review=draft.status==='review',sheet=draft.status==='choose-sheet';heading.innerHTML=`<h1>${review?'بازبینی افتتاحیه و اختتامیه':sheet?'انتخاب برگه‌ی اطلاعات':'تعیین ستون‌های سند حسابداری'}</h1><p class="sub">${review?'نگاشت ستون‌ها و بررسی افتتاحیه و اختتامیه در یک صفحه.':sheet?'برگه‌ای را انتخاب کنید که ردیف‌های اسناد حسابداری در آن قرار دارد.':'مشخص کنید هر ستون از فایل شما نماینده‌ی چه چیزی است.'}</p><p class="hint">${esc(SHARED_YEAR_LABEL[draft.role])} — ${esc(draft.name)}</p>`;if(back){back.disabled=!!draft.pending;back.textContent=review&&draft.rows?'← بازگشت به تعیین ستون‌ها':sheet?'← بازگشت به بارگذاری فایل':draft.names?.length>1&&['mapping','error'].includes(draft.status)?'← بازگشت به انتخاب برگه':'← بازگشت به بارگذاری فایل';}}
  if(draft?.status==='review')sharedYearRenderReview(draft,host.querySelector('#sharedYearReview'));
  cards?.querySelectorAll('[data-shared-edit]').forEach(btn=>btn.onclick=()=>{const f=SHARED_YEARS[btn.dataset.sharedEdit];if(f?.file)sharedYearLoad(btn.dataset.sharedEdit,f.file,true);else alert('فایل اصلی برای ویرایش ستون‌ها در دسترس نیست؛ لطفاً آن را دوباره انتخاب کنید.');});
  cards?.querySelectorAll('[data-shared-pick]').forEach(btn=>btn.onclick=()=>cards.querySelector(`[data-shared-file="${btn.dataset.sharedPick}"]`).click());
@@ -6741,10 +6724,10 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
   if(context){baseTypes(result,context);return;}
   if(tracked()&&state.confirmed){state.confirmed=false;clearOutputs();}
   baseTypes(result);
-  const title=area.querySelector('h2');if(title)title.textContent='تعیین افتتاحیهٔ مشترک همهٔ ماژول‌ها';
+  const title=area.querySelector('h2');if(title)title.textContent='بررسی افتتاحیه و اختتامیه';
   const hint=area.querySelector('h2 + p');if(hint)hint.textContent='موارد شناسایی‌شده پیشنهاد اولیهٔ برنامه‌اند. سندهای افتتاحیه را شخصاً بررسی و اصلاح کنید، سپس انتخاب نهایی را تأیید کنید. تاریخ یا شمارهٔ سند به‌تنهایی جای تأیید شما نیست.';
   const message=document.createElement('p');message.id='openingSetupStatus';message.setAttribute('role','status');
-  const old=area.querySelector('#openingContinueBtn'),button=old.cloneNode(true);button.textContent='تأیید اسناد افتتاحیه و بستن حساب‌ها و ادامه ←';old.replaceWith(button);button.parentElement.before(message);
+  const old=area.querySelector('#openingContinueBtn'),button=old.cloneNode(true);button.textContent='تأیید و ادامه';button.title='تأیید اسناد افتتاحیه و اختتامیه';old.replaceWith(button);button.parentElement.before(message);
   button.onclick=confirmOpening;
   area.querySelector('#manualDocAddBtn').addEventListener('click',event=>{
    const number=norm(area.querySelector('#manualDocInput').value);
@@ -6758,9 +6741,12 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
   }
   if(tracked()&&(!ready()||ENTRY.phase==='opening')){
    ENTRY.phase='opening';const host=document.getElementById('moduleHome');
-   host.innerHTML='<h1>مرحلهٔ مشترک: تعیین و تأیید افتتاحیه</h1><p>ستون‌ها ← افتتاحیه و بستن حساب‌ها ← انتخاب ماژول</p><p>اسناد پیشنهادی را بررسی کنید. تغییر انتخاب‌های تأییدشده، خروجی‌های وابسته را پاک می‌کند.</p><div id="sharedOpeningHost"></div>';
+   host.innerHTML='<section class="audit-file-review"><header class="audit-file-review-head"><span class="audit-eyebrow">آماده‌سازی فایل اکسل</span><h1>مرور ستون‌ها و اسناد پرونده</h1><p>نگاشت ستون‌ها و بررسی افتتاحیه و اختتامیه در همین فضای آماده‌سازی انجام می‌شود.</p></header><details class="audit-mapping-summary" open><summary><span><b>ستون‌های فایل</b><small>نگاشت تأییدشده · برای مرور باز کنید</small></span><span class="audit-mapping-count"></span></summary><div class="audit-mapping-summary-grid"></div></details><div id="sharedOpeningHost"></div></section>';
+   const summary=host.querySelector('.audit-mapping-summary-grid'),settings=state.mappingSettings?.standard||[];let shown=0;
+   for(const [fieldIndex,columnIndex] of settings){const field=EXPECTED[Number(fieldIndex)],column=currentHeaders[Number(columnIndex)];if(!field||columnIndex==null||Number(columnIndex)<0||!column)continue;const item=document.createElement('div');item.className='audit-mapping-summary-item';item.innerHTML='<small></small><b></b>';item.querySelector('small').textContent=field;item.querySelector('b').textContent=column;summary.appendChild(item);shown++;}
+   host.querySelector('.audit-mapping-count').textContent=shown.toLocaleString('fa-IR')+' ستون';
    const back=document.createElement('button');back.type='button';back.id='openingBackToColumns';back.textContent='بازگشت به تعیین ستون‌ها';back.onclick=()=>{state.confirmed=false;if(!state.editing)clearOutputs();park();ENTRY.phase='cols';renderModuleHome();paint();};host.prepend(back);
-   const upload=document.createElement('input');upload.type='file';upload.accept='.xlsx,.xls,.csv';upload.hidden=true;upload.onchange=()=>{if(upload.files[0])handleFile(upload.files[0]);};const reload=document.createElement('button');reload.type='button';reload.textContent='انتخاب Excel دیگر';reload.onclick=()=>upload.click();host.append(reload,upload);
+   const upload=document.createElement('input');upload.type='file';upload.accept='.xlsx,.xls,.csv';upload.hidden=true;upload.onchange=()=>{if(upload.files[0])handleFile(upload.files[0]);};const reload=document.createElement('button');reload.type='button';reload.className='audit-replace-source';reload.textContent='انتخاب فایل اکسل دیگر';reload.onclick=()=>upload.click();host.append(reload,upload);
    host.querySelector('#sharedOpeningHost').appendChild(area);renderTypeControlCard(computeDocTypesAndOpeningTest(FULL_ROWS));return;
   }
   baseHome();
@@ -12230,10 +12216,12 @@ el('routerForget').onclick=()=>{
 <script>(()=>{
  const meta=document.getElementById('projectMeta'),next=document.getElementById('metaContinue');
  const edit=document.createElement('button');edit.id='editProjectMeta';edit.type='button';edit.textContent='مشخصات پرونده';
+ const syncEditAvailability=()=>{edit.disabled=!FULL_ROWS.length&&ENTRY.phase==='upload';edit.title=edit.disabled?'ابتدا فایل اکسل اسناد را بارگذاری کنید':'';};syncEditAvailability();document.addEventListener('audit-ledger-loaded',syncEditAvailability);
  document.querySelector('.topbar-tools').prepend(edit);
  const files=document.createElement('button');files.id='editYearFiles';files.type='button';files.className='btn ghost';files.textContent='فایل‌های سالانه';files.onclick=()=>{if(!FULL_ROWS.length||!window.sharedOpeningReady?.()){alert('ابتدا فایل سال جاری را تأیید کنید.');return;}sharedYearOpenEntry();};document.querySelector('.topbar-tools').prepend(files);
  let started=false;
  function openMeta(){
+  if(!FULL_ROWS.length&&ENTRY.phase==='upload')return;
   document.getElementById('routerPanel').open=false;
   meta.hidden=false;document.body.classList.add('meta-stage-active');
   next.textContent='ذخیرهٔ مشخصات و بازگشت';
@@ -12251,7 +12239,7 @@ el('routerForget').onclick=()=>{
   if(ANA.out.length&&CUR_MODULE==='analysis')anaPaintSheet();
   paint();
  }
- next.addEventListener('click',closeMeta);edit.addEventListener('click',openMeta);
+ next.addEventListener('click',closeMeta);edit.addEventListener('click',()=>{if(!FULL_ROWS.length&&ENTRY.phase==='upload')return;document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'details',label:'مشخصات پرونده'}}));});
 
  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('routerPanel').open=false;});
  meta.hidden=true;document.body.classList.remove('meta-stage-active');
@@ -19446,8 +19434,8 @@ function renderContent(){sync();const h=document.getElementById('mainWorkpaperMo
 }
 MODULES.push({id:'mainWorkpaper',name:'کاربرگ‌های اصلی',icon:'▤',desc:'کاربرگ هر حساب کل و کاربرگ‌های نهایی'});MODULE_STEPS.mainWorkpaper=[{n:'mw1',title:'کاربرگ‌های اصلی'}];
 window.HesabrasiMainWorkpaper={
- getSnapshot(){sync();return {mappingDone:MW.mappingDone,statements:summaries.map(sheet=>({id:sheet.id,title:sheet.title,groups:sheet.groups.map(([title,topics],index)=>({title,index,topics:topics.map((topic,topicIndex)=>({title:MW.topicNames.get(sheet.id+'|'+index+'|'+topicIndex)||topic,index:topicIndex,key:sheet.id+'|'+index+'|'+topicIndex}))})).concat(MW.customTopics.filter(topic=>topic.id===sheet.id).reduce((groups,topic)=>{let group=groups.find(row=>row.index===topic.gi);if(!group){group={title:topic.group,index:topic.gi,topics:[]};groups.push(group);}group.topics.push({title:topic.name,index:null,key:topic.key});return groups;},[]))})),accounts:workpaperAccounts().map(account=>{const destination=MW.majorLinks.get(account.code)||'';const topic=destinationList.find(item=>item.key===destination);const statement=summaries.find(sheet=>sheet.id===topic?.id),groupIndex=topic&&statement?statement.groups.findIndex(([name])=>name===topic.group):null;return {code:account.code,title:account.title,destination,destinationGroupIndex:groupIndex,fixed:isFixedAsset(account)};})};},
- open(view,code){if(view==='accounts'){MW.mappingCode=String(code||'');MW.active=String(code||'');MW.view='accounts';}else{MW.view=String(view||'A-70');MW.active='';}MW.detailId='';MW.assetGl='';MW.accountLevel='major';render();return true;}
+ getSnapshot(){sync();return {mappingDone:MW.mappingDone,statements:summaries.map(sheet=>({id:sheet.id,title:sheet.title,groups:sheet.groups.map(([title,topics],index)=>({title,index,topics:topics.map((topic,topicIndex)=>({title:MW.topicNames.get(sheet.id+'|'+index+'|'+topicIndex)||topic,index:topicIndex,key:sheet.id+'|'+index+'|'+topicIndex}))})).concat(MW.customTopics.filter(topic=>topic.id===sheet.id).reduce((groups,topic)=>{let group=groups.find(row=>row.index===topic.gi);if(!group){group={title:topic.group,index:topic.gi,topics:[]};groups.push(group);}group.topics.push({title:topic.name,index:null,key:topic.key});return groups;},[]))})),accounts:workpaperAccounts().map(account=>{const destination=MW.majorLinks.get(account.code)||'';const topic=destinationList.find(item=>item.key===destination);const statement=summaries.find(sheet=>sheet.id===topic?.id),groupIndex=topic&&statement?statement.groups.findIndex(([name])=>name===topic.group):null;return {code:account.code,title:account.title,destination,destinationGroupIndex:groupIndex,fixed:isFixedAsset(account),children:(account.children||[]).map(child=>({id:child.id,code:child.code,title:child.title}))};})};},
+ open(view,code,detailId=''){if(view==='accounts'){MW.mappingCode=String(code||'');MW.active=String(code||'');MW.view='accounts';MW.detailId=String(detailId||'');MW.accountLevel=detailId?'minor':'major';}else{MW.view=String(view||'A-70');MW.active='';MW.detailId='';MW.accountLevel='major';}MW.assetGl='';render();return true;}
 };
 const oldReady=stepReady;stepReady=function(n){if(CUR_MODULE==='mainWorkpaper')return String(n)==='mw1'&&!!ACCOUNT_ROWS.length;return oldReady(n);};
 const oldGoto=gotoModule;gotoModule=function(mid,step){const r=oldGoto(mid,step);if(mid==='mainWorkpaper'&&CUR_MODULE===mid)render();return r;};
@@ -19903,7 +19891,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   function renderTabs(){
     if(window.__HESABRASI_TABS_OVERRIDE__)return;
     const nav=$('auditGlobalTabs');if(!nav)return;
-    nav.innerHTML=tabs.map(tab=>`<div class="audit-doc-tab ${tab.key===activeKey?'is-active':''}" data-audit-tab="${esc(tab.key)}"><button type="button" class="audit-doc-tab-open" data-audit-open-tab="${esc(tab.key)}" ${tab.key===activeKey?'aria-current="page"':''} title="${esc(tab.label)}"><span class="audit-tab-mark" aria-hidden="true">▤</span><span class="audit-doc-tab-title">${esc(tab.label)}</span></button><button type="button" class="audit-doc-tab-close" data-audit-close-tab="${esc(tab.key)}" aria-label="بستن زبانهٔ ${esc(tab.label)}">×</button></div>`).join('');
+    nav.innerHTML=tabs.filter(tab=>tab.view!=='dashboard').map(tab=>`<div class="audit-doc-tab ${tab.key===activeKey?'is-active':''}" data-audit-tab="${esc(tab.key)}"><button type="button" class="audit-doc-tab-open" data-audit-open-tab="${esc(tab.key)}" ${tab.key===activeKey?'aria-current="page"':''} title="${esc(tab.label)}"><span class="audit-tab-mark" aria-hidden="true">▤</span><span class="audit-doc-tab-title">${esc(tab.label)}</span></button><button type="button" class="audit-doc-tab-close" data-audit-close-tab="${esc(tab.key)}" aria-label="بستن زبانهٔ ${esc(tab.label)}">×</button></div>`).join('');
   }
   function renderHeading(){
     const host=$('auditPageHeading');if(!host)return;
@@ -19913,7 +19901,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   }
   function renderStatus(){
     const host=$('auditStatusBar');if(!host)return;
-    host.innerHTML=`<span><i class="audit-status-dot"></i>${esc(SHEET_CFG.company||'پرونده انتخاب نشده')}</span><span>${moduleReady()?'داده و افتتاحیه تأیید شده':ACCOUNT_ROWS.length?'در انتظار تأیید/تکمیل':'مشخصات پرونده'}</span><span>ذخیره‌سازی محلی مرورگر</span><span class="audit-status-spacer"></span><span>حسابرسی · ${esc(window.__AUDIT_DISPLAY_NAME||'کاربر آزمایشی')}</span>`;
+    host.innerHTML=`<span><i class="audit-status-dot"></i>${esc(SHEET_CFG.company||'پرونده انتخاب نشده')}</span><span>${FULL_ROWS.length?'اکسل اسناد بارگذاری شده':'در انتظار بارگذاری اکسل'}</span><span>ذخیره‌سازی محلی مرورگر</span><span class="audit-status-spacer"></span><span>حسابرسی · ${esc(window.__AUDIT_DISPLAY_NAME||'کاربر آزمایشی')}</span>`;
   }
   function groupFor(module){
     if(module.id==='mainWorkpaper')return 'کاربرگ‌های صورت‌های مالی';
@@ -19928,7 +19916,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
         return `<div class="audit-nav-module-wrap"><button type="button" class="audit-nav-module ${CUR_MODULE===m.id?'is-active':''}" data-shell-module="${esc(m.id)}" ${ready?'':'disabled'} title="${esc(m.desc||m.name)}"><span class="audit-nav-icon" aria-hidden="true">${esc(m.icon||'•')}</span><span>${esc(m.name)}</span><span class="audit-nav-chevron" aria-hidden="true">›</span></button>${steps.length>1?`<div class="audit-nav-subitems">${steps.map(step=>`<button type="button" data-shell-route-module="${esc(m.id)}" data-shell-route-step="${esc(step.n)}" ${ready?'':'disabled'} class="${CUR_MODULE===m.id&&String(CUR_STEP)===String(step.n)?'is-active':''}">${esc(step.title)}</button>`).join('')}</div>`:''}</div>`;
       }).join('')}</div></details>`;
     }).join('');
-    host.innerHTML=`<div class="audit-nav-brand"><span><b>حسابرسی</b><small>میز کار</small></span></div><div class="audit-nav-case"><small>واحد مورد رسیدگی</small><b>${esc(SHEET_CFG.company||'پروندهٔ جدید')}</b></div><details class="audit-nav-section audit-nav-case-workspace" ${caseNavOpen?'open':''}><summary>مدیریت پرونده</summary><div class="audit-nav-subitems audit-nav-case-subitems"><button type="button" data-shell-case class="${caseWorkspaceView==='details'?'is-active':''}">مشخصات و جزئیات پرونده</button><button type="button" data-shell-upload class="${caseWorkspaceView==='files'?'is-active':''}">بارگذاری فایل‌های اکسل</button></div></details>${groups}<div class="audit-nav-bottom"><div class="audit-nav-foot">${moduleReady()?'پرونده آمادهٔ رسیدگی':ACCOUNT_ROWS.length?'اطلاعات نیازمند تأیید':'برای شروع، مشخصات پرونده و فایل اکسل را تکمیل کنید'}</div></div>`;
+    host.innerHTML=`<div class="audit-nav-brand"><span><b>حسابرسی</b><small>میز کار</small></span></div><div class="audit-nav-case"><small>واحد مورد رسیدگی</small><b>${esc(SHEET_CFG.company||'پروندهٔ جدید')}</b></div><details class="audit-nav-section audit-nav-case-workspace" ${caseNavOpen?'open':''}><summary>مدیریت پرونده</summary><div class="audit-nav-subitems audit-nav-case-subitems"><button type="button" data-shell-case class="${caseWorkspaceView==='details'?'is-active':''}" ${FULL_ROWS.length||ENTRY.phase!=='upload'?'':'disabled title="ابتدا فایل اکسل اسناد را بارگذاری کنید"'}>مشخصات پرونده</button><button type="button" data-shell-upload class="${caseWorkspaceView==='files'?'is-active':''}">بارگذاری فایل‌های اکسل</button></div></details>${groups}<div class="audit-nav-bottom"><div class="audit-nav-foot">${FULL_ROWS.length?'اکسل اسناد بارگذاری شده':'برای شروع، اکسل اسناد را بارگذاری کنید'}</div></div>`;
     host.querySelector('.audit-nav-case-workspace')?.addEventListener('toggle',event=>{caseNavOpen=event.currentTarget.open;});
   }
   function renderNavActive(){
@@ -19938,8 +19926,9 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     host.querySelectorAll('[data-shell-module]').forEach(button=>button.classList.toggle('is-active',button.dataset.shellModule===CUR_MODULE));
     host.querySelectorAll('[data-shell-route-module]').forEach(button=>button.classList.toggle('is-active',button.dataset.shellRouteModule===CUR_MODULE&&String(button.dataset.shellRouteStep)===String(CUR_STEP)));
     const foot=host.querySelector('.audit-nav-foot');if(foot)foot.textContent=ready?'دفتر آمادهٔ رسیدگی':ACCOUNT_ROWS.length?'اطلاعات نیازمند تأیید':'ابتدا مشخصات پرونده را تکمیل کنید';
-    const details=host.querySelector('[data-shell-case]');details?.classList.toggle('is-active',caseWorkspaceView==='details');
+    const details=host.querySelector('[data-shell-case]');if(details){details.disabled=!FULL_ROWS.length&&ENTRY.phase==='upload';details.title=details.disabled?'ابتدا فایل اکسل اسناد را بارگذاری کنید':'';details.classList.toggle('is-active',caseWorkspaceView==='details');}
     const files=host.querySelector('[data-shell-upload]');files?.classList.toggle('is-active',caseWorkspaceView==='files');
+    const backButton=$('globalBackBtn');if(backButton){backButton.hidden=activeViewKey==='view:dashboard'||(!activeViewKey&&CUR_MODULE==='home');if(activeViewKey==='view:files'&&ENTRY.phase==='upload'){backButton.disabled=false;backButton.title='بازگشت به داشبورد';backButton.setAttribute('aria-label','بازگشت به داشبورد');}}
   }
   const workpaperTreeOpen=new Map([['statements',true],['accounts',false],['fixed',false],['other',false]]);
   let workpaperTreeQuery='';
@@ -19972,8 +19961,8 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const host=$('mainWorkpaperModule');if(!host||host.__auditTreeObserver)return;
     const observer=new MutationObserver(()=>enhanceMainWorkpaper());host.__auditTreeObserver=observer;observer.observe(host,{childList:true});enhanceMainWorkpaper();
   }
-  function openModule(module,step){activeViewKey='';if(step!==undefined)gotoModule(module,step);else gotoModule(module);drawer(false);}
-  function openWorkspaceView(view,label){const key='view:'+view;let tab=tabs.find(x=>x.key===key);if(!tab){tab={key,view,label,module:'',step:''};tabs.push(tab);}else tab.label=label;activeViewKey=key;activeKey=key;document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view}}));renderTabs();renderHeading();drawer(false);}
+  function openModule(module,step){activeViewKey='';document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view:'core'}}));if(step!==undefined)gotoModule(module,step);else gotoModule(module);drawer(false);}
+  function openWorkspaceView(view,label){const key='view:'+view;if(view==='dashboard'){activeViewKey=key;activeKey=key;}else{let tab=tabs.find(x=>x.key===key);if(!tab){tab={key,view,label,module:'',step:''};tabs.push(tab);}else tab.label=label;activeViewKey=key;activeKey=key;}CUR_MODULE='home';if(view==='files'){ENTRY.phase='upload';renderModuleHome();}document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view}}));renderTabs();renderHeading();renderNavActive();drawer(false);}
   function drawer(open){drawerOpen=!!open;$('auditDesktopShell')?.classList.toggle('audit-nav-open',drawerOpen);}
   function closeTab(key){
     const index=tabs.findIndex(x=>x.key===key);if(index<0)return;const wasActive=activeKey===key;tabs.splice(index,1);
@@ -19984,8 +19973,8 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const module=event.target.closest('[data-shell-module]'),route=event.target.closest('[data-shell-route-module]');
     if(module){openModule(module.dataset.shellModule);return;}
     if(route){openModule(route.dataset.shellRouteModule,route.dataset.shellRouteStep);return;}
-    if(event.target.closest('[data-shell-case]')){caseWorkspaceReturn=caseWorkspaceView==='details'?(ENTRY.phase==='ready'?'overview':'files'):caseWorkspaceView;caseWorkspaceView='details';renderNavActive();$('editProjectMeta')?.click();drawer(false);return;}
-    if(event.target.closest('[data-shell-upload]')){if(document.body.classList.contains('meta-stage-active')){$('metaContinue')?.click();if(document.body.classList.contains('meta-stage-active')){caseWorkspaceView='details';renderNav();drawer(false);return;}}caseWorkspaceView='files';CUR_MODULE='home';ENTRY.phase='upload';renderModuleHome();paint();drawer(false);return;}
+    if(event.target.closest('[data-shell-case]')){if(!FULL_ROWS.length&&ENTRY.phase==='upload')return;caseWorkspaceView='details';openWorkspaceView('details','مشخصات پرونده');renderNav();drawer(false);return;}
+    if(event.target.closest('[data-shell-upload]')){caseWorkspaceView='files';CUR_MODULE='home';ENTRY.phase='upload';renderModuleHome();paint();drawer(false);return;}
     if(event.target.closest('[data-shell-home]')){gotoModule('home');drawer(false);return;}
     const close=event.target.closest('[data-audit-close-tab]'),open=event.target.closest('[data-audit-open-tab]');
     if(close){closeTab(close.dataset.auditCloseTab);return;}
@@ -20054,7 +20043,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     $('auditGlobalTabs').addEventListener('click',handleNav);
     $('auditMobileNavToggle').onclick=()=>{if(innerWidth>780){const collapsed=$('auditDesktopShell').classList.toggle('audit-nav-collapsed');$('auditMobileNavToggle').setAttribute('aria-label',collapsed?'نمایش فهرست':'پنهان‌کردن فهرست');}else drawer(!drawerOpen);};$('auditNavBackdrop').onclick=()=>drawer(false);
     renderNav();renderTabs();renderHeading();renderStatus();renderNavActive();shellReady=true;observeWorkpaper();
-    document.addEventListener('audit-import-confirmed',()=>{tabs.length=0;activeKey='';recordRoute();renderNav();renderNavActive();});
+    document.addEventListener('audit-import-confirmed',()=>{recordRoute();renderNav();renderNavActive();});
     $('metaContinue')?.addEventListener('click',()=>setTimeout(()=>{if(!document.body.classList.contains('meta-stage-active')){caseWorkspaceView=caseWorkspaceReturn;renderNav();renderHeading();}},0));
     document.addEventListener('click',event=>{if(event.target.closest('#yearFilesContinue'))setTimeout(()=>{if(ENTRY.phase==='ready'){caseWorkspaceView='overview';renderNav();renderHeading();}},0);});
     window.addEventListener('resize',()=>{if(innerWidth>780)drawer(false);else $('auditDesktopShell')?.classList.remove('audit-nav-collapsed');});
@@ -20063,7 +20052,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   const basePaint=paint;
   paint=function(){basePaint();if(shellReady){const company=$('auditShellCompany');if(company)company.textContent=SHEET_CFG.company||'پروندهٔ فعال';renderNav();recordRoute();}};
   const baseGoto=gotoModule;
-  gotoModule=function(module,step){const result=baseGoto(module,step);if(shellReady){renderNav();recordRoute();observeWorkpaper();}return result;};
+  gotoModule=function(module,step){if(module!=='home')activeViewKey='';const result=baseGoto(module,step);if(shellReady){renderNav();recordRoute();observeWorkpaper();}return result;};
   const baseStep=gotoStep;
   gotoStep=function(step){const result=baseStep(step);if(shellReady){renderNav();recordRoute();}return result;};
   mount();
@@ -20083,7 +20072,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   const memoryScopes = Object.create(null);
   const developerCategories = new Map();
   const developerWorkpapers = new Map();
-  const catalogTreeOpen=new Map([['position',true],['position-assets',true],['position-liabilities-equity',true],['income',true],['comprehensive',true],['tools',true]]);
+  const catalogTreeOpen=new Map();
   let activeView = 'dashboard';
   let returnView = 'dashboard';
   let activeItemId = '';
@@ -20103,6 +20092,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   const moduleSteps = () => typeof MODULE_STEPS !== 'undefined' ? MODULE_STEPS : {};
   const currentModule = () => typeof CUR_MODULE !== 'undefined' ? CUR_MODULE : 'home';
   const appReady = () => rows().length > 0 && accounts().length > 0 && entry().phase === 'ready';
+  const hasUploadedExcel = () => rows().length > 0 || entry().phase !== 'upload';
 
   const scopeKey = () => {
     const company = String(cfg().company || '').trim() || '__بدون-نام-پرونده__';
@@ -20126,28 +20116,28 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     } catch (_) { uiStatus='اطلاعات پرونده در مرورگر ذخیره نشد.'; }
   }
   function detectLedgerPeriod() {
-    const info=$('metaDateDetection'),status=$('metaFileStatus'),yearInput=$('metaYear'),data=rows();
-    if(!data.length){if(info)info.textContent='پس از بارگذاری دفتر، عنوان فایل، ستون تاریخ و مقادیر آن بررسی می‌شوند.';if(status)status.textContent='فایلی برای بررسی بارگذاری نشده است.';return null;}
-    const headers=(Array.isArray(currentHeaders)&&currentHeaders.length?currentHeaders:Object.keys(data[0]||{})).map(String),candidates=[];
-    const title=String(SRE.latinDigits((typeof auditCurrentImportFile!=='undefined'&&auditCurrentImportFile?.name)||(typeof CP_LAB_META!=='undefined'&&CP_LAB_META?.file?.name)||''));
-    const titleDays=[];
-    for(const match of title.matchAll(/(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{8})/g)){try{const parsed=SRE.parseDate(match[0]);if(parsed?.ok)titleDays.push(parsed.day);}catch(_){}}
+    const yearInput=$('metaYear'),periodEndInput=$('metaPeriodEnd'),data=rows();
+    if(!data.length)return null;
+    const clearPreviousAuto=()=>{let previous={};try{previous=JSON.parse(localStorage.getItem('hesabrasi.case-meta-auto.v1')||'{}')||{};}catch(_){}let changed=false;if(yearInput&&yearInput.value&&yearInput.value===String(previous.year||'')){yearInput.value='';cfg().year='';changed=true;}if(periodEndInput&&periodEndInput.value&&periodEndInput.value===String(previous.periodEnd||'')){periodEndInput.value='';cfg().periodEnd='';changed=true;}try{localStorage.removeItem('hesabrasi.case-meta-auto.v1');}catch(_){}if(changed)persistCaseMetadata();};
+    const headers=Object.keys(data[0]||{}).length?Object.keys(data[0]).map(String):(Array.isArray(currentHeaders)?currentHeaders:[]).map(String),candidates=[];
     for(const header of headers){
       const compact=normalize(header).replace(/[\s_-]/g,'');
-      const score=/(تاریخ|date)/i.test(compact)?10:0;if(!score)continue;
+      const score=/(تاریخ|date)/i.test(compact)?(/(تاریخسند|تاریخمدرک|documentdate|docdate|transactiondate)/i.test(compact)?12:/(تاریخثبت|تاریخورود|ثبت|ورود|created|uploaded)/i.test(compact)?3:8):0;if(!score)continue;
       const values=[];for(const row of data){const raw=row?.[header];if(raw===null||raw===undefined||String(raw).trim()==='')continue;try{const parsed=SRE.parseDate(raw);if(parsed?.ok)values.push(parsed.day);}catch(_){}}
       if(values.length)candidates.push({header,score,values});
     }
-    if(titleDays.length)candidates.push({header:'عنوان فایل',score:1,values:titleDays});
     candidates.sort((a,b)=>b.score-a.score||b.values.length-a.values.length);
-    if(!candidates.length){if(info)info.textContent='ستون تاریخ معتبر پیدا نشد؛ عنوان فایل، عنوان ستون و نمونه مقادیر را بررسی کنید.';if(status)status.textContent='تاریخ فایل قابل تشخیص نبود.';return {ok:false,reason:'date-column-not-found'};}
+    if(!candidates.length){clearPreviousAuto();return {ok:false,reason:'date-column-not-found'};}
     const best=candidates[0],ties=candidates.filter(x=>x.score===best.score&&x.values.length===best.values.length);
-    if(ties.length>1){if(info)info.textContent=`چند منبع تاریخ معتبر پیدا شد (${ties.map(x=>x.header).join('، ')}). سال و پایان دوره خودکار تعیین نشد.`;if(status)status.textContent='تاریخ فایل مبهم است و به تأیید نیاز دارد.';return {ok:false,reason:'ambiguous-date-sources'};}
-    const latest=Math.max(...best.values),earliest=Math.min(...best.values),latestJ=SRE.dayToJalali(latest),latestText=SRE.formatDay(latest),earliestText=SRE.formatDay(earliest),multiYear=latestJ.jy!==SRE.dayToJalali(earliest).jy;
-    if(yearInput&&!yearInput.value){yearInput.value=String(latestJ.jy);cfg().year=String(latestJ.jy);persistCaseMetadata();}
-    if(info)info.textContent=`${best.header==='عنوان فایل'?'عنوان فایل':'ستون «'+best.header+'»'}: ${best.values.length.toLocaleString('fa-IR')} تاریخ معتبر؛ بازه اسناد از ${earliestText} تا ${latestText}. آخرین سند پایان قانونی دوره را ثابت نمی‌کند؛ پایان دوره را جداگانه بررسی و در صورت لزوم وارد کنید.${multiYear?' فایل بیش از یک سال شمسی دارد و دوره اصلی نیازمند تأیید است.':''}`;
-    if(status)status.textContent=`فایل دفتر بررسی شد · ${best.values.length.toLocaleString('fa-IR')} تاریخ معتبر · آخرین سند ${latestText}`;
-    return {ok:true,column:best.header,count:best.values.length,earliest:earliestText,latest:latestText,jalaliYear:latestJ.jy,containsMultipleYears:multiYear};
+    if(ties.length>1){clearPreviousAuto();return {ok:false,reason:'ambiguous-date-sources',columns:ties.map(x=>x.header)};}
+    const latest=Math.max(...best.values),earliest=Math.min(...best.values),latestJ=SRE.dayToJalali(latest),latestText=SRE.formatDay(latest),periodEndText=SRE.formatDay(SRE.jalaliToDay(latestJ.jy,latestJ.jm,SRE.monthLength(latestJ.jy,latestJ.jm))),multiYear=latestJ.jy!==SRE.dayToJalali(earliest).jy;
+    let changed=false,previousAuto={};
+    try{previousAuto=JSON.parse(localStorage.getItem('hesabrasi.case-meta-auto.v1')||'{}')||{};}catch(_){}
+    if(yearInput&&(!yearInput.value||yearInput.value===String(previousAuto.year||''))){yearInput.value=String(latestJ.jy);cfg().year=String(latestJ.jy);changed=true;}
+    if(periodEndInput&&(!periodEndInput.value||periodEndInput.value===String(previousAuto.periodEnd||''))){periodEndInput.value=periodEndText;cfg().periodEnd=periodEndText;changed=true;}
+    try{localStorage.setItem('hesabrasi.case-meta-auto.v1',JSON.stringify({year:String(latestJ.jy),periodEnd:periodEndText}));}catch(_){}
+    if(changed)persistCaseMetadata();
+    return {ok:true,column:best.header,count:best.values.length,earliest:SRE.formatDay(earliest),latest:latestText,jalaliYear:latestJ.jy,periodEnd:periodEndText,containsMultipleYears:multiYear};
   }
   function readCatalog() {
     const key = scopeKey();
@@ -20179,27 +20169,13 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     catch (_) { return { statements:[], accounts:[], mappingDone:false }; }
   }
   function makeBaseCategories(snapshot) {
-    const cats = [
-      { id:'position', title:'کاربرگ‌های صورت وضعیت مالی', parentId:'', kind:'root' },
-      { id:'position-assets', title:'دارایی‌ها', parentId:'position', kind:'group' },
-      { id:'position-liabilities-equity', title:'بدهی‌ها و حقوق مالکانه', parentId:'position', kind:'group' },
-      { id:'income', title:'کاربرگ‌های صورت سود و زیان', parentId:'', kind:'root' },
-      { id:'comprehensive', title:'کاربرگ‌های صورت سود و زیان جامع', parentId:'', kind:'root' },
-      { id:'tools', title:'سایر کاربرگ‌ها و ابزارهای حسابرسی', parentId:'', kind:'root' },
-      { id:'unclassified', title:'نیازمند طبقه‌بندی', parentId:'tools', kind:'group' }
+    const cats=[
+      {id:'workpapers',title:'کاربرگ‌ها',parentId:'',kind:'root'},
+      {id:'general',title:'کاربرگ‌های عمومی',parentId:'workpapers',kind:'group'},
+      {id:'expenses',title:'سرفصل هزینه‌ها',parentId:'workpapers',kind:'group'}
     ];
-    const statements = snapshot.statements || [];
-    for (const statement of statements) {
-      const id = String(statement.id);
-      for (const group of (statement.groups || [])) {
-        const gIndex = Number(group.index);
-        const label = String(group.title || 'سایر اقلام');
-        let parent = id === 'A-70' ? 'position-assets' : id === 'A-71' ? 'position-liabilities-equity' : id === 'A-72' ? 'income' : 'comprehensive';
-        const key = `group:${id}:${gIndex}`;
-        cats.push({ id:key, title:label, parentId:parent, kind:'statement-group', statementId:id, groupIndex:gIndex });
-      }
-    }
     let added=true;while(added){added=false;for(const cat of developerCategories.values()){if(!cats.some(item=>item.id===cat.id)&&cats.some(item=>item.id===cat.parentId)){cats.push({...cat});added=true;}}}
+    for(const cat of readCatalog().customCategories||[]){if(cat&&typeof cat.id==='string'&&typeof cat.title==='string'&&cat.id.startsWith('custom-category-')&&cats.some(item=>item.id===cat.parentId))cats.push({...cat});}
     return cats;
   }
   function statusFor(id) {
@@ -20226,7 +20202,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const items = [];
     for (const sheet of statements) {
       const root = sheet.id === 'A-70' ? 'position-assets' : sheet.id === 'A-71' ? 'position-liabilities-equity' : sheet.id === 'A-72' ? 'income' : 'comprehensive';
-      items.push({ id:`statement:${sheet.id}`, title:sheet.title, type:'statement', sheetId:sheet.id, categoryId:root, ready:appReady() });
+      items.push({ id:`statement:${sheet.id}`, title:sheet.title, type:'statement', sheetId:sheet.id, categoryId:`statement-category:${sheet.id}`, ready:appReady() });
       for (const group of sheet.groups || []) {
         for (const topic of group.topics || []) items.push({
           id:`topic:${sheet.id}:${group.index}:${topic.index}`, title:topic.title, type:'topic', sheetId:sheet.id,
@@ -20234,14 +20210,19 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
         });
       }
     }
-    const accounts = snapshot.accounts || [];
-    for (const account of accounts) items.push({
-      id:`account:${String(account.code)}`, title:`${String(account.code)} — ${String(account.title)}`,
-      type:'account', code:String(account.code), destination:account.destination || '',
-      categoryId:categoryIdForAccount(account, snapshot), ready:appReady()
-    });
-    const availableModules = modules().filter(module => ['sample','analysis','sr','variance'].includes(module.id));
-    for (const module of availableModules) items.push({ id:`module:${module.id}`, title:module.name, description:module.desc || '', type:'module', moduleId:module.id, categoryId:'tools', ready:appReady() });
+    const accounts=snapshot.accounts||[];
+    for(const account of accounts){
+      const code=String(account.code),title=String(account.title),parentId=categoryIdForAccount(account,snapshot),children=Array.isArray(account.children)?account.children:[];
+      if(children.length){
+        const categoryId=`major-account:${code}`;
+        baseCategories.push({id:categoryId,title:`${code} — ${title}`,parentId,kind:'account-group',accountCode:code});
+        for(const child of children){const detailId=String(child.id??child.code??''),detailCode=String(child.code||'');items.push({id:`account-detail:${code}:${encodeURIComponent(detailId)}`,title:`${detailCode?detailCode+' — ':''}${String(child.title||detailCode||'تفصیلی')}`,type:'account-detail',code:detailCode,majorCode:code,detailId,categoryId,ready:appReady()});}
+      }else items.push({id:`account:${code}`,title:`${code} — ${title}`,type:'account',code,destination:account.destination||'',categoryId:parentId,ready:appReady()});
+    }
+    const availableModules=modules().filter(module=>['sample','analysis','sr','variance'].includes(module.id));
+    const moduleTitles={sample:'کاربرگ نمونه‌گیری',analysis:'کاربرگ آنالیز حساب',variance:'کاربرگ نوسانات هزینه'};
+    for(const module of availableModules)items.push({id:`module:${module.id}`,title:moduleTitles[module.id]||module.name,description:module.desc||'',type:'module',moduleId:module.id,categoryId:module.id==='variance'?'expenses':'general',ready:appReady()});
+    items.push({id:'module:mainWorkpaper',title:'کاربرگ اصلی',description:'کاربرگ اصلی و گردش واقعی حساب‌ها',type:'main-workpaper',moduleId:'mainWorkpaper',categoryId:'general',ready:appReady()});
     for (const def of developerWorkpapers.values())if(baseCategories.some(cat=>cat.id===def.categoryId))items.push({...def,type:'developer',ready:true});
     catalogItems = items;
     return { snapshot, items, categories:baseCategories };
@@ -20264,7 +20245,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const dashboard = $('auditDashboard'), meta = $('projectMeta'), wrap = document.querySelector('#auditShellContent>.wrap'), custom = $('auditCustomWorkspace'), ai=$('auditAIWorkspace'),developer=$('auditDeveloperWorkspace'),catalog=$('auditCatalogWorkspace');
     if (dashboard) dashboard.hidden = view !== 'dashboard';
     if(catalog)catalog.hidden=view!=='catalog';
-    if (meta) meta.hidden = !['details','files'].includes(view);
+    if (meta) meta.hidden = view !== 'details';
     if (wrap) wrap.hidden = !['core','files'].includes(view);
     if (custom) custom.hidden = view !== 'custom';
     if (ai) ai.hidden = view !== 'ai';if(developer)developer.hidden=view!=='developer';
@@ -20278,39 +20259,30 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const controls=host.querySelector('#auditAIControls');for(const id of ['routerPanel','usageOpen']){const node=$(id);if(node&&node.parentElement!==controls)controls.append(node);}
     const panel=$('routerPanel');if(panel){const summary=panel.querySelector(':scope > summary');if(summary)summary.firstChild.textContent='تنظیمات اتصال و مدل‌های AI ';}
   }
-  function activeCaseStatus() {
-    if (!rows().length || !accounts().length) return { ready:false, label:'فایل اکسل بارگذاری نشده', detail:'برای شروع کار با ماژول‌ها، فایل دفتر را از مدیریت پرونده وارد کنید.' };
-    if (entry().phase !== 'ready') return { ready:false, label:'فایل در حال آماده‌سازی', detail:'تطبیق ستون‌ها و تأیید اطلاعات فایل هنوز کامل نشده است.' };
-    return { ready:true, label:'دفتر آمادهٔ رسیدگی', detail:`${accounts().length.toLocaleString('fa-IR')} ردیف حساب آماده است.` };
-  }
-  function dashboardMarkup() {
-    const { items } = buildCatalog();
-    const all = items.filter(item => ['statement','account','module','developer'].includes(item.type) && (item.type==='custom' || item.ready===true));
-    const counts = { total:all.length, prepared:0, progress:0, complete:0, review:0 };
-    for (const item of all) {
-      const status = statusFor(item.id);
-      if (status !== 'notStarted') counts.prepared++;
-      if (status === 'inProgress') counts.progress++;
-      if (status === 'completed' || status === 'final') counts.complete++;
-      if (status === 'review') counts.review++;
+  function uploadedExcelEntries(){
+    const items=[];
+    const fileName=String((typeof auditCurrentImportFile!=='undefined'&&auditCurrentImportFile?.name)||(typeof CP_LAB_META!=='undefined'&&CP_LAB_META?.file?.name)||'');
+    if(FULL_ROWS.length||fileName){
+      items.push({role:'اسناد سال جاری',name:fileName||'نام فایل ثبت نشده',sheet:typeof CP_LAB_META!=='undefined'&&CP_LAB_META?.sheet?CP_LAB_META.sheet:'برگه انتخاب‌شده',rows:FULL_ROWS.length,status:window.sharedOpeningReady?.()?'بارگذاری و بازبینی شد':FULL_ROWS.length?'بارگذاری شد':'در حال آماده‌سازی'});
     }
-    const info = activeCaseStatus();
-    const cards = [
-      ['کل کاربرگ‌ها',counts.total,'قالب‌ها و کاربرگ‌های واقعی نرم‌افزار'],
-      ['شروع‌شده',counts.prepared,'کاربرگ‌هایی با وضعیت ثبت‌شده'],
-      ['در حال انجام',counts.progress,'بر پایهٔ وضعیت ذخیره‌شده'],
-      ['تکمیل‌شده / نهایی',counts.complete,'وضعیت‌های تکمیل یا نهایی'],
-      ['نیازمند بررسی',counts.review,'برای پیگیری حسابرس']
-    ];
-    const recents = readCatalog().recent.map(entry => ({ entry, item:all.find(item => item.id === entry.id) })).filter(x => x.item).slice(0,5);
-    const quick = [
-      { id:'module:sample', label:'نمونه‌گیری', icon:'◎' },
-      { id:'module:analysis', label:'آنالیز حساب', icon:'⌕' },
-      { id:'statement:A-70', label:'صورت وضعیت مالی', icon:'▤' },
-      { id:'module:variance', label:'نوسانات هزینه', icon:'↗' }
-    ].map(link => { const item=all.find(candidate=>candidate.id===link.id); return item ? `<button type="button" class="audit-quick-card ${item.ready?'':'is-disabled'}" data-catalog-open="${esc(item.id)}" ${item.ready?'':'disabled'}><span>${link.icon}</span><b>${esc(link.label)}</b><small>${item.ready?'بازکردن بخش':'پس از تأیید فایل دفتر'}</small></button>` : ''; }).join('');
-    const recentHtml = recents.length ? recents.map(({item}) => `<button type="button" class="audit-recent-row" data-catalog-open="${esc(item.id)}"><span>${esc(item.title)}</span><small>${esc(statusLabels[statusFor(item.id)] || statusLabels.notStarted)}</small></button>`).join('') : '<p class="audit-empty-note">هنوز فعالیتی ثبت نشده است. پس از بازکردن یک کاربرگ، آخرین فعالیت‌ها اینجا دیده می‌شوند.</p>';
-    return `<div class="audit-dashboard-wrap"><section class="audit-welcome"><div><span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، ${esc(authUser || 'حسابرس')}</h1><p>وضعیت پرونده را ببینید و از همین‌جا به کاربرگ‌های واقعی برسید.</p></div><div class="audit-case-status ${info.ready?'is-ready':'is-pending'}"><span class="audit-status-dot"></span><div><b>${esc(info.label)}</b><small>${esc(info.detail)}</small></div></div></section><section class="audit-dashboard-case"><div><small>پروندهٔ فعال</small><b>${esc(String(cfg().company || '').trim() || 'هنوز مشخصات پرونده ثبت نشده')}</b><span>${cfg().year?`سال مالی ${esc(cfg().year)}`:'اطلاعات سربرگ هنوز تکمیل نشده'}</span></div><button type="button" class="audit-secondary" data-product-view="files">مدیریت پرونده / بارگذاری فایل‌های اکسل</button></section><section class="audit-metrics" aria-label="آمار کاربرگ‌ها">${cards.map(([title,value,hint])=>`<article class="audit-metric"><small>${title}</small><strong>${Number(value).toLocaleString('fa-IR')}</strong><span>${hint}</span></article>`).join('')}</section><div class="audit-dashboard-grid"><section class="audit-panel"><div class="audit-panel-heading"><div><h2>دسترسی سریع</h2><p>ماژول‌های واقعی نرم‌افزار؛ تا آماده‌شدن دفتر غیرفعال می‌مانند.</p></div><button type="button" class="audit-link-button" data-product-view="catalog">نمایش طبقه‌بندی کاربرگ‌ها</button></div><div class="audit-quick-grid">${quick || '<p class="audit-empty-note">ماژول آماده‌ای برای نمایش وجود ندارد.</p>'}</div></section><section class="audit-panel"><div class="audit-panel-heading"><div><h2>آخرین فعالیت‌ها</h2><p>از تاریخچهٔ واقعی همین مرورگر.</p></div></div><div class="audit-recent-list">${recentHtml}</div></section></div><p class="audit-dashboard-footnote">حالت ورود نمایشی است؛ وضعیت‌ها و کاربرگ‌های سفارشی روی همین مرورگر ذخیره می‌شوند.</p></div>`;
+    try{for(const [role,label] of Object.entries(SHARED_YEAR_LABEL||{})){const file=SHARED_YEARS?.[role];if(file)items.push({role:label,name:file.name||file.file?.name||'نام فایل ثبت نشده',sheet:file.sheet||'برگه انتخاب‌شده',rows:file.rows?.length||0,status:file.documentReview&&!file.needsMappingReview?'بازبینی شد':'نیازمند بازبینی'});}}catch(_){}
+    return items;
+  }
+  function activeCaseStatus(){
+    const files=uploadedExcelEntries();
+    if(!files.length)return {ready:false,needsUpload:true,label:'فایل اکسل بارگذاری نشده',detail:'برای شروع، ابتدا فایل اکسل اسناد را بارگذاری کنید.'};
+    const main=files[0];
+    return {ready:false,needsUpload:false,label:'فایل اکسل بارگذاری شده',detail:`${main.name} · ${main.sheet} · ${main.rows.toLocaleString('fa-IR')} ردیف`};
+  }
+  function dashboardMarkup(){
+    const {items}=buildCatalog();
+    const available=items.filter(item=>['statement','account','main-workpaper','module','custom','developer'].includes(item.type)&&(item.type==='custom'||item.ready===true));
+    const recents=readCatalog().recent.map(row=>({row,item:available.find(item=>item.id===row.id)})).filter(entry=>entry.item).slice(0,5);
+    const recentHtml=recents.length?recents.map(({item})=>`<button type="button" class="audit-recent-row" data-catalog-open="${esc(item.id)}"><span>${esc(item.title)}</span><small>${esc(statusLabels[statusFor(item.id)]||statusLabels.notStarted)}</small></button>`).join(''):'<p class="audit-empty-note">هنوز فعالیتی ثبت نشده است.</p>';
+    const files=uploadedExcelEntries(),info=activeCaseStatus();
+    const fileRows=files.length?files.map(file=>`<article class="audit-uploaded-file"><span class="audit-uploaded-file-mark" aria-hidden="true">▤</span><div class="audit-uploaded-file-copy"><small>${esc(file.role)}</small><b>${esc(file.name)}</b><span>برگه: ${esc(file.sheet)} <i>·</i> ${file.rows.toLocaleString('fa-IR')} ردیف <i>·</i> ${esc(file.status)}</span></div></article>`).join(''):'<div class="audit-no-files"><span class="audit-uploaded-file-mark" aria-hidden="true">＋</span><div><b>هنوز فایل اکسلی بارگذاری نشده</b><small>برای شروع، فایل اسناد را از بخش بارگذاری انتخاب کنید.</small></div><button type="button" class="audit-case-upload" data-product-view="files">بارگذاری اکسل اسناد</button></div>';
+    const heading=files.length?'<span class="audit-eyebrow">میز کار حسابرسی</span><h1>فایل‌های اکسل پرونده</h1><p>فایل‌ها و برگه‌های بارگذاری‌شده در این پرونده.</p>':'<span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، حسابرس</h1><p>پرونده و فایل‌های اکسل را از همین‌جا مدیریت کنید.</p>';
+    return `<div class="audit-dashboard-wrap"><section class="audit-welcome"><div>${heading}</div><div class="audit-case-status ${files.length?'is-ready':'is-pending'}"><span class="audit-status-dot"></span><div><b>${esc(info.label)}</b><small>${esc(info.detail)}</small></div></div></section><section class="audit-panel audit-dashboard-files"><div class="audit-panel-heading"><div><h2>اکسل‌های بارگذاری‌شده</h2><p>${files.length?`${files.length.toLocaleString('fa-IR')} فایل در پرونده`:'فهرست فایل‌های این پرونده'}</p></div>${files.length?'<button type="button" class="audit-case-upload" data-product-view="files">مدیریت فایل‌ها</button>':''}</div><div class="audit-uploaded-files">${fileRows}</div></section><section class="audit-panel audit-dashboard-recent"><div class="audit-panel-heading"><div><h2>آخرین فعالیت‌ها</h2><p>آخرین کاربرگ‌های بازشده.</p></div></div><div class="audit-recent-list">${recentHtml}</div></section><p class="audit-dashboard-footnote">حسابرسی · اطلاعات همین پرونده</p></div>`;
   }
   function renderDashboard() {
     const host = $('auditDashboard'); if (!host) return;
@@ -20326,7 +20298,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     let crumb = 'داشبورد'; let title = 'داشبورد حسابرسی';
     if (activeView === 'details') { crumb='مدیریت پرونده / مشخصات پرونده'; title='مشخصات پرونده'; }
     else if (activeView === 'files') { crumb='مدیریت پرونده / بارگذاری فایل‌های اکسل'; title=entry().phase==='ready'?'مدیریت فایل‌های پرونده':'ورود اطلاعات پرونده'; }
-    else if (activeView === 'catalog') { crumb='کاربرگ‌ها / طبقه‌بندی صورت‌های مالی'; title='درخت کاربرگ‌ها'; }
+    else if (activeView === 'catalog') { crumb='کاربرگ‌ها / طبقه‌بندی کاربرگ‌ها'; title='درخت کاربرگ‌ها'; }
     else if (activeView === 'custom') { const custom=readCatalog().customWorkpapers.find(x=>x.id===activeCustomId); crumb=`کاربرگ‌ها / ${categoryPath(custom?.categoryId).join(' / ')}`; title=custom?.title || 'کاربرگ جدید'; }
     else if (activeView === 'core' && item) { crumb=`${categoryPath(item.categoryId).join(' / ')} / ${item.title}`; title=item.title; }
     else if (activeView === 'core') { crumb='کاربرگ‌ها / ابزارهای حسابرسی'; title=(modules()).find(x=>x.id===CUR_MODULE)?.name || 'کاربرگ حسابرسی'; }
@@ -20345,28 +20317,30 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   function renderCategory(cat, categories, items, query) {
     const children = categories.filter(child => child.parentId === cat.id).sort((a,b)=>{
       const priority=child=>{
+        if(cat.id==='workpapers')return ({general:0,expenses:1})[child.id]??2;
         if(cat.id==='position-assets')return child.title==='دارایی‌های جاری'?0:child.title==='دارایی‌های غیرجاری'?1:2;
         if(cat.id==='position-liabilities-equity')return child.title==='بدهی‌های جاری'?0:child.title==='بدهی‌های غیرجاری'?1:child.title==='حقوق مالکانه'?2:3;
         return 0;
       };
       return priority(a)-priority(b)||a.title.localeCompare(b.title,'fa');
     });
-    const leaves = items.filter(item => item.categoryId === cat.id);
+    const hasChildCategories=categories.some(child=>child.parentId===cat.id);
+    const leaves = items.filter(item => item.categoryId === cat.id && !(hasChildCategories&&item.type==='statement'));
     const nested = children.map(child => renderCategory(child,categories,items,query)).join('');
     const entries = leaves.map(item => {
       const matches = !query || normalize(`${item.title} ${item.id} ${item.code||''} ${item.description||''}`).includes(query);
       if (!matches) return '';
-      const fav = readCatalog().favorites.includes(item.id);
       const status = statusLabels[statusFor(item.id)] || statusLabels.notStarted;
       const disabled = item.ready === false && item.type !== 'custom';
-      const kind = item.type === 'topic' ? 'سرفصل' : item.type === 'account' ? 'حساب کل' : item.type === 'module' ? 'ابزار' : item.type === 'custom' ? 'سفارشی' : 'کاربرگ';
-      return `<div class="audit-tree-item"><button type="button" class="audit-tree-open" data-catalog-open="${esc(item.id)}" data-catalog-search-text="${esc(normalize(`${item.title} ${item.id} ${item.code||''} ${item.description||''} ${categoryPath(item.categoryId).join(' ')}`))}" ${disabled?'disabled':''} title="${esc(categoryPath(item.categoryId).join(' / '))}"><span class="audit-tree-kind">${kind}</span><b>${esc(item.title)}</b><small>${esc(status)}</small></button><button type="button" class="audit-tree-favorite ${fav?'is-favorite':''}" data-catalog-favorite="${esc(item.id)}" aria-label="${fav?'حذف از':'افزودن به'} علاقه‌مندی‌ها">${fav?'★':'☆'}</button></div>`;
+      const kind = item.type === 'topic' ? 'سرفصل' : item.type === 'account' ? 'حساب کل' : item.type === 'account-detail' ? 'حساب معین' : item.type === 'module' ? 'کاربرگ' : 'کاربرگ';
+      return `<div class="audit-tree-item"><button type="button" class="audit-tree-open ${activeItemId===item.id?'is-active':''}" data-catalog-open="${esc(item.id)}" data-catalog-search-text="${esc(normalize(`${item.title} ${item.id} ${item.code||''} ${item.description||''} ${categoryPath(item.categoryId).join(' ')}`))}" ${disabled?'disabled':''} title="${esc(categoryPath(item.categoryId).join(' / '))}"><span class="audit-tree-item-icon" aria-hidden="true">▤</span><span class="audit-tree-copy"><span class="audit-tree-kind">${kind}</span><b>${esc(item.title)}</b></span><small class="${item.ready===false&&!hasUploadedExcel()?'audit-item-unavailable-note':''}">${esc(item.ready===false&&!hasUploadedExcel()?'اکسل اسناد بارگذاری نشده':status)}</small></button></div>`;
     }).join('');
     const any = !!(nested || entries);
     if (!any) return '';
-    const hasMatch = !!query;
     const details = cat.kind === 'topic' ? 'class="audit-tree-category audit-tree-leaf"' : 'class="audit-tree-category"';
-    return `<details ${details} data-catalog-category="${esc(cat.id)}" ${query?'open':''}><summary>${esc(cat.title)}<span>${leaves.length?` ${leaves.length}`:''}</span></summary><div class="audit-tree-children">${nested}${entries}</div></details>`;
+    const categoryIcon='<span class="audit-top-nav-icon" aria-hidden="true">▤</span>';
+    const leafCount=leaves.length?`<span>${leaves.length}</span>`:'';
+    return `<details ${details} data-catalog-category="${esc(cat.id)}" ${query?'open':''}><summary>${categoryIcon}${esc(cat.title)}${leafCount}</summary><div class="audit-tree-children">${nested}${entries}</div></details>`;
   }
   function toolCategory() {
     const categories = baseCategories;
@@ -20374,15 +20348,13 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     return renderCategory(categories.find(cat=>cat.id==='tools'),categories,items,'');
   }
   function renderProductNav(host) {
+    const themeButton=document.getElementById('themeBtn')||window.__HESABRASI_THEME_BUTTON__||null;if(themeButton)window.__HESABRASI_THEME_BUTTON__=themeButton;
     const queryInput = host.querySelector('[data-catalog-search]');
     const query = normalize(queryInput?.value || '');
     const { categories, items } = { categories:baseCategories, items:catalogItems };
-    const tree = categories.filter(cat=>!cat.parentId&&cat.id!=='tools').map(cat=>renderCategory(cat,categories,items,query)).join('');
-    const tools = renderCategory(categories.find(cat=>cat.id==='tools'),categories,items,query);
-    const favoriteEntries = items.filter(item=>readCatalog().favorites.includes(item.id));
-    const recents = readCatalog().recent.map(row=>items.find(item=>item.id===row.id)).filter(Boolean).slice(0,5);
-    const compactLinks = list => list.map(item=>`<button type="button" class="audit-nav-shortcut" data-catalog-open="${esc(item.id)}" ${item.ready===false?'disabled':''}>${esc(item.title)}</button>`).join('') || '<small class="audit-nav-empty">موردی ثبت نشده است.</small>';
-    host.innerHTML = `<div class="audit-product-controls"><label class="audit-global-search-label"><span>جست‌وجوی سراسری</span><input type="search" data-catalog-search value="${esc(queryInput?.value||'')}" placeholder="نام فارسی، کد یا عنوان کاربرگ…" aria-label="جست‌وجوی سراسری کاربرگ‌ها"></label></div><button type="button" class="audit-product-dashboard ${activeView==='dashboard'?'is-active':''}" data-product-view="dashboard"><span>⌂</span>داشبورد</button><button type="button" class="audit-nav-shortcut ${['files','details'].includes(activeView)?'is-active':''}" data-product-view="files">مدیریت پرونده / بارگذاری فایل‌های اکسل</button><button type="button" class="audit-nav-shortcut ${activeView==='ai'?'is-active':''}" data-product-view="ai">هوش مصنوعی</button><div class="audit-tree-toolbar"><b>طبقه‌بندی کاربرگ‌ها</b><span>${items.filter(item=>['statement','account','module','custom','developer'].includes(item.type)).length.toLocaleString('fa-IR')} مورد</span></div><div class="audit-product-tree" data-product-tree>${tree}${tools}</div><details class="audit-product-section"><summary>علاقه‌مندی‌ها</summary><div class="audit-product-section-body">${compactLinks(favoriteEntries)}</div></details><details class="audit-product-section"><summary>آخرین کاربرگ‌ها</summary><div class="audit-product-section-body">${compactLinks(recents)}</div></details><div class="audit-product-footer"><span>${activeCaseStatus().ready?'● پرونده آمادهٔ رسیدگی':'○ هنوز دادهٔ دفتر تأیید نشده'}</span><button type="button" data-demo-logout>خروج از حساب آزمایشی</button></div>`;
+    const tree = categories.filter(cat=>!cat.parentId).map(cat=>renderCategory(cat,categories,items,query)).join('');
+    host.innerHTML = `<div class="audit-product-controls"><label class="audit-global-search-label"><span>جست‌وجوی سراسری</span><input type="search" data-catalog-search value="${esc(queryInput?.value||'')}" placeholder="نام فارسی، کد یا عنوان کاربرگ…" aria-label="جست‌وجوی سراسری کاربرگ‌ها"></label></div><button type="button" class="audit-product-dashboard ${activeView==='dashboard'?'is-active':''}" data-product-view="dashboard"><span class="audit-top-nav-icon" aria-hidden="true">⌂</span>داشبورد</button><button type="button" class="audit-nav-shortcut ${activeView==='files'?'is-active':''}" data-product-view="files"><span class="audit-top-nav-icon" aria-hidden="true">▤</span>بارگذاری فایل‌های اکسل</button><button type="button" class="audit-nav-shortcut ${activeView==='details'?'is-active':''}" data-product-view="details" ${hasUploadedExcel()?'':'disabled title="ابتدا فایل اکسل اسناد را بارگذاری کنید"'}><span class="audit-top-nav-icon" aria-hidden="true">◉</span>مشخصات پرونده</button><button type="button" class="audit-nav-shortcut ${activeView==='ai'?'is-active':''}" data-product-view="ai"><span class="audit-top-nav-icon" aria-hidden="true">✦</span>هوش مصنوعی</button><div class="audit-product-tree" data-product-tree>${tree}</div><div class="audit-product-footer"><span>${FULL_ROWS.length?'اکسل اسناد بارگذاری شده':'برای شروع، اکسل اسناد را بارگذاری کنید'}</span><button type="button" data-demo-logout>خروج از حساب آزمایشی</button></div>`;
+    if(themeButton){themeButton.classList.add('audit-nav-shortcut','audit-theme-nav-button');themeButton.setAttribute('data-theme-nav','');host.querySelector('[data-product-tree]')?.before(themeButton);}
     const treeHost=host.querySelector('[data-product-tree]');
     treeHost?.querySelectorAll('[data-catalog-category]').forEach(node=>{const id=node.dataset.catalogCategory;node.open=Boolean(query)||catalogTreeOpen.get(id)===true;node.addEventListener('toggle',()=>{if(!normalize(host.querySelector('[data-catalog-search]')?.value||''))catalogTreeOpen.set(id,node.open);});});
     host.querySelector('[data-catalog-search]')?.addEventListener('input', event=>{
@@ -20416,8 +20388,8 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     saveCatalog();
   }
   function openCoreWorkpaper(item) {
-    activeViewKey='';
     activeItemId=item.id;
+    if(item.type==='main-workpaper'){if(item.ready===false){showView('dashboard');return;}showView('core');gotoModule('mainWorkpaper','mw1');renderProductHeading();return;}
     if(item.type==='developer'){if(item.moduleId){showView('core');gotoModule(item.moduleId,item.step);renderProductHeading();return;}const host=$('auditDeveloperWorkspace');showView('developer');if(typeof item.open==='function'&&host){try{item.open(host,{id:item.id,title:item.title,categoryPath:categoryPath(item.categoryId),config:cfg(),rows:rows(),accounts:accounts()});}catch(error){host.textContent='اجرای کاربرگ تعریف‌شده ناموفق بود: '+String(error?.message||error);}}return;}
     if (item.type==='module') {
       if (item.ready===false) { showView('dashboard'); return; }
@@ -20428,13 +20400,14 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       renderProductHeading();
       return;
     }
-    if (item.type==='statement' || item.type==='topic' || item.type==='account') {
+    if (item.type==='statement' || item.type==='topic' || item.type==='account' || item.type==='account-detail') {
       if (item.ready===false) { showView('dashboard'); return; }
       showView('core');
       gotoModule('mainWorkpaper','mw1');
       window.setTimeout(()=>{
         const api=window.HesabrasiMainWorkpaper;
-        if (item.type==='account') api?.open('accounts',item.code);
+        if(item.type==='account-detail')api?.open('accounts',item.majorCode,item.detailId);
+        else if (item.type==='account') api?.open('accounts',item.code);
         else api?.open(item.sheetId,'');
         renderProductHeading();
       },0);
@@ -20460,7 +20433,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     buildCatalog();
     const categories=baseCategories, items=catalogItems;
     const roots=categories.filter(cat=>!cat.parentId).map(cat=>renderCategory(cat,categories,items,'')).join('');
-    host.innerHTML=`<section class="audit-panel audit-catalog-page"><div class="audit-panel-heading"><div><h2>درخت پویای کاربرگ‌ها</h2><p>کاربرگ‌های واقعی برنامه بر اساس طبقه‌بندی ثبت‌شده در جای خود قرار می‌گیرند.</p></div></div><div class="audit-product-tree">${roots}</div><p class="audit-empty-note">کاربرگ‌های A-70 تا A-73 و سرفصل‌های واقعی از موتور کاربرگ اصلی خوانده می‌شوند؛ حساب‌های فاقد اتصال در «نیازمند طبقه‌بندی» می‌مانند.</p></section>`;
+    host.innerHTML=`<section class="audit-panel audit-catalog-page"><div class="audit-panel-heading"><div><h2>درخت پویای کاربرگ‌ها</h2><p>کاربرگ‌های واقعی برنامه بر اساس طبقه‌بندی ثبت‌شده در جای خود قرار می‌گیرند.</p></div></div><div class="audit-product-tree">${roots}</div><p class="audit-empty-note">ورودی‌های کاربرگ اصلی و نوسانات هزینه در شاخه‌های مربوط نمایش داده می‌شوند؛ کاربرگ‌های A-70 تا A-73 همچنان از داخل ماژول اصلی در دسترس‌اند.</p></section>`;
   }
   function categoryOptions(selected='') {
     return baseCategories.filter(cat=>cat.id!=='tools'&&cat.id!=='position'&&cat.id!=='income'&&cat.id!=='comprehensive').map(cat=>`<option value="${esc(cat.id)}" ${cat.id===selected?'selected':''}>${esc(categoryPath(cat.id).join(' / '))}</option>`).join('');
@@ -20600,8 +20573,8 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       #auditModuleNav>.audit-nav-home,#auditModuleNav>.audit-nav-section:not(.audit-product-section),#auditModuleNav>.audit-nav-bottom{display:none!important}
       #auditLoginForm input,#auditCustomWorkspace input,#auditCustomWorkspace textarea,#auditCustomWorkspace select,#auditCreateWorkpaperDialog input,#auditCreateWorkpaperDialog textarea,#auditCreateWorkpaperDialog select,#auditCreateCategoryDialog input,#auditCreateCategoryDialog select{font:inherit}
       #auditAuthGate{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;min-height:100dvh;overflow:auto;padding:24px;background:#0d2527;color:#172a2c;font-family:inherit}.audit-login-backdrop{position:relative;display:grid;place-items:center;width:100%;min-height:calc(100dvh - 48px);overflow:hidden;border-radius:22px;background:radial-gradient(circle at 15% 18%,#1f5550 0,transparent 34%),linear-gradient(130deg,#102e30,#173f40 55%,#1b4b47)}.audit-login-orb{position:absolute;border:1px solid #a3ddd12b;border-radius:50%;pointer-events:none}.audit-login-orb-a{width:520px;height:520px;left:-160px;top:-230px}.audit-login-orb-b{width:420px;height:420px;right:-120px;bottom:-250px}.audit-login-layout{position:relative;display:grid;grid-template-columns:minmax(250px,1fr) minmax(320px,420px);gap:clamp(24px,6vw,76px);align-items:center;width:min(100%,1000px);padding:clamp(24px,5vw,66px)}.audit-login-brand{color:#eef7f4}.audit-login-mark{display:none!important}.audit-login-eyebrow,.audit-eyebrow{color:#6faaa1;font-size:11px;font-weight:800;letter-spacing:.06em}.audit-login-brand .audit-eyebrow{color:#b6d8d0}.audit-login-brand h1{max-width:480px;margin:15px 0;font-size:clamp(25px,4vw,40px);line-height:1.5}.audit-login-brand p{max-width:470px;color:#c6dcd7;line-height:2}.audit-login-brand ul{display:grid;gap:10px;margin:24px 0 0;padding:0;list-style:none;color:#d0e4df;font-size:13px}.audit-login-brand li:before{content:'✓';margin-inline-end:10px;color:#88c7b6}.audit-login-panel{padding:clamp(24px,4vw,40px);border:1px solid #ffffffc2;border-radius:16px;background:#ffffff;color:#20383a;box-shadow:0 28px 70px #06171955}.audit-login-panel h2{margin:7px 0;font-size:25px}.audit-login-panel>p{margin:0 0 24px;color:#667a7c;font-size:13px;line-height:1.8}.audit-login-panel form{display:grid;gap:16px}.audit-login-panel form>label{display:grid;gap:7px;color:#40575a;font-size:12px;font-weight:700}.audit-login-panel input{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #d6e1e0;border-radius:7px;background:#fbfdfd;color:#20383a;outline:none}.audit-login-panel input:focus{border-color:#258378;box-shadow:0 0 0 3px #2583781c}.audit-password-wrap{position:relative;display:block}.audit-password-wrap input{padding-inline-end:48px}.audit-password-wrap button{position:absolute;inset-inline-end:5px;top:5px;width:36px;height:34px;border:0;border-radius:5px;background:transparent;color:#68817f;cursor:pointer}.audit-login-error{min-height:20px;margin:0;color:#a33a34;font-size:12px}.audit-login-submit,.audit-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:9px 15px;border:1px solid #176c64;border-radius:7px;background:#176c64;color:#fff;font:inherit;font-size:13px;font-weight:750;cursor:pointer}.audit-login-submit:hover,.audit-primary:hover{background:#10564f}.audit-demo-hint{display:grid;gap:5px;margin-top:22px;padding:12px;border:1px solid #e2eae9;border-radius:7px;background:#f6f9f8;color:#586f70;font-size:11px}.audit-demo-hint b{color:#2f4c4d}.audit-demo-hint code{direction:ltr;unicode-bidi:isolate;color:#175d59}.audit-demo-hint small{line-height:1.7;color:#788a8b}
-      #auditDashboard{max-width:1320px;margin:0 auto;padding:16px 4px 28px}.audit-dashboard-wrap{display:grid;gap:14px}.audit-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:19px 22px;border:1px solid var(--desk-line);border-radius:10px;background:linear-gradient(120deg,var(--panel,#fff),#edf5f3)}.audit-welcome h1{margin:4px 0;font-size:21px;color:var(--desk-ink)}.audit-welcome p{margin:0;color:var(--muted);font-size:11px}.audit-case-status{display:flex;align-items:center;gap:9px;max-width:330px;padding:10px 12px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-case-status .audit-status-dot{flex:none}.audit-case-status.is-pending .audit-status-dot{background:#d39432}.audit-case-status>div{display:grid;gap:3px}.audit-case-status b{font-size:11px}.audit-case-status small{color:var(--muted);font-size:9px;line-height:1.6}.audit-dashboard-case{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-dashboard-case>div{display:grid;gap:3px}.audit-dashboard-case small,.audit-dashboard-case span{color:var(--muted);font-size:9px}.audit-dashboard-case b{font-size:12px}.audit-secondary,.audit-danger{min-height:34px;padding:6px 10px;border:1px solid var(--desk-line);border-radius:6px;background:var(--panel,#fff);color:var(--desk-ink);font:inherit;font-size:10px;cursor:pointer}.audit-secondary:hover{border-color:#8cb8b2;color:var(--desk-jade)}.audit-danger{border-color:#e2c2bf;color:#9d3f39}.audit-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.audit-metric{display:grid;gap:3px;min-height:78px;padding:11px 13px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-metric small{color:var(--muted);font-size:9px}.audit-metric strong{color:var(--desk-ink);font-size:20px;font-variant-numeric:tabular-nums}.audit-metric span{color:var(--muted);font-size:8px;line-height:1.5}.audit-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:12px}.audit-panel{min-width:0;padding:15px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}.audit-panel-heading h2{margin:0;font-size:13px}.audit-panel-heading p{margin:4px 0 0;color:var(--muted);font-size:9px}.audit-link-button{border:0;background:transparent;color:var(--desk-jade);font:inherit;font-size:9px;cursor:pointer}.audit-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.audit-quick-card{display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;min-height:51px;padding:8px;border:1px solid var(--desk-line);border-radius:7px;background:var(--panel,#fff);color:var(--desk-ink);text-align:right;font:inherit;cursor:pointer}.audit-quick-card>span{grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:6px;background:#e7f2f0;color:var(--desk-jade);font-size:15px}.audit-quick-card b{font-size:10px}.audit-quick-card small{color:var(--muted);font-size:8px}.audit-quick-card:hover:not(:disabled){border-color:#9ac4be}.audit-quick-card:disabled{opacity:.55;cursor:not-allowed}.audit-recent-list{display:grid;gap:4px}.audit-recent-row{display:flex;justify-content:space-between;gap:10px;padding:8px;border:0;border-bottom:1px solid #edf1f1;background:transparent;color:var(--desk-ink);text-align:right;font:inherit;font-size:9px;cursor:pointer}.audit-recent-row small{flex:none;color:var(--muted)}.audit-empty-note{margin:8px 0;padding:10px;border:1px dashed var(--desk-line);border-radius:6px;color:var(--muted);font-size:9px;line-height:1.8}.audit-dashboard-footnote{margin:0;color:var(--muted);font-size:8px}.audit-page-title-main{align-items:center}.audit-breadcrumb{margin-top:3px;color:var(--muted);font-size:8px}.audit-heading-tools{display:flex;align-items:center;gap:8px}.audit-heading-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:9px}.audit-heading-status select{max-width:140px;min-height:30px;padding:4px 7px;border:1px solid var(--desk-line);border-radius:5px;background:var(--panel,#fff);color:var(--ink);font:inherit}
-      .audit-product-nav{display:flex;flex-direction:column;gap:7px;min-height:0}.audit-product-controls{display:grid;gap:6px}.audit-global-search-label{display:grid;gap:4px;color:var(--muted);font-size:8px}.audit-global-search-label input{box-sizing:border-box;width:100%;min-height:32px;padding:6px 8px;border:1px solid var(--desk-line);border-radius:6px;background:var(--bg,#fff);color:var(--ink);font:inherit;font-size:9px}.audit-product-actions{display:flex;gap:5px}.audit-product-actions button{flex:1;min-height:29px;padding:4px;border:1px solid var(--desk-line);border-radius:5px;background:var(--panel,#fff);color:var(--desk-jade);font:inherit;font-size:8px;cursor:pointer}.audit-product-dashboard,.audit-nav-shortcut{display:flex;align-items:center;gap:7px;width:100%;min-height:29px;padding:5px 7px;border:0;border-radius:5px;background:transparent;color:#506267;text-align:right;font:inherit;font-size:9px;cursor:pointer}.audit-product-dashboard.is-active,.audit-nav-shortcut.is-active{background:#e7f2f0;color:#176b62;font-weight:750}.audit-product-section{border-top:1px solid #edf1f1}.audit-product-section>summary{position:relative;padding:8px 20px 6px 4px;color:#627679;font-size:9px;font-weight:800;cursor:pointer;list-style:none}.audit-product-section>summary::-webkit-details-marker{display:none}.audit-product-section>summary:before{content:'›';position:absolute;right:5px;top:6px;color:#19766d;font-size:13px;transition:transform .12s}.audit-product-section[open]>summary:before{transform:rotate(90deg)}.audit-product-section-body{display:grid;gap:3px;padding:0 12px 7px 2px}.audit-product-section-body>small{color:var(--muted);font-size:8px;line-height:1.6}.audit-tree-toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:4px;border-top:1px solid #edf1f1}.audit-tree-toolbar b{font-size:9px}.audit-tree-toolbar span{color:var(--muted);font-size:8px}.audit-product-tree{max-height:min(46vh,530px);overflow:auto;padding-inline-end:2px}.audit-tree-category{margin:2px 0;border-inline-start:1px solid #e4eceb}.audit-tree-category>summary{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:5px 5px 5px 2px;color:#52696c;font-size:8px;font-weight:750;cursor:pointer;list-style:none}.audit-tree-category>summary::-webkit-details-marker{display:none}.audit-tree-category>summary:before{content:'›';color:#198276;font-size:12px}.audit-tree-category[open]>summary:before{transform:rotate(90deg)}.audit-tree-category>summary span{margin-inline-start:auto;color:#91a09f;font-size:7px}.audit-tree-children{padding-inline-start:7px}.audit-tree-item{display:flex;align-items:stretch;gap:1px;margin:1px 0}.audit-tree-item[hidden],.audit-tree-category[hidden]{display:none!important}.audit-tree-open{display:grid;flex:1;min-width:0;gap:1px;padding:4px 5px;border:0;border-radius:4px;background:transparent;color:#4c6265;text-align:right;font:inherit;cursor:pointer}.audit-tree-open b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:600}.audit-tree-open small,.audit-tree-kind{color:#879694;font-size:7px}.audit-tree-open:hover:not(:disabled){background:#eff6f4;color:var(--desk-jade)}.audit-tree-open:disabled{opacity:.45;cursor:not-allowed}.audit-tree-favorite{flex:none;width:26px;border:0;border-radius:4px;background:transparent;color:#93a2a0;cursor:pointer}.audit-tree-favorite.is-favorite{color:#c78a21}.audit-nav-shortcut{justify-content:flex-start;min-height:26px;padding-inline:6px;font-size:8px}.audit-nav-shortcut:disabled{opacity:.5;cursor:not-allowed}.audit-nav-shortcut:hover:not(:disabled){background:#eff6f4}.audit-product-footer{display:grid;gap:5px;margin-top:auto;padding:8px 3px 0;border-top:1px solid var(--desk-line);color:var(--muted);font-size:8px}.audit-product-footer button{align-self:start;border:0;background:transparent;color:#8a5550;font:inherit;font-size:8px;cursor:pointer}.audit-nav-empty{padding:5px;color:var(--muted)}
+      #auditDashboard{max-width:1320px;margin:0 auto;padding:16px 4px 28px}.audit-dashboard-wrap{display:grid;gap:14px}.audit-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:19px 22px;border:1px solid var(--desk-line);border-radius:10px;background:linear-gradient(120deg,var(--panel,#fff),#edf5f3)}.audit-welcome h1{margin:4px 0;font-size:21px;color:var(--desk-ink)}.audit-welcome p{margin:0;color:var(--muted);font-size:11px}.audit-case-status{display:flex;align-items:center;gap:9px;max-width:330px;padding:10px 12px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-case-status .audit-status-dot{flex:none}.audit-case-status.is-pending .audit-status-dot{background:#d39432}.audit-case-status>div{display:grid;gap:3px}.audit-case-status b{font-size:11px}.audit-case-status small{color:var(--muted);font-size:9px;line-height:1.6}.audit-case-upload{justify-self:start;min-height:28px;margin-top:4px;padding:4px 9px;border:1px solid #9fc8c1;border-radius:5px;background:#e7f2f0;color:#176b62;font:inherit;font-size:9px;font-weight:700;cursor:pointer}.audit-case-upload:hover{background:#d9ece8}.audit-dashboard-case{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-dashboard-case>div{display:grid;gap:3px}.audit-dashboard-case small,.audit-dashboard-case span{color:var(--muted);font-size:9px}.audit-dashboard-case b{font-size:12px}.audit-secondary,.audit-danger{min-height:34px;padding:6px 10px;border:1px solid var(--desk-line);border-radius:6px;background:var(--panel,#fff);color:var(--desk-ink);font:inherit;font-size:10px;cursor:pointer}.audit-secondary:hover{border-color:#8cb8b2;color:var(--desk-jade)}.audit-danger{border-color:#e2c2bf;color:#9d3f39}.audit-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.audit-metric{display:grid;gap:3px;min-height:78px;padding:11px 13px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-metric small{color:var(--muted);font-size:9px}.audit-metric strong{color:var(--desk-ink);font-size:20px;font-variant-numeric:tabular-nums}.audit-metric span{color:var(--muted);font-size:8px;line-height:1.5}.audit-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:12px}.audit-panel{min-width:0;padding:15px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}.audit-panel-heading h2{margin:0;font-size:13px}.audit-panel-heading p{margin:4px 0 0;color:var(--muted);font-size:9px}.audit-link-button{border:0;background:transparent;color:var(--desk-jade);font:inherit;font-size:9px;cursor:pointer}.audit-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.audit-quick-card{display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;min-height:51px;padding:8px;border:1px solid var(--desk-line);border-radius:7px;background:var(--panel,#fff);color:var(--desk-ink);text-align:right;font:inherit;cursor:pointer}.audit-quick-card>span{grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:6px;background:#e7f2f0;color:var(--desk-jade);font-size:15px}.audit-quick-card b{font-size:10px}.audit-quick-card small{color:var(--muted);font-size:8px}.audit-quick-card:hover:not(:disabled){border-color:#9ac4be}.audit-quick-card:disabled{opacity:.55;cursor:not-allowed}.audit-recent-list{display:grid;gap:4px}.audit-recent-row{display:flex;justify-content:space-between;gap:10px;padding:8px;border:0;border-bottom:1px solid #edf1f1;background:transparent;color:var(--desk-ink);text-align:right;font:inherit;font-size:9px;cursor:pointer}.audit-recent-row small{flex:none;color:var(--muted)}.audit-empty-note{margin:8px 0;padding:10px;border:1px dashed var(--desk-line);border-radius:6px;color:var(--muted);font-size:9px;line-height:1.8}.audit-dashboard-footnote{margin:0;color:var(--muted);font-size:8px}.audit-page-title-main{align-items:center}.audit-breadcrumb{margin-top:3px;color:var(--muted);font-size:8px}.audit-heading-tools{display:flex;align-items:center;gap:8px}.audit-heading-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:9px}.audit-heading-status select{max-width:140px;min-height:30px;padding:4px 7px;border:1px solid var(--desk-line);border-radius:5px;background:var(--panel,#fff);color:var(--ink);font:inherit}
+      .audit-product-nav{display:flex;flex-direction:column;gap:7px;min-height:0}.audit-product-controls{display:grid;gap:6px}.audit-global-search-label{display:grid;gap:4px;color:var(--muted);font-size:8px}.audit-global-search-label input{box-sizing:border-box;width:100%;min-height:32px;padding:6px 8px;border:1px solid var(--desk-line);border-radius:6px;background:var(--bg,#fff);color:var(--ink);font:inherit;font-size:9px}.audit-product-actions{display:flex;gap:5px}.audit-product-actions button{flex:1;min-height:29px;padding:4px;border:1px solid var(--desk-line);border-radius:5px;background:var(--panel,#fff);color:var(--desk-jade);font:inherit;font-size:8px;cursor:pointer}.audit-product-dashboard,.audit-nav-shortcut{display:flex;align-items:center;gap:7px;width:100%;min-height:29px;padding:5px 7px;border:0;border-radius:5px;background:#f4f8f7;color:#506267;text-align:right;font:inherit;font-size:9px;font-weight:700;cursor:pointer}.audit-product-dashboard.is-active,.audit-nav-shortcut.is-active{background:#e7f2f0;color:#176b62;font-weight:700}.audit-product-section{border-top:1px solid #edf1f1}.audit-product-section>summary{position:relative;padding:8px 20px 6px 4px;color:#627679;font-size:9px;font-weight:800;cursor:pointer;list-style:none}.audit-product-section>summary::-webkit-details-marker{display:none}.audit-product-section>summary:before{content:'›';position:absolute;right:5px;top:6px;color:#19766d;font-size:13px;transition:transform .12s}.audit-product-section[open]>summary:before{transform:rotate(90deg)}.audit-product-section-body{display:grid;gap:3px;padding:0 12px 7px 2px}.audit-product-section-body>small{color:var(--muted);font-size:8px;line-height:1.6}.audit-product-tree{max-height:min(46vh,530px);overflow:auto;padding-inline-end:2px}.audit-tree-category{margin:2px 0;border-inline-start:1px solid #e4eceb}.audit-tree-category>summary{display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:5px 5px 5px 2px;border-radius:6px;background:#f4f8f7;color:#506267;text-align:right;direction:rtl;font-size:9px;font-weight:700;cursor:pointer;list-style:none}.audit-tree-category>summary::-webkit-details-marker{display:none}.audit-tree-category>summary span:not(.audit-top-nav-icon){margin-inline-start:auto;color:#506267;font-size:8px;font-weight:700}.audit-tree-category[data-catalog-category="workpapers"]{margin:0;border-inline-start:0}.audit-tree-category[data-catalog-category="workpapers"]>summary{box-sizing:border-box;justify-content:flex-start;gap:7px;min-height:32px;padding:5px 8px;border-radius:4px;color:#506267;text-align:right;direction:rtl;font-size:9px;font-weight:700}.audit-top-nav-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;margin:0;border-radius:6px;background:#e7f2f0;color:#176b62;font-size:13px;line-height:1}.audit-product-dashboard:hover,.audit-nav-shortcut:hover,.audit-tree-category>summary:hover,.audit-tree-category[open]>summary{background:#e7f2f0;color:#176b62}.audit-tree-children{padding-inline-start:7px}.audit-tree-item{display:flex;align-items:stretch;gap:1px;margin:1px 0}.audit-tree-item[hidden],.audit-tree-category[hidden]{display:none!important}.audit-tree-open{display:flex;align-items:center;flex:1;min-width:0;gap:7px;min-height:32px;padding:5px 8px;border:0;border-radius:4px;background:#f4f8f7;color:#506267;text-align:right;font:inherit;font-weight:700;cursor:pointer}.audit-tree-copy{display:grid;flex:1;min-width:0;gap:1px}.audit-tree-open b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:9px;font-weight:700}.audit-tree-item-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;margin:0;border-radius:6px;background:#e7f2f0;color:#176b62;font-size:13px;line-height:1}.audit-tree-open small,.audit-tree-kind{color:#718184;font-size:8px;font-weight:700}.audit-tree-open .audit-item-unavailable-note{color:#9b443a;font-size:8px;font-weight:700;white-space:nowrap}.audit-tree-open:hover:not(:disabled),.audit-tree-open.is-active{background:#e7f2f0;color:#176b62}.audit-tree-open:disabled{opacity:.55;cursor:not-allowed}.audit-tree-favorite{flex:none;width:26px;border:0;border-radius:4px;background:transparent;color:#93a2a0;cursor:pointer}.audit-tree-favorite.is-favorite{color:#c78a21}.audit-nav-shortcut{justify-content:flex-start;min-height:26px;padding-inline:6px;font-size:8px}.audit-nav-shortcut:disabled{opacity:.5;cursor:not-allowed}.audit-nav-shortcut:hover:not(:disabled){background:#e7f2f0;color:#176b62}.audit-product-footer{display:grid;gap:5px;margin-top:auto;padding:8px 3px 0;border-top:1px solid var(--desk-line);color:var(--muted);font-size:8px}.audit-product-footer button{align-self:start;border:0;background:transparent;color:#8a5550;font:inherit;font-size:8px;cursor:pointer}.audit-nav-empty{padding:5px;color:var(--muted)}
       #auditCatalogWorkspace,#auditCustomWorkspace{max-width:1320px;margin:0 auto;padding:14px 4px 28px}.audit-catalog-page>.audit-product-tree{max-height:none}.audit-dialog{width:min(520px,calc(100vw - 28px));max-width:none;max-height:85dvh;padding:0;border:1px solid var(--desk-line);border-radius:10px;background:var(--panel,#fff);color:var(--ink);box-shadow:0 20px 70px #10252644}.audit-dialog::backdrop{background:#10252688;backdrop-filter:blur(2px)}.audit-dialog form{display:grid;gap:12px;padding:20px}.audit-dialog header,.audit-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:8px}.audit-dialog h2{margin:0;font-size:16px}.audit-dialog header button{width:34px;height:34px;border:0;border-radius:5px;background:var(--desk-surface);color:var(--ink);font-size:19px;cursor:pointer}.audit-dialog label{display:grid;gap:6px;color:var(--muted);font-size:10px}.audit-dialog input,.audit-dialog select,.audit-dialog textarea{box-sizing:border-box;width:100%;min-height:37px;padding:8px;border:1px solid var(--desk-line);border-radius:5px;background:var(--bg,#fff);color:var(--ink)}.audit-dialog textarea{resize:vertical}.audit-dialog-note{margin:0;color:var(--muted);font-size:9px;line-height:1.8}.audit-dialog footer{justify-content:flex-start;padding-top:7px}.audit-form-error{min-height:18px;margin:0;color:#a33a34;font-size:9px}.audit-custom-paper{display:grid;gap:11px}.audit-custom-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.audit-custom-toolbar [role=status]{margin-inline-start:auto;color:var(--muted);font-size:9px}.audit-custom-document{padding:22px;border:1px solid var(--desk-line);border-radius:8px;background:var(--panel,#fff)}.audit-custom-document>header{display:flex;justify-content:space-between;gap:18px;padding-bottom:14px;border-bottom:2px solid #2c4e4d}.audit-custom-document h1{margin:4px 0;font-size:19px}.audit-custom-document header small,.audit-custom-document header p,.audit-custom-path{color:var(--muted);font-size:9px}.audit-custom-document>header>label{display:grid;align-content:start;gap:5px;color:var(--muted);font-size:9px}.audit-custom-document select,.audit-custom-document input,.audit-custom-document textarea{box-sizing:border-box;max-width:100%;min-height:32px;padding:6px;border:1px solid var(--desk-line);border-radius:4px;background:var(--bg,#fff);color:var(--ink);font:inherit;font-size:10px}.audit-custom-document textarea{width:100%;resize:vertical}.audit-custom-label{display:grid;gap:5px;margin:11px 0;color:var(--muted);font-size:9px}.audit-custom-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.audit-custom-fields label{display:grid;gap:5px;color:var(--muted);font-size:9px}.audit-custom-table-wrap{overflow:auto;margin-top:12px}.audit-custom-table{width:100%;border-collapse:collapse;font-size:10px}.audit-custom-table th,.audit-custom-table td{padding:6px;border:1px solid var(--desk-line);text-align:center}.audit-custom-table th{background:#edf4f2;color:#3b5556}.audit-custom-table td input{width:100%;min-width:70px}.audit-custom-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.audit-custom-footer{padding-top:10px;border-top:1px solid var(--desk-line);color:var(--muted);font-size:8px}.audit-product-nav :focus-visible,.audit-dashboard-wrap :focus-visible,.audit-dialog :focus-visible,.audit-custom-document :focus-visible{outline:2px solid #23867b;outline-offset:2px}
       @media screen{
         :root[data-theme="dark"]{color-scheme:dark;--bg:#111a1d;--panel:#1b282c;--ink:#e7efed;--muted:#a8b8b6;--line:#34464a;--accent:#71c9bb;--accent-ink:#10211f;--ok:#84d9ad;--ok-bg:#183b2d;--bad:#ff9c8d;--bad-bg:#402624;--surface-soft:#253538;--desk-ink:#e3edeb;--desk-jade:#78cfc1;--desk-line:#35494d;--desk-surface:#101a1d;--desk-panel:#1b282c;--card:var(--panel);--txt:var(--ink);--acc:var(--accent);--text:var(--ink);--muted-text:var(--muted);--surface:var(--desk-surface);--border:var(--line)}
@@ -20625,15 +20598,131 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       }
       @media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--desk-ink:#e3edeb;--desk-jade:#78cfc1;--desk-line:#35494d;--desk-surface:#101a1d;--desk-panel:#1b282c;--card:var(--panel);--txt:var(--ink);--acc:var(--accent)}:root:not([data-theme="light"]) body,:root:not([data-theme="light"]) #auditDesktopShell,:root:not([data-theme="light"]) #auditShellMain,:root:not([data-theme="light"]) #auditShellContent{background:#101a1d!important;color:#e7efed!important}:root:not([data-theme="light"]) #auditShellHeader,:root:not([data-theme="light"]) #auditModuleNav,:root:not([data-theme="light"]) #auditStatusBar{background:#1b282c!important;color:#e7efed!important;border-color:#35494d!important}:root:not([data-theme="light"]) body :is(.card,.panel,.box,.topbar,.modal,.audit-panel,.audit-metric,.audit-tree-category,.audit-product-section){background-color:#1b282c!important;color:#e7efed!important;border-color:#35494d!important}:root:not([data-theme="light"]) body :is(input:not([type=checkbox]):not([type=radio]),select,textarea,button,.btn,.confirm){background-color:#202f33!important;color:#e7efed!important;border-color:#40585d!important}:root:not([data-theme="light"]) body :is(table,thead,tbody,tfoot,tr,th,td){background-color:#1b282c!important;color:#e7efed!important;border-color:#35494d!important}}
       #auditAIWorkspace{max-width:1120px;margin:0 auto;padding:12px 4px 24px}.audit-ai-page{display:grid;gap:12px}.audit-ai-warning{margin:0;padding:10px 12px;border:1px solid var(--desk-line);border-radius:6px;background:var(--desk-surface);color:var(--muted);font-size:9px;line-height:1.8}#auditAIControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#auditAIControls #routerPanel{margin:0}#auditAIControls #routerPanel>summary{padding:9px 12px;border:1px solid var(--desk-line);border-radius:5px;background:var(--panel);color:var(--ink);font-size:10px;cursor:pointer}#auditAIControls #usageOpen{margin:0}
-      .audit-product-nav{display:flex;flex-direction:column;gap:5px;min-height:0}.audit-global-search-label{display:grid;gap:4px;padding:5px 2px 9px;color:var(--muted);font-size:9px}.audit-global-search-label input{width:100%;min-height:34px;padding:6px 8px;border:1px solid var(--desk-line);border-radius:5px;background:var(--panel);color:var(--ink);font:inherit;font-size:9px}.audit-product-dashboard{display:flex;align-items:center;gap:7px;width:100%;min-height:32px;padding:5px 8px;border:0;border-radius:4px;background:transparent;color:var(--ink);text-align:right;font:inherit;font-size:9px;cursor:pointer}.audit-product-dashboard.is-active{background:#e7f2f0;color:#176b62;font-weight:750}.audit-product-nav .audit-nav-shortcut{width:100%;justify-content:flex-start;min-height:31px;background:transparent;text-align:right}.audit-product-nav .audit-nav-shortcut.is-active{background:#e7f2f0;color:#176b62;font-weight:750}.audit-product-nav .audit-tree-toolbar{display:flex;justify-content:space-between;gap:6px;padding:9px 2px 4px;border-top:1px solid var(--desk-line);color:var(--muted);font-size:8px}.audit-product-nav .audit-product-tree{max-height:none;min-height:100px;overflow:auto}.audit-product-nav .audit-product-footer{margin-top:auto}.audit-product-nav .audit-tree-item[hidden]{display:none!important}.audit-product-nav .audit-tree-category[hidden]{display:none!important}
+      .audit-product-nav{display:flex;flex-direction:column;gap:5px;min-height:0}.audit-global-search-label{display:grid;gap:4px;padding:5px 2px 9px;color:var(--muted);font-size:9px}.audit-global-search-label input{width:100%;min-height:34px;padding:6px 8px;border:1px solid var(--desk-line);border-radius:5px;background:var(--panel);color:var(--ink);font:inherit;font-size:9px}.audit-product-dashboard{display:flex;align-items:center;gap:7px;width:100%;min-height:32px;padding:5px 8px;border:0;border-radius:6px;background:#f4f8f7;color:#506267;text-align:right;font:inherit;font-size:9px;font-weight:700;cursor:pointer}.audit-product-dashboard.is-active{background:#e7f2f0;color:#176b62;font-weight:700}.audit-product-nav .audit-nav-shortcut{width:100%;justify-content:flex-start;min-height:32px;background:#f4f8f7;text-align:right;font-size:9px;font-weight:700}.audit-product-nav .audit-nav-shortcut.is-active{background:#e7f2f0;color:#176b62;font-weight:700}.audit-product-nav .audit-product-tree{max-height:none;min-height:100px;overflow:auto}.audit-product-nav .audit-product-footer{margin-top:auto}.audit-product-nav .audit-tree-item[hidden]{display:none!important}.audit-product-nav .audit-tree-category[hidden]{display:none!important}
       .audit-doc-tab-open:focus-visible,.audit-doc-tab-close:focus-visible{outline:2px solid var(--desk-jade);outline-offset:-2px}
       #auditModuleNav>.audit-nav-brand{padding-inline:9px}
 
       @media(max-width:900px){.audit-login-layout{grid-template-columns:1fr;max-width:510px;gap:18px}.audit-login-brand{display:none}.audit-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.audit-dashboard-grid{grid-template-columns:1fr}.audit-product-tree{max-height:36vh}}
       @media(max-width:600px){#auditAuthGate{padding:0}.audit-login-backdrop{min-height:100dvh;border-radius:0}.audit-login-layout{padding:18px}.audit-login-panel{padding:23px 19px}.audit-welcome{align-items:stretch;flex-direction:column;padding:15px}.audit-welcome h1{font-size:18px}.audit-case-status{max-width:none}.audit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-metric{min-height:70px}.audit-dashboard-case{align-items:flex-start;flex-direction:column}.audit-dashboard-grid{grid-template-columns:1fr}.audit-quick-grid{grid-template-columns:1fr 1fr}.audit-panel{padding:11px}.audit-panel-heading{flex-direction:column}.audit-custom-document{padding:13px}.audit-custom-document>header{flex-direction:column}.audit-custom-fields{grid-template-columns:1fr}.audit-heading-tools{max-width:50%}.audit-heading-status{align-items:flex-start;flex-direction:column}.audit-product-tree{max-height:34vh}}
       @media print{body.audit-custom-printing>*{visibility:hidden!important}body.audit-custom-printing #auditDesktopShell,body.audit-custom-printing #auditShellMain,body.audit-custom-printing #auditShellContent,body.audit-custom-printing #auditCustomWorkspace,body.audit-custom-printing #auditCustomPrint{visibility:visible!important;position:static!important;display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;background:#fff!important;color:#000!important}body.audit-custom-printing #auditShellHeader,body.audit-custom-printing #auditModuleNav,body.audit-custom-printing #auditPageHeading,body.audit-custom-printing #auditStatusBar,body.audit-custom-printing .audit-custom-toolbar,body.audit-custom-printing .no-print{display:none!important}body.audit-custom-printing #auditDesktopShell{position:static!important;inset:auto!important;width:auto!important;height:auto!important}body.audit-custom-printing #auditShellMain{display:block!important}body.audit-custom-printing #auditShellContent{padding:0!important}body.audit-custom-printing #auditCustomWorkspace{padding:0!important}body.audit-custom-printing .audit-custom-document{border:0!important;border-radius:0!important;box-shadow:none!important;padding:12mm!important}body.audit-custom-printing .audit-custom-document *{color:#000!important}body.audit-custom-printing .audit-custom-document textarea,body.audit-custom-printing .audit-custom-document input,body.audit-custom-printing .audit-custom-document select{border:0!important;background:transparent!important;resize:none!important;appearance:none!important}body.audit-custom-printing .audit-custom-table th{background:#e9eeee!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-      :root[data-theme="dark"] .audit-dashboard-case,:root[data-theme="dark"] .audit-metric,:root[data-theme="dark"] .audit-panel,:root[data-theme="dark"] .audit-custom-document{background:#202d2c;border-color:#40504d;color:#e7efed}:root[data-theme="dark"] .audit-welcome{background:#223a37;border-color:#40504d}:root[data-theme="dark"] .audit-tree-category>summary,:root[data-theme="dark"] .audit-tree-open{color:#c0d3d0}:root[data-theme="dark"] .audit-tree-category{border-color:#40504d}:root[data-theme="dark"] .audit-product-section{border-color:#40504d}
+      :root[data-theme="dark"] .audit-dashboard-case,:root[data-theme="dark"] .audit-metric,:root[data-theme="dark"] .audit-panel,:root[data-theme="dark"] .audit-custom-document{background:#202d2c;border-color:#40504d;color:#e7efed}:root[data-theme="dark"] .audit-welcome{background:#223a37;border-color:#40504d}:root[data-theme="dark"] .audit-tree-category>summary,:root[data-theme="dark"] .audit-tree-open{color:#c0d3d0}:root[data-theme="dark"] .audit-tree-category[open]>summary,:root[data-theme="dark"] .audit-tree-open.is-active{background:#29443f;color:#c4eee5}:root[data-theme="dark"] .audit-top-nav-icon,:root[data-theme="dark"] .audit-tree-item-icon{background:#203b37;color:#c4eee5}:root[data-theme="dark"] .audit-tree-category{border-color:#40504d}:root[data-theme="dark"] .audit-product-section{border-color:#40504d}
     `; document.head.appendChild(style);
+  }
+  function installUnifiedDesignSystem(){
+    if(document.getElementById('audit-unified-design-system'))return;
+    const style=document.createElement('style');style.id='audit-unified-design-system';style.textContent=`
+      :root{--bg:#fbf8f0;--panel:#fffdf8;--ink:#181817;--muted:#65635d;--line:#ddd7cb;--accent:#385d57;--accent-ink:#fff;--ok:#2b725d;--ok-bg:#e7f1eb;--bad:#a33e36;--bad-bg:#f8e9e5;--desk-ink:#202522;--desk-jade:#385d57;--desk-line:#ddd7cb;--desk-surface:#f6f2e9;--desk-panel:#fffdf8;color-scheme:light}
+      :root[data-theme="light"]{--bg:#fbf8f0;--panel:#fffdf8;--ink:#181817;--muted:#65635d;--line:#ddd7cb;--accent:#385d57;--accent-ink:#fff;--ok:#2b725d;--ok-bg:#e7f1eb;--bad:#a33e36;--bad-bg:#f8e9e5;--desk-ink:#202522;--desk-jade:#385d57;--desk-line:#ddd7cb;--desk-surface:#f6f2e9;--desk-panel:#fffdf8;color-scheme:light}
+      :root[data-theme="dark"]{--bg:#202124;--panel:#2c2e32;--ink:#f4f4f3;--muted:#c2c3c5;--line:#484b50;--accent:#aab8b2;--accent-ink:#1b1c1e;--ok:#91d1b2;--ok-bg:#263c33;--bad:#efaaa0;--bad-bg:#482c2a;--desk-ink:#f2f2f1;--desk-jade:#b9cbc4;--desk-line:#484b50;--desk-surface:#202124;--desk-panel:#2c2e32;color-scheme:dark}
+      body.audit-shell-active,#auditDesktopShell,#auditShellMain,#auditShellContent,#auditModuleNav,#auditPageHeading,#auditStatusBar{background:var(--bg)!important;color:var(--ink)!important}
+      #auditShellHeader,#auditHeaderTools,#auditGlobalTabs,#auditStepNav{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+      #auditDesktopShell,#auditDesktopShell :not(.sheet):not(.sheet *){font-family:'Vazirmatn',Tahoma,sans-serif!important}
+      #auditDesktopShell{grid-template-rows:auto minmax(0,1fr)!important;background:var(--bg)!important;color:var(--ink)!important}
+      #auditShellHeader{grid-template-rows:44px auto!important;background:var(--panel)!important;border-color:var(--line)!important}
+      #auditStepNav,#stepper,#stepCount{display:none!important}
+      #auditGlobalTabs{display:flex;align-items:stretch;align-content:flex-start;gap:5px;flex-wrap:wrap;min-height:34px;max-height:74px;overflow-x:hidden;overflow-y:auto;padding:3px 12px 5px!important;border-top:1px solid var(--line)!important;scrollbar-width:thin}
+      .audit-doc-tab{max-width:220px;min-height:29px;background:color-mix(in srgb,var(--panel) 75%,var(--bg))!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:7px 7px 3px 3px!important}
+      .audit-doc-tab.is-active{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--accent)!important;box-shadow:inset 0 -2px var(--accent)!important}
+      #globalBackBtn{min-width:34px!important;min-height:31px!important;padding:4px 9px!important;border-radius:8px!important;background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+      #globalBackBtn[hidden]{display:none!important}
+      #auditShellContent{padding:12px 18px 20px!important;background:var(--bg)!important;color:var(--ink)!important}
+      #auditShellContent h1{font-size:19px!important;line-height:1.5!important;margin-block:0 5px!important;color:var(--ink)!important}
+      #auditShellContent h2{font-size:15px!important;line-height:1.6!important;color:var(--ink)!important}
+      #auditShellContent h3{font-size:13px!important;color:var(--ink)!important}
+      #auditShellContent :not(.sheet):not(.sheet *){font-family:'Vazirmatn',Tahoma,sans-serif!important}
+      #auditShellContent :is(.card,.panel,.box,.stage,.summary,.stat,.map-row,.modal,.modal-box,.modal-head,.modal-body,.drop,.router-mini,.router-advanced,.audit-panel,.audit-dashboard-case,.audit-welcome,.audit-case-status,.audit-uploaded-file,.audit-no-files,.audit-file-review,.audit-mapping-summary,.closing-review,.closing-box,.candidate-row,.restore-row,.year-upload-tile,.year-entry-heading,.level-box,.ana-levels,.variance-controls,.variance-summary,.variance-ai-box,.sr-panel,.sr-card,.analysis-card,.setting-card,.report-card,.year-upload-grid,.audit-sheet-picker,.audit-sheet-choice){background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+      #auditShellContent :not(.sheet):not(.sheet *),#auditModuleNav :not(.audit-tree-open small){color:var(--ink)}
+      #auditShellContent :is(p,small,.hint,.sub,.muted,.audit-breadcrumb,.audit-panel-heading p,.audit-dashboard-footnote,.audit-case-status small,.audit-uploaded-file-copy small,.audit-uploaded-file-copy span,.audit-empty-note){color:var(--muted)!important}
+      #auditShellContent button:not(.sheet button),#auditHeaderTools button:not(.sheet button){font:600 12px/1.5 'Vazirmatn',Tahoma,sans-serif!important;min-height:33px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:none}
+      #auditShellContent button.confirm,#auditShellContent .btn.primary,#auditShellContent button[type="submit"]{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+      #auditModuleNav button{font:700 12px/1.5 'Vazirmatn',Tahoma,sans-serif!important;min-height:33px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:none}
+      #auditShellContent button:disabled,#auditModuleNav button:disabled{opacity:.52;cursor:not-allowed}
+      #auditModuleNav .audit-tree-open:disabled{opacity:.55!important}
+      #auditShellContent :is(input,select,textarea),#auditModuleNav input{font:400 12px/1.6 'Vazirmatn',Tahoma,sans-serif!important;background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:8px!important}
+      #auditShellContent :is(.card,.audit-panel,.year-upload-tile,.level-box,.setting-card,.report-card){border-radius:12px!important;box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 5%,transparent)!important}
+      #auditShellContent .map-row{display:grid!important;grid-template-columns:minmax(125px,.75fr) minmax(170px,1.6fr) auto 30px;align-items:center;gap:10px;padding:8px 10px!important;margin:6px 0!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel)!important}
+      #auditShellContent .map-label{flex:auto!important;min-width:0;font-size:12px!important;line-height:1.5;font-weight:650}
+      #auditShellContent .map-select{min-width:0!important;width:100%}
+      #auditShellContent .map-select select{min-height:34px!important;padding:5px 9px!important;font-size:12px!important}
+      #auditShellContent .map-badge{min-width:56px;flex:auto!important;padding:3px 7px!important;font-size:10px!important;border-radius:20px!important}
+      #auditShellContent .map-del{position:static!important;inset:auto!important;transform:none!important;width:28px;height:28px;border-radius:8px!important}
+      #auditShellContent .mapping-actions #confirmBtn{width:auto;min-width:190px;max-width:100%;min-height:36px!important}
+      #auditShellContent .summary{gap:8px!important;margin:10px 0!important}
+      #auditShellContent .stat{min-width:110px;padding:9px 11px!important;border-radius:10px!important}
+      #auditShellContent .stat .n{font-size:17px!important}
+      #auditShellContent .stat .l{font-size:11px!important}
+      #auditShellContent table:not(.sheet table){border-collapse:separate!important;border-spacing:0!important;border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden!important;background:var(--panel)!important;color:var(--ink)!important;font-size:12px!important}
+      #auditShellContent table:not(.sheet table) :is(th,td){border-bottom:1px solid var(--line)!important;border-inline-end:1px solid var(--line)!important;padding:7px 9px!important;color:var(--ink)!important}
+      #auditShellContent table:not(.sheet table) th{background:color-mix(in srgb,var(--accent) 11%,var(--panel))!important;font-size:11px!important;font-weight:700!important}
+      #auditShellContent table:not(.sheet table) tbody tr:nth-child(even){background:color-mix(in srgb,var(--accent) 4%,var(--panel))!important}
+      #auditShellContent table:not(.sheet table) tbody tr:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel))!important}
+      #auditShellContent .audit-column-stage{display:grid;gap:11px;max-width:1080px;margin:0 auto}
+      #auditShellContent .audit-column-stage-head{padding:10px 2px 3px}
+      #auditShellContent .audit-column-stage-head p{margin:4px 0 0}
+      #auditShellContent .audit-sheet-stage{max-width:1000px;margin:0 auto}
+      #auditShellContent .audit-file-review{display:grid;gap:12px;padding-bottom:20px;background:transparent!important;border:0!important;box-shadow:none!important}
+      #auditShellContent .audit-file-review-head{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+      #auditShellContent .audit-file-review-head p{margin:3px 0 0}
+      #auditShellContent .audit-mapping-summary{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+      #auditShellContent .audit-mapping-summary>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;cursor:pointer;list-style:none}
+      #auditShellContent .audit-mapping-summary>summary::-webkit-details-marker{display:none}
+      #auditShellContent .audit-mapping-summary>summary span:first-child{display:grid;gap:2px}
+      #auditShellContent .audit-mapping-summary>summary small{color:var(--muted)}
+      #auditShellContent .audit-mapping-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;padding:0 12px 12px}
+      #auditShellContent .audit-mapping-summary-item{display:grid;gap:3px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+      #auditShellContent .audit-mapping-summary-item small{color:var(--muted);font-size:10px!important}
+      #auditShellContent .closing-review{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+      #auditShellContent .closing-box{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+      #auditShellContent .closing-box h3{margin:0 0 8px}
+      #auditShellContent .candidate-row{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+      #auditShellContent .audit-mapping-summary-item b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+      #auditShellContent .audit-replace-source{justify-self:start}
+      #auditShellContent .audit-sheet-picker{max-width:900px;margin:10px auto;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 14px 42px color-mix(in srgb,var(--ink) 8%,transparent)}
+      #auditShellContent .audit-sheet-picker-head{margin-bottom:13px}
+      #auditShellContent .audit-sheet-picker-head p{margin:4px 0 0}
+      #auditShellContent .audit-sheet-choice-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}
+      #auditShellContent .audit-sheet-choice{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid var(--line)!important;border-radius:11px;background:var(--bg)!important;cursor:pointer;transition:border-color .15s,transform .15s}
+      #auditShellContent .audit-sheet-choice:hover{transform:translateY(-1px);border-color:var(--accent)!important}
+      #auditShellContent .audit-sheet-choice:has(input:checked){border-color:var(--accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+      #auditShellContent .audit-sheet-choice input{accent-color:var(--accent);min-width:17px;min-height:17px}
+      #auditShellContent .audit-sheet-choice-icon{display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:9px;background:color-mix(in srgb,var(--accent) 14%,var(--panel));font-size:18px}
+      #auditShellContent .audit-sheet-choice-copy{display:grid;gap:2px;min-width:0;flex:1}
+      #auditShellContent .audit-sheet-choice-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+      #auditShellContent .audit-sheet-choice-copy small{color:var(--muted)}
+      #auditShellContent .audit-sheet-match{flex:none;font-size:10px;color:var(--muted)!important}
+      #auditShellContent .audit-sheet-recommended{position:absolute;top:5px;inset-inline-end:7px;padding:1px 5px;border-radius:20px;background:color-mix(in srgb,var(--accent) 15%,var(--panel));font-size:9px}
+      #auditShellContent .audit-sheet-choice.is-recommended .audit-sheet-choice-copy{padding-top:8px}
+      #auditShellContent .audit-sheet-picker-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+      #auditShellContent .audit-uploaded-files{display:grid;gap:8px}
+      #auditShellContent .audit-uploaded-file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+      #auditShellContent .audit-uploaded-file-mark{display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:9px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent)!important;font-size:17px}
+      #auditShellContent .audit-uploaded-file-copy{display:grid;gap:1px;min-width:0;flex:1}
+      #auditShellContent .audit-uploaded-file-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+      #auditShellContent .audit-uploaded-file-copy span{font-size:10px}
+      #auditShellContent .audit-uploaded-file-copy i{font-style:normal;opacity:.65}
+      #auditShellContent .audit-no-files{display:flex;align-items:center;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+      #auditShellContent .audit-no-files>div{display:grid;gap:2px;flex:1}
+      #auditShellContent .audit-no-files small{color:var(--muted)}
+      .audit-theme-nav-button{justify-content:flex-start!important;text-align:right!important;cursor:pointer}
+      .audit-nav-shortcut{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent :is(article,fieldset,[class*="-panel"],[class*="-card"],[class*="-toolbar"],[class*="-controls"],[class*="-summary"],[class*="-tile"],[class*="-box"],[class*="-list"]):not(.sheet):not(.sheet *){background-color:#2c2e32!important;border-color:#484b50!important;color:#f4f4f3!important}
+      :root[data-theme="light"] body.audit-shell-active #auditShellContent :is(article,fieldset,[class*="-panel"],[class*="-card"],[class*="-toolbar"],[class*="-controls"],[class*="-summary"],[class*="-tile"],[class*="-box"],[class*="-list"]):not(.sheet):not(.sheet *){background-color:#fffdf8!important;border-color:#ddd7cb!important;color:#181817!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditDesktopShell :not(.sheet):not(.sheet *){color:#f4f4f3!important}
+      :root[data-theme="light"] body.audit-shell-active #auditDesktopShell :not(.sheet):not(.sheet *){color:#181817!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditDesktopShell :is(button,input,select,textarea){background-color:#2c2e32!important;border-color:#484b50!important;color:#f4f4f3!important}
+      :root[data-theme="light"] body.audit-shell-active #auditDesktopShell :is(button,input,select,textarea){background-color:#fffdf8!important;border-color:#ddd7cb!important;color:#181817!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditDesktopShell :is(button.confirm,.btn.primary,button[type="submit"]){background:#aab8b2!important;color:#1b1c1e!important}
+      :root[data-theme="light"] body.audit-shell-active #auditDesktopShell :is(button.confirm,.btn.primary,button[type="submit"]){background:#385d57!important;color:#fff!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditDesktopShell :is(.card,.panel,.box,.stage,.summary,.stat,.map-row,.modal,.modal-box,.modal-head,.modal-body,.drop,.audit-panel,.audit-welcome,.audit-case-status,.audit-uploaded-file,.audit-no-files,.audit-file-review-head,.audit-mapping-summary,.audit-sheet-picker,.audit-sheet-choice,.year-upload-tile,.level-box,.ana-levels,.variance-controls,.variance-summary,.variance-ai-box,.sr-panel,.sr-card,.analysis-card,.setting-card,.report-card){background-color:#2c2e32!important;border-color:#484b50!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent :is(.badge-exact,.badge-guess,.badge-none,.map-badge){background:#393c40!important;color:#f4f4f3!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent table:not(.sheet table){background:#2c2e32!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent table:not(.sheet table) th{background:#393c40!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent table:not(.sheet table) tbody tr:nth-child(even){background:#313338!important}
+      :root[data-theme="light"] body.audit-shell-active #auditShellContent table:not(.sheet table) th{background:#f0ece2!important}
+      .entry-back,#openingBackToColumns,#sharedYearBack,#anaBackToAccounts{display:none!important}
+      #projectMeta .meta-path{display:none!important}
+      @media(max-width:700px){#auditDesktopShell{grid-template-rows:auto minmax(0,1fr)!important}#auditShellHeader{grid-template-rows:43px auto!important}.audit-shell-toolbar{gap:6px!important;padding-inline:8px!important}.audit-shell-company{display:none!important}#auditGlobalTabs{max-height:68px;padding-inline:7px!important}.audit-doc-tab{max-width:175px}.audit-doc-tab-title{max-width:118px}#auditShellContent{padding:10px!important}#auditShellContent .map-row{grid-template-columns:minmax(100px,.7fr) minmax(130px,1fr) auto 28px;gap:6px;padding:7px!important}#auditShellContent .audit-sheet-choice-list{grid-template-columns:1fr}#auditShellContent .audit-sheet-picker-actions{align-items:stretch;flex-direction:column}#auditShellContent .audit-sheet-picker-actions button{width:100%}#auditShellContent .audit-no-files{align-items:flex-start;flex-wrap:wrap}#auditShellContent .audit-no-files>button{width:100%}}
+    `;document.head.appendChild(style);
   }
   function buildDashboardAndViews() {
     const content=$('auditShellContent'); if(!content)return;
@@ -20656,7 +20745,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       const view=target.dataset.productView;
       if(view==='dashboard'){activeItemId='';document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'dashboard',label:'داشبورد'}}));}
       else if(view==='catalog'){activeItemId='';document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'catalog',label:'طبقه‌بندی کاربرگ‌ها'}}));}
-      else if(view==='details'||view==='files'){activeItemId='';document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'files',label:'مدیریت پرونده / بارگذاری فایل‌های اکسل'}}));document.body.classList.remove('meta-stage-active');}
+      else if(view==='details'){if(!hasUploadedExcel())return;activeItemId='';document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'details',label:'مشخصات پرونده'}}));}else if(view==='files'){activeItemId='';document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'files',label:'بارگذاری فایل‌های اکسل'}}));document.body.classList.remove('meta-stage-active');}
       else if(view==='ai'){activeItemId='';document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'ai',label:'هوش مصنوعی'}}));}
       renderProductHeading();
       return;
@@ -20666,6 +20755,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     if(target.matches('[data-demo-logout]')){signOut();return;}
   }
   function installDelegates() {
+    const nativeBack=goBackOne;goBackOne=function(){if(activeView==='files'&&CUR_MODULE==='home'&&ENTRY.phase==='cols'&&$('entryBack')){$('entryBack').click();return;}if(activeView==='details'||activeView==='ai'||activeView==='catalog'||activeView==='custom'||(activeView==='files'&&['upload','ready'].includes(ENTRY.phase))){document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'dashboard',label:'داشبورد'}}));return;}return nativeBack();};
     const nav=$('auditModuleNav'); if(nav)nav.addEventListener('click',handleAppNav);
     const dashboard=$('auditShellContent'); if(dashboard)dashboard.addEventListener('click',event=>{
       if(event.target.closest('[data-product-view],[data-catalog-open],[data-catalog-favorite]'))handleAppNav(event);
@@ -20678,10 +20768,11 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const custom=$('auditCustomWorkspace'); if(custom){custom.addEventListener('click',handleCustomClick);}
     document.addEventListener('click',event=>{
       if(event.target.closest('[data-dialog-close]')){event.target.closest('dialog')?.close();return;}
-      if(event.target.closest('#metaContinue')){persistCaseMetadata();detectLedgerPeriod();returnView='files';const meta=$('projectMeta');document.body.classList.remove('meta-stage-active');showView('files');renderProductHeading();}
+      if(event.target.closest('#metaContinue')){persistCaseMetadata();updateCaseInfo();document.body.classList.remove('meta-stage-active');activeItemId='';document.dispatchEvent(new CustomEvent('audit-open-product-view',{detail:{view:'dashboard',label:'داشبورد'}}));}
       if(event.target.closest('#yearFilesContinue'))setTimeout(()=>{if(entry().phase==='ready'){showView('dashboard');activeItemId='';}},0);
     });
     document.addEventListener('audit-product-view-switch',event=>{const view=event.detail?.view||'dashboard';if(view==='files'){CUR_MODULE='home';ENTRY.phase='upload';renderModuleHome();}showView(view);if(view==='ai')renderAIWorkspace();if(view==='catalog')renderCatalogPage();renderProductHeading();});
+    document.addEventListener('audit-ledger-loaded',()=>detectLedgerPeriod());
     document.addEventListener('audit-import-confirmed',()=>setTimeout(()=>{buildCatalog();renderDashboard();refreshSidebar();detectLedgerPeriod();},0));
     document.addEventListener('audit-shared-years-changed',()=>{renderDashboard();});
     window.addEventListener('hesabrasi-catalog-updated',()=>{buildCatalog();renderDashboard();renderProductHeading();});
@@ -20694,7 +20785,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     });
   }
   function init() {
-    restoreCaseMetadata(); injectStyles(); buildDashboardAndViews(); buildCatalog();
+    restoreCaseMetadata(); injectStyles(); installUnifiedDesignSystem(); buildDashboardAndViews(); buildCatalog();
     installDelegates(); mountLogin();renderAIWorkspace();
     ensureProductNav(); renderDashboard(); renderProductHeading();detectLedgerPeriod();
     if(window.__HESABRASI_LOGIN_REQUESTED__)completeLogin(window.__HESABRASI_LOGIN_REQUESTED__.username||'');

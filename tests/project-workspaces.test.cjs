@@ -64,13 +64,26 @@ test('the standalone app opens a login gate first, then a real dashboard with no
   assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, true);
   assert.equal(w.document.querySelector('#projectMeta').hidden, true);
   assert.equal(w.document.querySelectorAll('#auditDashboard input[type=file]').length, 0, 'the dashboard contains no Excel input');
-  assert.deepEqual([...w.document.querySelectorAll('.audit-metric strong')].map(node=>node.textContent), ['۰','۰','۰','۰','۰'], 'empty workpaper status is shown as zero');
-  assert.equal(w.document.querySelector('[data-product-view="details"]'), null, 'case details and file upload have a single manager entry point');
+  assert.equal(w.document.querySelector('.audit-metrics'), null, 'the dashboard summary metric cards are removed');
+  assert.equal(w.document.querySelector('.audit-quick-grid'), null, 'the quick-access panel is removed');
+  assert.doesNotMatch(w.document.querySelector('#auditDashboard').textContent,/دسترسی سریع|کل کاربرگ‌ها|شروع‌شده|در حال انجام|تکمیل‌شده \/ نهایی|نیازمند بررسی/);
+  const uploadStatus=w.document.querySelector('.audit-case-status');
+  assert.equal(uploadStatus.querySelector('b').textContent,'فایل اکسل بارگذاری نشده');
+  assert.match(uploadStatus.querySelector('small').textContent,/فایل اکسل اسناد.*بارگذاری کنید/);
+  assert.doesNotMatch(uploadStatus.textContent,/پس از بارگذاری|این پیام حذف می‌شود/,'internal behavior notes are not shown to end users');
+  assert.ok(w.document.querySelector('#auditDashboard .audit-no-files [data-product-view="files"]'),'the dashboard gives a direct action to upload the Excel file');
+  assert.equal(w.document.querySelector('#auditDashboard .audit-dashboard-case'),null,'the duplicate active-company card is removed');
+  assert.match(w.document.querySelector('#auditDashboard').textContent,/سلام، حسابرس/,'the first dashboard greeting is shown before file upload');
+  assert.doesNotMatch(w.document.querySelector('#auditDashboard').textContent,/دفتر آمادهٔ رسیدگی/);
+  assert.match(w.document.querySelector('#auditDashboard').textContent,/اکسل‌های بارگذاری‌شده/,'the dashboard reports the uploaded Excel inventory');
+  assert.equal(w.document.querySelectorAll('#auditDashboard [data-product-view="files"]').length,1,'there is only one upload call to action');
+  assert.equal(w.document.querySelector('[data-product-view="details"]').disabled, true, 'profile details are visible but unavailable until an Excel upload');
+  assert.equal(w.document.querySelector('#editProjectMeta').disabled,true,'the header profile shortcut is also locked before upload');
   assert.ok(w.document.querySelector('[data-product-view="files"]'));
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
-test('case details and Excel intake share one manager view and preserve the selected state', async t => {
+test('Excel intake comes first and case details are a separate post-upload view', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await login(w);
@@ -78,32 +91,108 @@ test('case details and Excel intake share one manager view and preserve the sele
   w.document.querySelector('[data-product-view="files"]').click();
   assert.equal(w.eval('ENTRY.phase'), 'upload', 'file intake is reachable directly from the manager entry');
   assert.ok(w.document.querySelector('#homePick'), 'Excel intake is shown in case management');
-  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'case details and file intake share the same manager screen');
-  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'the intake workflow is available beside case metadata');
+  assert.equal(w.document.querySelector('#projectMeta').hidden, true, 'case details are hidden during Excel intake');
+  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'the upload workflow is shown independently');
+  assert.equal(w.document.querySelector('[data-product-view="details"]').disabled, true, 'case details cannot be entered before uploading the ledger');
+  w.eval(`FULL_ROWS=[{'کد حساب کل':'61','عنوان حساب کل':'هزینه‌ها','کد حساب معین':'6101','عنوان حساب معین':'نمونه','بدهکار':100,'بستانکار':0,'تاریخ':'۱۴۰۴/۱۲/۲۰'}];ACCOUNT_ROWS=FULL_ROWS;currentHeaders=['تاریخ'];auditCurrentImportFile={name:'اسناد-۱۴۰۴.xlsx'};CP_LAB_META.file={name:'اسناد-۱۴۰۴.xlsx'};CP_LAB_META.sheet='اسناد';ENTRY.phase='ready';`);
+  w.document.dispatchEvent(new w.Event('audit-ledger-loaded'));
+  assert.equal(w.eval('SHEET_CFG.year'),'1404','the year is detected immediately after the mapped Excel ledger loads');
+  assert.equal(w.eval('SHEET_CFG.periodEnd'),'1404/12/29','the fiscal year-end is silently filled before profile details are opened');
+  w.document.dispatchEvent(new w.CustomEvent('audit-import-confirmed'));
+  await wait(20);
+  assert.equal(w.document.querySelector('[data-product-view="details"]').disabled, false, 'case details become available after an Excel upload');
+  assert.equal(w.document.querySelector('#editProjectMeta').disabled,false,'the profile shortcut unlocks with the uploaded ledger');
+  w.document.querySelector('[data-product-view="details"]').click();
+  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'case details open in their own screen');
+  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, true, 'upload controls are not mixed with case metadata');
   w.document.querySelector('#metaCompany').value = 'نمونه شرکت';
   w.document.querySelector('#metaCompany').dispatchEvent(new w.Event('input', { bubbles: true }));
   w.document.querySelector('#metaContinue').click();
   await wait(40);
-  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'case metadata remains editable in the unified manager');
-  assert.equal(w.document.querySelector('#auditDashboard').hidden, true);
-  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'Excel intake remains active after confirming details');
+  assert.equal(w.document.querySelector('#projectMeta').hidden, true, 'confirmation exits the separate metadata view');
+  assert.equal(w.document.querySelector('#auditDashboard').hidden, false, 'confirmation returns to the dashboard');
+  assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, true, 'confirming case details does not reopen the upload workflow');
+  assert.doesNotMatch(w.document.querySelector('#auditDashboard').textContent,/دفتر آمادهٔ رسیدگی|سلام، حسابرس/,'after upload the dashboard greeting is replaced by the file workspace');
+  assert.match(w.document.querySelector('#auditDashboard').textContent,/اسناد-۱۴۰۴.xlsx/,'the dashboard names the uploaded Excel file');
+  assert.match(w.document.querySelector('#auditDashboard').textContent,/برگه: اسناد/,'the dashboard names the selected workbook sheet');
   assert.equal(w.document.querySelector('#auditShellCompany').textContent, 'نمونه شرکت');
   assert.equal(w.eval('SHEET_CFG.prep'), 'audit', 'the preparer is derived from the active demo user');
   assert.equal(w.eval('SHEET_CFG.rev'), '', 'reviewer remains blank');
   assert.ok(w.eval('SHEET_CFG.date') && !w.eval('SHEET_CFG.date').includes('/'), 'preparation date is automatically stored as Jalali month and year only');
-  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1, 'the manager has a unique restorable tab');
+  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 2, 'upload and profile details remain independently restorable');
+  assert.equal([...w.document.querySelectorAll('.audit-doc-tab')].some(tab=>tab.dataset.auditTab==='view:dashboard'),false,'the dashboard is not represented as a tab');
   w.document.querySelector('#auditModuleNav [data-product-view="ai"]').click();
   assert.equal(w.document.querySelector('#auditAIWorkspace').hidden, false, 'AI is a separate workspace view');
   assert.equal(w.document.querySelector('#routerPanel').parentElement.id, 'auditAIControls', 'the existing provider/model connection panel is moved into AI');
-  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 2, 'AI and case management use distinct page tabs');
+  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 3, 'AI, upload and profile details use distinct page tabs while dashboard stays un-tabbed');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab=>tab.dataset.auditTab==='view:files').querySelector('[data-audit-open-tab]').click();
   assert.equal(w.document.querySelector('#auditShellContent>.wrap').hidden, false, 'returning to the manager tab restores its intake view');
-  assert.equal(w.document.querySelector('#projectMeta').hidden, false, 'returning preserves the unified case-details view');
+  assert.equal(w.document.querySelector('#projectMeta').hidden, true, 'returning to the upload tab keeps profile details separate');
   const navToggle = w.document.querySelector('#auditMobileNavToggle');
   navToggle.click();
   assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-collapsed'), true, 'desktop navigation can be collapsed');
   navToggle.click();
   assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-collapsed'), false, 'desktop navigation can be restored');
+  assert.equal(errors.length, 0, errors.join('\n'));
+});
+
+test('the navigation is a click-open hierarchy with the requested worksheet placements and no favorites or recents menu', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  const nav = w.document.querySelector('.audit-product-nav');
+  assert.ok(nav);
+  assert.equal(nav.querySelector('[data-catalog-favorite]'), null, 'favorite shortcuts are absent from the navigation');
+  assert.equal(nav.querySelector('.audit-product-section'), null, 'favorite and recent-workpaper sections are removed');
+  assert.equal(nav.querySelector('.audit-tree-toolbar'), null, 'the separate divider/toolbar above workpapers is gone');
+  assert.ok(nav.querySelector('[data-product-view="dashboard"]') && nav.querySelector('[data-product-view="ai"]'));
+  assert.doesNotMatch(nav.textContent, /علاقه.?مندی|آخرین کاربرگ/);
+  const root = nav.querySelector('[data-catalog-category="workpapers"]');
+  const rootStyle=w.getComputedStyle(root.querySelector(':scope > summary'));
+  assert.equal(rootStyle.fontWeight,'700','the top-level workpaper label uses the same bold weight as other menu entries');
+  assert.equal(rootStyle.fontSize,'9px');
+  assert.equal(rootStyle.fontSize,'9px','the unified type scale keeps the compact navigation readable');
+  assert.ok(root.querySelector('.audit-top-nav-icon'),'workpapers have a dashboard-like icon tile');
+  assert.equal(w.getComputedStyle(root.querySelector('.audit-top-nav-icon')).backgroundColor,'rgb(231, 242, 240)');
+  for(const view of ['dashboard','files','ai']){
+    const item=nav.querySelector(`[data-product-view="${view}"]`);
+    assert.equal(w.getComputedStyle(item).fontWeight,'700',`${view} uses the same bold menu weight`);
+    assert.ok(item.querySelector('.audit-top-nav-icon'),`${view} has the matching icon tile`);
+    assert.equal(w.getComputedStyle(item.querySelector('.audit-top-nav-icon')).backgroundColor,'rgb(231, 242, 240)');
+  }
+  const general = nav.querySelector('[data-catalog-category="general"]');
+  const expenses = nav.querySelector('[data-catalog-category="expenses"]');
+  assert.ok(root && general && expenses, 'the new taxonomy replaces the previous top-level catalog');
+  assert.equal(nav.querySelector('[data-catalog-category="financial-statements"]'), null, 'the financial-statement branch is removed from navigation');
+  assert.equal(general.parentElement.closest('[data-catalog-category]'), root);
+  assert.equal(expenses.parentElement.closest('[data-catalog-category]'), root);
+  for(const branch of [root,general,expenses]){
+    assert.ok(branch.querySelector(':scope > summary .audit-top-nav-icon'),'every expandable menu item uses the same icon tile');
+    assert.equal(w.getComputedStyle(branch.querySelector(':scope > summary')).backgroundColor,'rgb(244, 248, 247)','every menu item has the same subtle halo');
+  }
+  assert.doesNotMatch(html,/\.audit-tree-category>summary:before/,'no category uses a one-off chevron marker');
+  assert.ok(general.querySelector('[data-catalog-open="module:mainWorkpaper"]'), 'the existing main workpaper is now under general workpapers');
+  const unavailableMain=general.querySelector('[data-catalog-open="module:mainWorkpaper"]');
+  assert.equal(unavailableMain.disabled,true,'workpapers stay disabled before an Excel ledger is loaded');
+  assert.equal(unavailableMain.querySelector('.audit-item-unavailable-note').textContent,'اکسل اسناد بارگذاری نشده');
+  assert.equal(w.getComputedStyle(unavailableMain).opacity,'0.55','unavailable workpapers are visibly dimmed');
+  assert.equal(root.open, false, 'the top level starts collapsed');
+  root.querySelector(':scope > summary').click();
+  assert.equal(root.open, true, 'the top level opens on click');
+  assert.equal(general.open, false, 'nested branches start collapsed and are opened by user action');
+  general.querySelector(':scope > summary').click();
+  assert.equal(general.open, true, 'clicking a parent reveals its next level');
+  const sampleItem=general.querySelector('[data-catalog-open="module:sample"]');
+  const analysisItem=general.querySelector('[data-catalog-open="module:analysis"]');
+  assert.ok(sampleItem, 'sampling is beneath general workpapers');
+  assert.ok(analysisItem, 'account analysis is beneath general workpapers');
+  assert.ok(sampleItem.querySelector('.audit-tree-item-icon'),'worksheet rows have the same colored icon tile');
+  assert.equal(w.getComputedStyle(sampleItem.querySelector('b')).fontWeight,'700','worksheet labels are bold at first glance');
+  assert.equal(w.getComputedStyle(general.querySelector(':scope > summary')).fontWeight,'700','nested menu branches use the same bold weight');
+  assert.equal(w.getComputedStyle(root.querySelector(':scope > summary')).textAlign,'right','the workpapers top-level row is right-aligned');
+  expenses.querySelector(':scope > summary').click();
+  assert.ok(expenses.querySelector('[data-catalog-open="module:variance"]'), 'expense variance is beneath expense headings');
+  assert.equal(nav.querySelector('[data-catalog-open^="statement:"]'), null, 'individual statement workpapers are no longer separate sidebar entries');
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
@@ -117,23 +206,23 @@ test('end users cannot create workpapers or subgroups, while developer registry 
   assert.equal(w.document.querySelector('#auditCreateWorkpaperDialog'), null);
   assert.equal(w.document.querySelector('#auditCreateCategoryDialog'), null);
   assert.ok(w.HesabrasiWorkpaperRegistry, 'the developer extension API is available without an end-user creation form');
-  const categoryId = w.HesabrasiWorkpaperRegistry.registerCategory({id:'dev-category:cash-confirmations',title:'تأییدیه‌های نقد',parentId:'position-assets'});
+  const categoryId = w.HesabrasiWorkpaperRegistry.registerCategory({id:'dev-category:cash-confirmations',title:'تأییدیه‌های نقد',parentId:'general'});
   w.HesabrasiWorkpaperRegistry.registerWorkpaper({id:'dev-workpaper:cash-confirmation',title:'کاربرگ تأییدیه بانک',code:'CASH-CNF-01',categoryId,moduleId:'sample'});
   const search = w.document.querySelector('[data-catalog-search]');
-  const positionBranch = w.document.querySelector('[data-catalog-category="position"]');
-  positionBranch.open = false; await wait(15);
+  const generalBranch = w.document.querySelector('[data-catalog-category="general"]');
+  generalBranch.open = false; await wait(15);
   search.value = 'CASH-CNF-01'; search.dispatchEvent(new w.Event('input', { bubbles: true }));
   const item = w.document.querySelector('.audit-product-tree .audit-tree-item:not([hidden]) .audit-tree-open[data-catalog-search-text*="cash-cnf-01"]');
   assert.ok(item, 'the developer-defined workpaper is discoverable by its stable code');
-  assert.ok(positionBranch.open, 'search opens the path to the matching result');
+  assert.ok(generalBranch.open, 'search opens the path to the matching result');
   assert.ok(item.title.includes('تأییدیه‌های نقد'), 'the workpaper exposes its taxonomy path');
   search.value = ''; search.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(15);
-  assert.equal(positionBranch.open, false, 'clearing search restores the previously collapsed taxonomy tree');
+  assert.equal(generalBranch.open, false, 'clearing search restores the previously collapsed taxonomy tree');
   assert.equal(w.HesabrasiWorkpaperRegistry.list()[0].categoryId, categoryId);
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
-test('the main workpaper keeps its real mapping workflow and exposes searchable existing sheets in the desktop tree', async t => {
+test('the main workpaper keeps its real mapping workflow and remains directly accessible from general workpapers', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await wait(300);
@@ -154,6 +243,24 @@ test('the main workpaper keeps its real mapping workflow and exposes searchable 
   assert.equal(w.document.querySelector('#mwMapFinish').disabled, false, 'the app still requires and accepts explicit mapping confirmation');
   w.document.querySelector('#mwMapFinish').click();
   await wait(100);
+  w.document.querySelector('.audit-product-nav [data-product-view="dashboard"]').click();
+  await wait(30);
+  const status=w.document.querySelector('.audit-case-status');
+  assert.equal(status.querySelector('b').textContent,'فایل اکسل بارگذاری شده');
+  assert.doesNotMatch(status.textContent,/دفتر آمادهٔ رسیدگی|اکسل اسناد بارگذاری نشده|بارگذاری کنید/,'the dashboard reports file inventory rather than generic readiness');
+  assert.equal(status.querySelector('[data-product-view="files"]'),null,'the upload action is removed after successful file intake');
+  const mainWorkpaperEntry=w.document.querySelector('.audit-product-nav [data-catalog-open="module:mainWorkpaper"]');
+  assert.ok(mainWorkpaperEntry && !mainWorkpaperEntry.disabled, 'the existing main workpaper appears as an enabled general-workpaper leaf after setup');
+  assert.equal(mainWorkpaperEntry.querySelector('.audit-item-unavailable-note'),null,'the unuploaded note is removed from worksheet rows after intake');
+  mainWorkpaperEntry.click();
+  await wait(40);
+  assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','selecting the general-workpaper leaf opens the real main workpaper module');
+  w.document.querySelector('.audit-product-nav [data-product-view="files"]').click();
+  assert.equal(w.eval('CUR_MODULE'),'home','the upload view opens when selected from an active workpaper tab');
+  assert.equal(w.document.querySelector('#homePick')!==null,true,'the upload controls render after switching away from the workpaper tab');
+  [...w.document.querySelectorAll('.audit-doc-tab')].find(tab=>tab.dataset.auditTab==='mainWorkpaper')?.querySelector('[data-audit-open-tab]')?.click();
+  assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the active module can be restored after visiting Excel upload');
+  await wait(100);
   const tree = w.document.querySelector('.audit-mw-tree');
   assert.ok(tree, 'the searchable workpaper tree is mounted after the real module workflow');
   assert.ok(tree.textContent.includes('صورت‌های مالی A-70 تا A-73'));
@@ -163,7 +270,7 @@ test('the main workpaper keeps its real mapping workflow and exposes searchable 
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
   assert.ok([...tree.querySelectorAll('[data-audit-tree-pair]')].some(pair => !pair.hidden && pair.textContent.includes('موجودی نقد')),
     'the tree filters the actual existing general-ledger workpapers using Latin digits');
-  assert.equal(errors.length, 0, errors.join('\\n'));
+  assert.equal(errors.length, 0, errors.join('\n'));
 });
 
 test('theme selection persists globally and printed workpapers retain white A4 page rules', async t => {
@@ -172,6 +279,8 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   await login(w);
   const button = w.document.querySelector('#themeBtn');
   assert.ok(button);
+  assert.equal(button.closest('.audit-product-nav')!==null,true,'the theme switch is placed inside the navigation menu');
+  assert.equal(w.document.querySelector('#auditHeaderTools #themeBtn'),null,'the theme switch is removed from the top toolbar');
   button.click();
   const selected = w.document.documentElement.getAttribute('data-theme');
   assert.ok(['dark','light'].includes(selected));
@@ -183,19 +292,40 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
-test('ledger period detection accepts Persian and Gregorian dates but never silently sets legal period end', async t => {
+test('ledger period detection silently proposes Jalali year and fiscal year end from the latest date-column entry', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await login(w);
-  w.eval(`SHEET_CFG.year='';SHEET_CFG.periodEnd='';auditCurrentImportFile={name:'Ledger 1404-06-30.xlsx'};currentHeaders=['شماره سند','تاریخ سند'];FULL_ROWS=[{'شماره سند':'1','تاریخ سند':'۱۴۰۴/۰۱/۰۲'},{'شماره سند':'2','تاریخ سند':'2025-09-21'}];ACCOUNT_ROWS=FULL_ROWS;`);
+  w.eval(`SHEET_CFG.year='';SHEET_CFG.periodEnd='';auditCurrentImportFile={name:'Ledger 1404-06-30.xlsx'};currentHeaders=['شماره سند','تاریخ سند'];FULL_ROWS=[{'شماره سند':'1','تاریخ سند':'۱۴۰۴/۰۱/۰۲'},{'شماره سند':'2','تاریخ سند':'2025-09-21'},{'شماره سند':'3','تاریخ سند':'2026-03-19'}];ACCOUNT_ROWS=FULL_ROWS;`);
   const detected = w.HesabrasiCaseMetadata.detect();
   assert.equal(detected.ok, true);
-  assert.equal(detected.count, 2, 'Persian Jalali and Gregorian dates are both parsed');
-  assert.equal(w.eval('SHEET_CFG.periodEnd'), '', 'the last ledger entry is not silently asserted as legal period end');
+  assert.equal(detected.count, 3, 'Persian Jalali and Gregorian dates are both parsed, including the latest Esfand document');
+  assert.equal(detected.periodEnd, '1404/12/29', 'the suggestion is the end of the latest document year, not its exact posting date');
+  assert.equal(w.eval('SHEET_CFG.periodEnd'), '1404/12/29', 'the fiscal period end is automatically set to Esfand 29');
   assert.equal(w.eval('SHEET_CFG.year'), '1404', 'detected year is proposed only when the user has not entered one');
-  assert.match(w.document.querySelector('#metaDateDetection').textContent, /ثابت نمی‌کند/);
-  w.eval(`currentHeaders=['تاریخ سند','تاریخ ثبت'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۴/۰۱/۰۲','تاریخ ثبت':'۱۴۰۴/۰۱/۰۳'}]`);
-  assert.equal(w.HesabrasiCaseMetadata.detect().reason, 'ambiguous-date-sources', 'two equally plausible date columns require review');
+  assert.equal(w.document.querySelector('#metaPeriodEnd').value, '1404/12/29', 'the period-end field is silently populated with the fiscal-year end');
+  assert.equal(w.document.querySelector('#metaDateDetection'), null, 'the automatic calculation is not announced to the user');
+  assert.equal(w.document.querySelector('#metaFileStatus'), null, 'no date-detection status messages are displayed');
+  w.eval(`currentHeaders=['تاریخ سند'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۴/۰۶/۱۵'}];SHEET_CFG.year='';SHEET_CFG.periodEnd='';`);
+  assert.equal(w.HesabrasiCaseMetadata.detect().periodEnd,'1404/06/31','period end is the last day of the latest Jalali month, not always Esfand');
+  w.eval(`currentHeaders=['تاریخ سند'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۴/۰۷/۱۵'}];SHEET_CFG.year='';SHEET_CFG.periodEnd='';`);
+  assert.equal(w.HesabrasiCaseMetadata.detect().periodEnd,'1404/07/30','the end of a Jalali month after month six has 30 days');
+  w.eval(`currentHeaders=['تاریخ سند'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۳/۱۲/۲۰'}];SHEET_CFG.year='';SHEET_CFG.periodEnd='';`);
+  assert.equal(w.HesabrasiCaseMetadata.detect().periodEnd,'1403/12/30','leap Jalali Esfand ends on day 30');
+  w.eval(`currentHeaders=['تاریخ سند'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۴/۱۲/۲۰'}];SHEET_CFG.year='';SHEET_CFG.periodEnd='';`);
+  assert.equal(w.HesabrasiCaseMetadata.detect().periodEnd,'1404/12/29','non-leap Jalali Esfand ends on day 29');
+  w.eval(`currentHeaders=['تاریخ سند','تاریخ مدرک'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۴/۰۱/۰۲','تاریخ مدرک':'۱۴۰۴/۰۱/۰۳'}]`);
+  assert.equal(w.HesabrasiCaseMetadata.detect().reason, 'ambiguous-date-sources', 'two equally plausible date columns are not used for a silent suggestion');
+  assert.equal(w.document.querySelector('#metaYear').value,'','an ambiguous new upload clears a stale automatically generated year');
+  assert.equal(w.document.querySelector('#metaPeriodEnd').value,'','an ambiguous new upload clears a stale automatically generated period end');
+  w.eval(`currentHeaders=['تاریخ سند'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۵/۰۱/۰۱'}]`);
+  w.HesabrasiCaseMetadata.detect();
+  w.document.querySelector('#metaYear').value='1403';w.document.querySelector('#metaYear').dispatchEvent(new w.Event('input',{bubbles:true}));
+  w.document.querySelector('#metaPeriodEnd').value='1403/12/29';w.document.querySelector('#metaPeriodEnd').dispatchEvent(new w.Event('input',{bubbles:true}));
+  w.eval(`currentHeaders=['تاریخ سند'];FULL_ROWS=[{'تاریخ سند':'۱۴۰۶/۰۱/۰۱'}]`);
+  w.HesabrasiCaseMetadata.detect();
+  assert.equal(w.eval('SHEET_CFG.year'),'1403','a manually edited fiscal year is not overwritten by a later upload');
+  assert.equal(w.eval('SHEET_CFG.periodEnd'),'1403/12/29','a manually edited period end is not overwritten by a later upload');
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
