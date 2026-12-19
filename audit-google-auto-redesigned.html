@@ -20814,6 +20814,19 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       #auditNavigationLoading .audit-loader-spinner{width:26px;height:26px;border:3px solid #d8e4e2;border-top-color:#246d65;border-radius:50%;animation:audit-loader-spin .75s linear infinite}
       #auditNavigationLoading small{color:#667675;font-size:11px}
       @keyframes audit-loader-spin{to{transform:rotate(360deg)}}@keyframes audit-loader-in{from{opacity:0}to{opacity:1}}
+      #auditDesktopShell #auditModuleNav{--audit-nav-caption:clamp(9px,2.45vw,10px);--audit-nav-body:clamp(11px,3vw,12px);--audit-nav-heading:clamp(12px,3.3vw,14px);}
+      #auditModuleNav .audit-product-nav{font-size:var(--audit-nav-body);line-height:1.5}
+      #auditDesktopShell #auditModuleNav .audit-nav-brand b{font-size:var(--audit-nav-heading);line-height:1.4}
+      #auditDesktopShell #auditModuleNav .audit-nav-brand small,#auditDesktopShell #auditModuleNav .audit-nav-case small{font-size:var(--audit-nav-caption);line-height:1.45}
+      #auditDesktopShell #auditModuleNav .audit-nav-case b{font-size:var(--audit-nav-body);line-height:1.5}
+      #auditDesktopShell #auditModuleNav .audit-global-search-label{font-size:var(--audit-nav-caption);line-height:1.5}
+      #auditDesktopShell #auditModuleNav .audit-global-search-label input{font-size:var(--audit-nav-body)!important;line-height:1.45;}
+      #auditDesktopShell #auditModuleNav .audit-product-nav :is(.audit-product-dashboard,.audit-nav-shortcut){font-size:var(--audit-nav-body)!important;line-height:1.5!important;}
+      #auditDesktopShell #auditModuleNav .audit-product-nav .audit-tree-category>summary{font-size:var(--audit-nav-body)!important;line-height:1.5!important;}
+      #auditDesktopShell #auditModuleNav .audit-product-nav .audit-tree-copy b{font-size:var(--audit-nav-body)!important;line-height:1.45!important;}
+      #auditDesktopShell #auditModuleNav .audit-product-nav :is(.audit-tree-kind,.audit-tree-open small,.audit-product-footer){font-size:var(--audit-nav-caption)!important;line-height:1.5!important;}
+      #auditDesktopShell #auditModuleNav .audit-product-nav .audit-tree-category>summary>span:not(.audit-top-nav-icon){font-size:var(--audit-nav-caption)!important;}
+      #auditDesktopShell #auditHeaderTools .audit-theme-control{font-size:clamp(10px,2.7vw,11px)!important;line-height:1.4!important;}
       .audit-top-nav-icon.audit-icon-upload{border-radius:50%!important;box-shadow:inset 0 0 0 1px #9eb4dd}
       .audit-top-nav-icon.audit-icon-workpaper{border-radius:4px!important;box-shadow:inset 0 0 0 1px #c4a56c}
       :root[data-theme="dark"] #auditNavigationLoading{background:rgba(0,0,0,.64)}

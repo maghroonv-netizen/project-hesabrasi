@@ -150,7 +150,7 @@ test('the navigation is a click-open hierarchy with the requested worksheet plac
   const root = nav.querySelector('[data-catalog-category="workpapers"]');
   const rootStyle=w.getComputedStyle(root.querySelector(':scope > summary'));
   assert.equal(rootStyle.fontWeight,'700','the top-level workpaper label uses the same bold weight as other menu entries');
-  assert.equal(rootStyle.fontSize,'12px','workpaper category labels use the shared menu type scale');
+  assert.ok(['12px','var(--audit-nav-body)'].includes(rootStyle.fontSize),'workpaper category labels use the shared responsive menu type scale');
   assert.ok(root.querySelector('.audit-top-nav-icon'),'workpapers have a dashboard-like icon tile');
   assert.equal(w.getComputedStyle(root.querySelector('.audit-top-nav-icon')).backgroundColor,'rgb(231, 242, 240)');
   for(const view of ['dashboard','files','ai']){
@@ -332,6 +332,7 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.match(shellStyle,/audit-nav-open #auditNavBackdrop\{[^}]*backdrop-filter:blur\(5px\)/,'the open-menu scrim blurs without hiding the underlying page');
   assert.match(shellStyle,/audit-nav-open #auditModuleNav\{[^}]*top:0!important;bottom:0!important;height:100dvh/,'the mobile navigation fills the full viewport height');
   assert.ok(redesignedStyle.length>0,'the redesigned shell theme is mounted after login');
+  assert.match(html,/--audit-nav-caption:clamp\(9px,2\.45vw,10px\);--audit-nav-body:clamp\(11px,3vw,12px\);--audit-nav-heading:clamp\(12px,3\.3vw,14px\)/,'navigation uses an ordered responsive font scale for captions, items and headings');
   assert.match(html,/--bg:#000;--panel:#080808;--ink:#f5f5f5/,'the night theme uses a true-black application background with high-contrast text');
   assert.match(html,/\.sample-paper-box,\.sheet,\.audit-template,\.wp-paper,\.report-paper[^{]*\{[^}]*background:#fff!important/,'workpaper preview pages are locked to white in night theme');
   assert.match(html,/function sampleFitPreviewToWidth\(canvas\)[\s\S]*?canvas\.style\.zoom=/,'the completed sampling preview scales down to fit its desktop workspace');
