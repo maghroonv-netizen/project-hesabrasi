@@ -282,7 +282,10 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   const shellStyle=w.document.querySelector('#audit-unified-design-system')?.textContent||'';
   assert.match(shellStyle,/audit-nav-open #auditModuleNav\{[^}]*backdrop-filter:blur\(18px\)/,'the mobile menu pane is translucent and blurs the page behind it');
   assert.match(shellStyle,/audit-nav-open #auditNavBackdrop\{[^}]*backdrop-filter:blur\(5px\)/,'the open-menu scrim blurs without hiding the underlying page');
-  assert.equal(button.closest('.audit-product-nav')!==null,true,'the theme switch is placed inside the navigation menu');
+  assert.match(shellStyle,/audit-nav-open #auditModuleNav\{[^}]*top:0!important;bottom:0!important;height:100dvh/,'the mobile navigation fills the full viewport height');
+  assert.ok(shellStyle.includes(':root[data-theme="dark"] body.audit-shell-active #auditDesktopShell #auditModuleNav{background:#202124!important'),'dark mode uses the same dark surface throughout the navigation');
+  assert.equal(button.closest('.audit-nav-brand')!==null,true,'the theme switch is a separate control in the menu header, above the navigation items');
+  assert.equal(button.closest('.audit-product-nav'),null,'the theme switch is not one of the menu items');
   assert.equal(w.document.querySelector('#auditHeaderTools #themeBtn'),null,'the theme switch is removed from the top toolbar');
   button.click();
   const selected = w.document.documentElement.getAttribute('data-theme');
