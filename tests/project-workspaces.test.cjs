@@ -150,8 +150,7 @@ test('the navigation is a click-open hierarchy with the requested worksheet plac
   const root = nav.querySelector('[data-catalog-category="workpapers"]');
   const rootStyle=w.getComputedStyle(root.querySelector(':scope > summary'));
   assert.equal(rootStyle.fontWeight,'700','the top-level workpaper label uses the same bold weight as other menu entries');
-  assert.equal(rootStyle.fontSize,'9px');
-  assert.equal(rootStyle.fontSize,'9px','the unified type scale keeps the compact navigation readable');
+  assert.equal(rootStyle.fontSize,'12px','workpaper category labels use the shared menu type scale');
   assert.ok(root.querySelector('.audit-top-nav-icon'),'workpapers have a dashboard-like icon tile');
   assert.equal(w.getComputedStyle(root.querySelector('.audit-top-nav-icon')).backgroundColor,'rgb(231, 242, 240)');
   for(const view of ['dashboard','files','ai']){
@@ -173,6 +172,9 @@ test('the navigation is a click-open hierarchy with the requested worksheet plac
   assert.doesNotMatch(html,/\.audit-tree-category>summary:before/,'no category uses a one-off chevron marker');
   assert.ok(general.querySelector('[data-catalog-open="module:mainWorkpaper"]'), 'the existing main workpaper is now under general workpapers');
   const unavailableMain=general.querySelector('[data-catalog-open="module:mainWorkpaper"]');
+  const aiItem=nav.querySelector('[data-product-view="ai"]');
+  assert.equal(w.getComputedStyle(unavailableMain.querySelector('.audit-tree-copy b')).fontSize,w.getComputedStyle(aiItem).fontSize,'workpaper titles and AI use the same font size');
+  assert.equal(w.getComputedStyle(unavailableMain.querySelector('.audit-tree-copy b')).fontFamily,w.getComputedStyle(aiItem).fontFamily,'workpaper titles and AI use the same font family');
   assert.equal(unavailableMain.disabled,true,'workpapers stay disabled before an Excel ledger is loaded');
   assert.equal(unavailableMain.querySelector('.audit-item-unavailable-note').textContent,'اکسل اسناد بارگذاری نشده');
   assert.equal(w.getComputedStyle(unavailableMain).opacity,'0.55','unavailable workpapers are visibly dimmed');
