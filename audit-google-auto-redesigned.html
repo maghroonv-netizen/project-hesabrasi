@@ -19875,7 +19875,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   const stepsFor=id=>MODULE_STEPS[id]||[];
   const titleFor=(id,step)=>stepsFor(id).find(x=>String(x.n)===String(step))?.title||'';
   const moduleFor=id=>MODULES.find(x=>x.id===id);
-  const moduleReady=()=>!!(ACCOUNT_ROWS.length&&FULL_ROWS.length&&ENTRY.phase==='ready');
+  const moduleReady=()=>!!(ACCOUNT_ROWS.length&&FULL_ROWS.length&&(ENTRY.phase==='ready'||window.sharedOpeningReady?.()));
   const labelFor=(id,step)=>{const m=moduleFor(id);if(!m)return 'فضای کار';const part=titleFor(id,step);return part&&stepsFor(id).length>1?`${m.name} · ${part}`:m.name;};
   function routeKey(){return CUR_MODULE==='home'?'':String(CUR_MODULE||'');}
   function recordRoute(){
@@ -20043,7 +20043,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     $('auditGlobalTabs').addEventListener('click',handleNav);
     $('auditMobileNavToggle').onclick=()=>{if(innerWidth>780){const collapsed=$('auditDesktopShell').classList.toggle('audit-nav-collapsed');$('auditMobileNavToggle').setAttribute('aria-label',collapsed?'نمایش فهرست':'پنهان‌کردن فهرست');}else drawer(!drawerOpen);};$('auditNavBackdrop').onclick=()=>drawer(false);
     renderNav();renderTabs();renderHeading();renderStatus();renderNavActive();shellReady=true;observeWorkpaper();
-    document.addEventListener('audit-import-confirmed',()=>{recordRoute();renderNav();renderNavActive();});
+    window.addEventListener('audit-import-confirmed',()=>{recordRoute();renderNav();renderNavActive();});
     $('metaContinue')?.addEventListener('click',()=>setTimeout(()=>{if(!document.body.classList.contains('meta-stage-active')){caseWorkspaceView=caseWorkspaceReturn;renderNav();renderHeading();}},0));
     document.addEventListener('click',event=>{if(event.target.closest('#yearFilesContinue'))setTimeout(()=>{if(ENTRY.phase==='ready'){caseWorkspaceView='overview';renderNav();renderHeading();}},0);});
     window.addEventListener('resize',()=>{if(innerWidth>780)drawer(false);else $('auditDesktopShell')?.classList.remove('audit-nav-collapsed');});
@@ -20091,7 +20091,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   const modules = () => typeof MODULES !== 'undefined' ? MODULES : [];
   const moduleSteps = () => typeof MODULE_STEPS !== 'undefined' ? MODULE_STEPS : {};
   const currentModule = () => typeof CUR_MODULE !== 'undefined' ? CUR_MODULE : 'home';
-  const appReady = () => rows().length > 0 && accounts().length > 0 && entry().phase === 'ready';
+  const appReady = () => rows().length > 0 && accounts().length > 0 && (entry().phase === 'ready' || !!window.sharedOpeningReady?.());
   const hasUploadedExcel = () => rows().length > 0 || entry().phase !== 'upload';
 
   const scopeKey = () => {
@@ -20799,7 +20799,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     });
     document.addEventListener('audit-product-view-switch',event=>{const view=event.detail?.view||'dashboard';if(view==='files'){CUR_MODULE='home';ENTRY.phase='upload';renderModuleHome();}showView(view);if(view==='ai')renderAIWorkspace();if(view==='catalog')renderCatalogPage();renderProductHeading();});
     document.addEventListener('audit-ledger-loaded',()=>detectLedgerPeriod());
-    document.addEventListener('audit-import-confirmed',()=>setTimeout(()=>{buildCatalog();renderDashboard();refreshSidebar();detectLedgerPeriod();},0));
+    window.addEventListener('audit-import-confirmed',()=>setTimeout(()=>{buildCatalog();renderDashboard();refreshSidebar();detectLedgerPeriod();},0));
     document.addEventListener('audit-shared-years-changed',()=>{renderDashboard();});
     window.addEventListener('hesabrasi-catalog-updated',()=>{buildCatalog();renderDashboard();renderProductHeading();});
     window.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&$('auditAuthGate')?.hidden){event.preventDefault();$('auditModuleNav')?.querySelector('[data-catalog-search]')?.focus();}});

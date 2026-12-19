@@ -98,7 +98,7 @@ test('Excel intake comes first and case details are a separate post-upload view'
   w.document.dispatchEvent(new w.Event('audit-ledger-loaded'));
   assert.equal(w.eval('SHEET_CFG.year'),'1404','the year is detected immediately after the mapped Excel ledger loads');
   assert.equal(w.eval('SHEET_CFG.periodEnd'),'1404/12/29','the fiscal year-end is silently filled before profile details are opened');
-  w.document.dispatchEvent(new w.CustomEvent('audit-import-confirmed'));
+  w.dispatchEvent(new w.Event('audit-import-confirmed'));
   await wait(20);
   assert.equal(w.document.querySelector('[data-product-view="details"]').disabled, false, 'case details become available after an Excel upload');
   assert.equal(w.document.querySelector('#editProjectMeta').disabled,false,'the profile shortcut unlocks with the uploaded ledger');
@@ -196,6 +196,28 @@ test('the navigation is a click-open hierarchy with the requested worksheet plac
   assert.ok(expenses.querySelector('[data-catalog-open="module:variance"]'), 'expense variance is beneath expense headings');
   assert.equal(nav.querySelector('[data-catalog-open^="statement:"]'), null, 'individual statement workpapers are no longer separate sidebar entries');
   assert.equal(errors.length, 0, errors.join('\n'));
+});
+
+test('confirmed ledger workpapers stay enabled while the manager is showing its Excel upload stage', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`FULL_ROWS=[{'شماره سند':'1','شرح سند':'نمونه','بدهکار':25,'بستانکار':0}];ACCOUNT_ROWS=FULL_ROWS;ENTRY.phase='upload';`);
+  w.sharedOpeningReady=()=>false;
+  w.dispatchEvent(new w.Event('audit-import-confirmed'));
+  await wait(30);
+  const main=w.document.querySelector('.audit-product-nav [data-catalog-open="module:mainWorkpaper"]');
+  assert.ok(main);
+  assert.equal(main.disabled,true,'the worksheet stays locked until the opening data is confirmed');
+  w.sharedOpeningReady=()=>true;
+  w.dispatchEvent(new w.Event('audit-import-confirmed'));
+  await wait(30);
+  const refreshedMain=w.document.querySelector('.audit-product-nav [data-catalog-open="module:mainWorkpaper"]');
+  assert.ok(refreshedMain);
+  assert.equal(refreshedMain.disabled,false,'a validated/confirmed ledger remains usable even when the manager view keeps ENTRY.phase at upload');
+  refreshedMain.click();
+  assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the enabled worksheet opens its actual module');
+  assert.equal(errors.length,0,errors.join('\n'));
 });
 
 test('end users cannot create workpapers or subgroups, while developer registry entries appear in the live tree', async t => {
