@@ -20821,9 +20821,9 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       :root[data-theme="dark"] #auditNavigationLoading small{color:#c0c0c0}
       :root[data-theme="dark"] #auditNavigationLoading .audit-loader-spinner{border-color:#333;border-top-color:#f5f5f5}
       .sample-output-settings{min-width:0;max-width:100%;}
-      .sample-output-settings .xfer-opt{display:flex;align-items:flex-start;width:100%;max-width:100%;min-width:0;box-sizing:border-box;gap:9px;}
-      .sample-output-settings .xfer-opt>input{flex:0 0 auto;margin-top:5px;}
-      .sample-output-settings .xfer-opt>span{display:block;flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere;}
+      .sample-output-settings .xfer-opt{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:9px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
+      .sample-output-settings .xfer-opt>input{grid-column:1;grid-row:1;margin:5px 0 0;justify-self:start;}
+      .sample-output-settings .xfer-opt>span{display:block;grid-column:2;grid-row:1;width:100%;min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere;}
       .sample-output-settings .btnrow{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;min-width:0;}
       .sample-output-settings .btnrow button{max-width:100%;white-space:normal;}
       #sheetViews .sheetwrap{min-width:0;max-width:100%;}
