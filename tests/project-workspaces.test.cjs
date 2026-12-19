@@ -168,7 +168,7 @@ test('the navigation is a click-open hierarchy with the requested worksheet plac
   assert.equal(expenses.parentElement.closest('[data-catalog-category]'), root);
   for(const branch of [root,general,expenses]){
     assert.ok(branch.querySelector(':scope > summary .audit-top-nav-icon'),'every expandable menu item uses the same icon tile');
-    assert.equal(w.getComputedStyle(branch.querySelector(':scope > summary')).backgroundColor,'rgb(244, 248, 247)','every menu item has the same subtle halo');
+    assert.equal(w.getComputedStyle(branch.querySelector(':scope > summary')).borderRadius,'8px','every menu item uses the same rounded shape');
   }
   assert.doesNotMatch(html,/\.audit-tree-category>summary:before/,'no category uses a one-off chevron marker');
   assert.ok(general.querySelector('[data-catalog-open="module:mainWorkpaper"]'), 'the existing main workpaper is now under general workpapers');
@@ -284,6 +284,8 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.match(shellStyle,/audit-nav-open #auditNavBackdrop\{[^}]*backdrop-filter:blur\(5px\)/,'the open-menu scrim blurs without hiding the underlying page');
   assert.match(shellStyle,/audit-nav-open #auditModuleNav\{[^}]*top:0!important;bottom:0!important;height:100dvh/,'the mobile navigation fills the full viewport height');
   assert.ok(shellStyle.includes(':root[data-theme="dark"] body.audit-shell-active #auditDesktopShell #auditModuleNav{background:#202124!important'),'dark mode uses the same dark surface throughout the navigation');
+  assert.ok(shellStyle.includes('body.audit-shell-active #auditDesktopShell #auditModuleNav :is(.audit-product-dashboard,.audit-nav-shortcut,.audit-tree-open){box-sizing:border-box;min-height:34px'),'workpaper, dashboard and menu entries share consistent geometry');
+  assert.ok(shellStyle.includes('var(--accent)!important}'),'menu item colors use the shared theme accent instead of a hard-coded blue');
   assert.equal(button.closest('.audit-nav-brand')!==null,true,'the theme switch is a separate control in the menu header, above the navigation items');
   assert.equal(button.closest('.audit-product-nav'),null,'the theme switch is not one of the menu items');
   assert.equal(w.document.querySelector('#auditHeaderTools #themeBtn'),null,'the theme switch is removed from the top toolbar');
