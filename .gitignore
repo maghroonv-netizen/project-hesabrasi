@@ -5,3 +5,7 @@ node_modules/
 
 # Generated Cloudflare Pages deployment artifact
 /dist/
+
+# Local Wrangler state and private development variables
+.wrangler/
+.dev.vars*
