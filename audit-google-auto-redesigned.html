@@ -8394,6 +8394,21 @@ function samplePositionEvidence(root){
   if(shift)button.style.transform='translateX('+shift+'px)';
  });
 }
+function sampleFitPreviewToWidth(canvas){
+ if(!canvas||canvas.dataset.paginated!=='1')return;
+ const paper=canvas.querySelector('.sample-paper-box');if(!paper)return;
+ const available=canvas.parentElement?.clientWidth||canvas.clientWidth;
+ const paperMm=parseFloat(paper.style.getPropertyValue('--sample-full-width'))||297;
+ const paperPx=paperMm*96/25.4;
+ if(!(available>0&&paperPx>0))return;
+ // Scale only the on-screen preview after pagination. The print copy is cloned
+ // without this canvas-level zoom, so A4/Letter dimensions remain untouched.
+ canvas.style.zoom=String(Math.max(.3,Math.min(1,(available-12)/paperPx)));
+}
+if(typeof window!=='undefined'&&!window.__samplePreviewFitResizeBound){
+ window.__samplePreviewFitResizeBound=true;
+ window.addEventListener('resize',()=>document.querySelectorAll('#sheetViews [data-sheet-canvas]').forEach(sampleFitPreviewToWidth),{passive:true});
+}
 function sampleRenderOnScreenPages(viewEl){
  if(!viewEl)return;
  const canvas=viewEl.querySelector('[data-sheet-canvas]');if(!canvas)return;
@@ -8407,6 +8422,7 @@ function sampleRenderOnScreenPages(viewEl){
  const ws=Number.isFinite(viewIdx)&&SHEET_OUT[viewIdx]?SHEET_OUT[viewIdx].w:null;
  const lay=samplePrintLayout(ws);
  if(canvas.dataset.paginated==='1'){
+  sampleFitPreviewToWidth(canvas);
   const count=canvas.querySelectorAll('.sample-print-page').length;
   const badge=viewEl.querySelector('[data-page-badge]');
   if(badge&&count)badge.textContent=`صفحه‌بندی خودکار: ${faNum(count)} صفحه (${lay.orientation==='landscape'?'افقی':'عمودی'}${lay.density==='compact'?' · فشرده':''})`;
@@ -8420,7 +8436,7 @@ function sampleRenderOnScreenPages(viewEl){
  try{
   const pages=sampleTemplatePreparePrint(measure,{screenMode:true,worksheet:ws});
   if(!pages.length)throw new Error('هیچ صفحه‌ای ساخته نشد.');
-  canvas.replaceChildren(...measure.childNodes);canvas.dataset.paginated='1';samplePositionEvidence(canvas);
+  canvas.replaceChildren(...measure.childNodes);canvas.dataset.paginated='1';samplePositionEvidence(canvas);sampleFitPreviewToWidth(canvas);
   if(ws)installGroupRowHandles(canvas,'.sampling-template tr.item,.sampling-template tr.sample-continuation,.sampling-template tr.sample-page-total,.sampling-template tr.sample-brought-forward,.sampling-template .recap tr.sumrow',r=>r.matches('.sample-page-total,.sample-brought-forward,.sumrow'),ws,()=>drawSheets(true));
   requestAnimationFrame(()=>{if(canvas.isConnected)samplePositionEvidence(canvas);});
   const badge=viewEl.querySelector('[data-page-badge]');
@@ -20748,6 +20764,39 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       .entry-back,#openingBackToColumns,#sharedYearBack,#anaBackToAccounts{display:none!important}
       #projectMeta .meta-path{display:none!important}
       @media(max-width:700px){#auditDesktopShell{grid-template-rows:auto minmax(0,1fr)!important}#auditShellHeader{grid-template-rows:43px auto!important}.audit-shell-toolbar{gap:6px!important;padding-inline:8px!important}.audit-shell-company{display:none!important}#auditGlobalTabs{max-height:68px;padding-inline:7px!important}.audit-doc-tab{max-width:175px}.audit-doc-tab-title{max-width:118px}#auditShellContent{padding:10px!important}#auditShellContent .map-row{grid-template-columns:minmax(100px,.7fr) minmax(130px,1fr) auto 28px;gap:6px;padding:7px!important}#auditShellContent .audit-sheet-choice-list{grid-template-columns:1fr}#auditShellContent .audit-sheet-picker-actions{align-items:stretch;flex-direction:column}#auditShellContent .audit-sheet-picker-actions button{width:100%}#auditShellContent .audit-no-files{align-items:flex-start;flex-wrap:wrap}#auditShellContent .audit-no-files>button{width:100%}}
+      /* Black night theme for the application chrome; workpaper pages remain paper-white. */
+      :root[data-theme="dark"]{color-scheme:dark;--bg:#000;--panel:#080808;--ink:#f5f5f5;--muted:#b8b8b8;--line:#2b2b2b;--accent:#e5e5e5;--accent-ink:#000;--ok:#e5e5e5;--ok-bg:#151515;--bad:#ffb4a8;--bad-bg:#1b0909;--desk-ink:#f5f5f5;--desk-jade:#e5e5e5;--desk-line:#2b2b2b;--desk-surface:#000;--desk-panel:#080808;color-scheme:dark}
+      @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--panel:#080808;--ink:#f5f5f5;--muted:#b8b8b8;--line:#2b2b2b;--accent:#e5e5e5;--accent-ink:#000;--ok:#e5e5e5;--ok-bg:#151515;--bad:#ffb4a8;--bad-bg:#1b0909;--desk-ink:#f5f5f5;--desk-jade:#e5e5e5;--desk-line:#2b2b2b;--desk-surface:#000;--desk-panel:#080808;color-scheme:dark}}
+      :root[data-theme="dark"] body.audit-shell-active,:root[data-theme="dark"] body.audit-shell-active #auditDesktopShell,:root[data-theme="dark"] body.audit-shell-active #auditShellMain,:root[data-theme="dark"] body.audit-shell-active #auditShellContent,:root[data-theme="dark"] body.audit-shell-active #auditModuleNav,:root[data-theme="dark"] body.audit-shell-active #auditPageHeading,:root[data-theme="dark"] body.audit-shell-active #auditStatusBar{background:#000!important;color:#f5f5f5!important;border-color:#252525!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellHeader,:root[data-theme="dark"] body.audit-shell-active #auditHeaderTools,:root[data-theme="dark"] body.audit-shell-active #auditGlobalTabs,:root[data-theme="dark"] body.audit-shell-active #auditStepNav,:root[data-theme="dark"] body.audit-shell-active #auditModuleNav :is(.audit-nav-case,.audit-product-tree,.audit-product-controls,.audit-product-footer,.audit-tree-category,:is(.audit-nav-brand)){background:#080808!important;color:#f5f5f5!important;border-color:#252525!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent :is(article,fieldset,.card,.panel,.box,.stage,.summary,.stat,.map-row,.modal,.modal-box,.modal-head,.modal-body,.drop,.audit-panel,.audit-welcome,.audit-case-status,.audit-uploaded-file,.audit-no-files,.audit-file-review-head,.audit-mapping-summary,.audit-sheet-picker,.audit-sheet-choice,.year-upload-tile,.level-box,.ana-levels,.variance-controls,.variance-summary,.variance-ai-box,.sr-panel,.sr-card,.analysis-card,.setting-card,.report-card,[class*="-panel"],[class*="-card"],[class*="-toolbar"],[class*="-controls"],[class*="-summary"],[class*="-tile"],[class*="-box"],[class*="-list"]):not(.sheet):not(.sheet *){background-color:#080808!important;border-color:#292929!important;color:#f5f5f5!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditDesktopShell :not(.sheet):not(.sheet *){color:#f5f5f5!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditDesktopShell :is(button,input,select,textarea):not(.sheet *):not(.sample-paper-box *){background-color:#090909!important;border-color:#333!important;color:#f5f5f5!important;box-shadow:none!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditDesktopShell :is(button.confirm,.btn.primary,button[type="submit"]):not(.sheet *){background:#171717!important;border:1px solid #555!important;color:#fff!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditModuleNav :is(.audit-tree-open.is-active,.audit-tree-category[open]>summary,.audit-product-dashboard.is-active,.audit-nav-shortcut.is-active){background:#191919!important;border-color:#555!important;color:#fff!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent :is(.badge-exact,.badge-guess,.badge-none,.map-badge,.sample-cp-mode-pill){background:#151515!important;border-color:#383838!important;color:#f5f5f5!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent table:not(.sheet table){background:#080808!important;color:#f5f5f5!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent table:not(.sheet table) :is(th,td){border-color:#303030!important}
+      /* Screen preview and print copies are immutable white paper in either theme. */
+      body.audit-shell-active #auditShellContent :is(.sample-paper-box,.sheet,.audit-template,.wp-paper,.report-paper,.audit-custom-document){--bg:#fff;--panel:#fff;--ink:#171717;--muted:#555;--line:#b8b8b8;color-scheme:light;background:#fff!important;color:#171717!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent :is(.sample-paper-box,.sheet,.audit-template,.wp-paper,.report-paper,.audit-custom-document){background:#fff!important;color:#171717!important;box-shadow:0 2px 8px #0002!important}
+      :root[data-theme="dark"] body.audit-shell-active #auditShellContent :is(.sample-paper-box,.sheet,.audit-template,.wp-paper,.report-paper,.audit-custom-document) :is(button,input,select,textarea){background-color:#fff!important;color:#171717!important;border-color:#b8b8b8!important}
+      :root[data-theme="dark"] #auditAuthGate{background:#000!important;color:#fff!important}
+      :root[data-theme="dark"] #auditAuthGate .audit-login-backdrop{background:#050505!important}
+      :root[data-theme="dark"] #auditAuthGate .audit-login-panel{background:#080808!important;color:#f5f5f5!important;border-color:#333!important}
+      :root[data-theme="dark"] #auditAuthGate :is(input,button){background:#0b0b0b!important;color:#fff!important;border-color:#333!important}
+      /* The sampling toolbar wraps inside the workspace; the paper scales to the available desktop width. */
+      #sheetViews .sheetwrap{min-width:0;max-width:100%;}
+      #sheetViews .sheetwrap>.btnrow.no-print{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
+      #sheetViews .sheetwrap>.btnrow.no-print>*{min-width:0;max-width:100%;}
+      #sheetViews .sample-cp-mode-pill{white-space:normal!important;overflow-wrap:anywhere;line-height:1.45;}
+      #sheetViews .sample-print-controls{display:flex;flex:1 1 210px;min-width:180px;max-width:100%;flex-wrap:wrap;justify-content:space-between;}
+      #sheetViews .sample-print-controls select{width:auto;max-width:100%;min-width:0;}
+      #sheetViews .sample-col-tools{flex:1 1 100%;min-width:0;max-width:100%;}
+      #sheetViews .sample-col-hint{white-space:normal;line-height:1.5;}
+      #sheetViews .sample-col-btn,#sheetViews .print-btn{max-width:100%;white-space:normal;}
+      #sheetViews .scrollx[data-sheet-canvas]{width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible;}
+      #sheetViews .scrollx[data-sheet-canvas]>.sample-paper-box{margin-inline:auto;}
     `;document.head.appendChild(style);
   }
   function buildDashboardAndViews() {

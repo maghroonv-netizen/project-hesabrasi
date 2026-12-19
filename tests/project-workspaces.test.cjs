@@ -304,10 +304,15 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   const button = w.document.querySelector('#themeBtn');
   assert.ok(button);
   const shellStyle=w.document.querySelector('#audit-unified-design-system')?.textContent||'';
+  const redesignedStyle=w.document.querySelector('#audit-redesign-shell-style')?.textContent||'';
   assert.match(shellStyle,/audit-nav-open #auditModuleNav\{[^}]*backdrop-filter:blur\(18px\)/,'the mobile menu pane is translucent and blurs the page behind it');
   assert.match(shellStyle,/audit-nav-open #auditNavBackdrop\{[^}]*backdrop-filter:blur\(5px\)/,'the open-menu scrim blurs without hiding the underlying page');
   assert.match(shellStyle,/audit-nav-open #auditModuleNav\{[^}]*top:0!important;bottom:0!important;height:100dvh/,'the mobile navigation fills the full viewport height');
-  assert.ok(shellStyle.includes(':root[data-theme="dark"] body.audit-shell-active #auditDesktopShell #auditModuleNav{background:#202124!important'),'dark mode uses the same dark surface throughout the navigation');
+  assert.ok(redesignedStyle.length>0,'the redesigned shell theme is mounted after login');
+  assert.match(html,/--bg:#000;--panel:#080808;--ink:#f5f5f5/,'the night theme uses a true-black application background with high-contrast text');
+  assert.match(html,/\.sample-paper-box,\.sheet,\.audit-template,\.wp-paper,\.report-paper[^{]*\{[^}]*background:#fff!important/,'workpaper preview pages are locked to white in night theme');
+  assert.match(html,/function sampleFitPreviewToWidth\(canvas\)[\s\S]*?canvas\.style\.zoom=/,'the completed sampling preview scales down to fit its desktop workspace');
+  assert.match(html,/#sheetViews \.sheetwrap>\.btnrow\.no-print\{[^}]*flex-wrap:wrap/,'sampling controls wrap instead of overflowing the worksheet area');
   assert.ok(shellStyle.includes('body.audit-shell-active #auditDesktopShell #auditModuleNav :is(.audit-product-dashboard,.audit-nav-shortcut,.audit-tree-open){box-sizing:border-box;min-height:34px'),'workpaper, dashboard and menu entries share consistent geometry');
   assert.ok(shellStyle.includes('var(--accent)!important}'),'menu item colors use the shared theme accent instead of a hard-coded blue');
   assert.equal(button.closest('.audit-nav-brand')!==null,true,'the theme switch is a separate control in the menu header, above the navigation items');
