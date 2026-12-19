@@ -220,6 +220,29 @@ test('confirmed ledger workpapers stay enabled while the manager is showing its 
   assert.equal(errors.length,0,errors.join('\n'));
 });
 
+test('mobile navigation closes before showing a blurred target-specific loading preview', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  Object.defineProperty(w,'innerWidth',{value:390,configurable:true});
+  const filesIcon=w.document.querySelector('.audit-product-nav [data-product-view="files"] .audit-icon-upload');
+  const workpaperIcon=w.document.querySelector('.audit-product-nav [data-catalog-category="workpapers"] .audit-icon-workpaper');
+  assert.ok(filesIcon,'file intake has its own upload symbol');
+  assert.ok(workpaperIcon,'workpapers use a distinct stacked-sheet symbol');
+  w.document.querySelector('#auditMobileNavToggle').click();
+  assert.ok(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'));
+  w.document.querySelector('.audit-product-nav [data-product-view="ai"]').click();
+  assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'),false,'the drawer starts closing immediately on selection');
+  assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'the loading preview waits until the drawer transition has finished');
+  await wait(235);
+  assert.match(w.document.querySelector('#auditNavigationLoading')?.textContent||'',/هوش مصنوعی/,'the blurred preview identifies the selected destination');
+  await wait(110);
+  assert.equal(w.document.querySelector('#auditAIWorkspace').hidden,false,'the selected destination opens behind the short loading transition');
+  await wait(260);
+  assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'the loading preview clears after navigation');
+  assert.equal(errors.length,0,errors.join('\\n'));
+});
+
 test('end users cannot create workpapers or subgroups, while developer registry entries appear in the live tree', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
@@ -313,6 +336,8 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.match(html,/\.sample-paper-box,\.sheet,\.audit-template,\.wp-paper,\.report-paper[^{]*\{[^}]*background:#fff!important/,'workpaper preview pages are locked to white in night theme');
   assert.match(html,/function sampleFitPreviewToWidth\(canvas\)[\s\S]*?canvas\.style\.zoom=/,'the completed sampling preview scales down to fit its desktop workspace');
   assert.match(html,/#sheetViews \.sheetwrap>\.btnrow\.no-print\{[^}]*flex-wrap:wrap/,'sampling controls wrap instead of overflowing the worksheet area');
+  assert.match(html,/\.sample-output-settings \.xfer-opt>span\{[^}]*min-width:0[^}]*overflow-wrap:anywhere/,'the sampling transfer note is constrained to its card instead of pushing past the edge');
+  assert.match(html,/#auditNavigationLoading\{[^}]*backdrop-filter:blur\(7px\)/,'navigation shows a soft blurred loading preview for the selected destination');
   assert.ok(shellStyle.includes('body.audit-shell-active #auditDesktopShell #auditModuleNav :is(.audit-product-dashboard,.audit-nav-shortcut,.audit-tree-open){box-sizing:border-box;min-height:34px'),'workpaper, dashboard and menu entries share consistent geometry');
   assert.ok(shellStyle.includes('var(--accent)!important}'),'menu item colors use the shared theme accent instead of a hard-coded blue');
   assert.equal(button.closest('.audit-nav-brand')!==null,true,'the theme switch is a separate control in the menu header, above the navigation items');
