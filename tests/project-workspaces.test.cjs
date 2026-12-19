@@ -279,6 +279,9 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   await login(w);
   const button = w.document.querySelector('#themeBtn');
   assert.ok(button);
+  const shellStyle=w.document.querySelector('#audit-unified-design-system')?.textContent||'';
+  assert.match(shellStyle,/audit-nav-open #auditModuleNav\{[^}]*backdrop-filter:blur\(18px\)/,'the mobile menu pane is translucent and blurs the page behind it');
+  assert.match(shellStyle,/audit-nav-open #auditNavBackdrop\{[^}]*backdrop-filter:blur\(5px\)/,'the open-menu scrim blurs without hiding the underlying page');
   assert.equal(button.closest('.audit-product-nav')!==null,true,'the theme switch is placed inside the navigation menu');
   assert.equal(w.document.querySelector('#auditHeaderTools #themeBtn'),null,'the theme switch is removed from the top toolbar');
   button.click();
