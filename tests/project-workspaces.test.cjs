@@ -33,15 +33,15 @@ function boot() {
 }
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-system-font-tree-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-b-nazanin-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
   assert.ok(html.includes("shell.id='auditDesktopShell'"), 'the persistent desktop shell is part of the delivered build');
   assert.ok(html.indexOf('<section id="auditAuthGate"') < html.indexOf("style.id='audit-redesign-shell-style'"), 'the static login gate is in the initial HTML before app boot scripts');
   assert.match(html, /تأیید و ورود/);
-  assert.match(html, /#auditAuthGate[^}]*font-family:system-ui,sans-serif/);
-  assert.ok(html.includes("body.audit-shell-active :not(.sheet):not(.sheet *){font-family:system-ui,sans-serif!important}"), 'dashboard modules use the same system font as the login gate');
+  assert.match(html, /#auditAuthGate[^}]*font-family:"B Nazanin","BNazanin","Nazanin",Tahoma,sans-serif/);
+  assert.ok(html.includes('body.audit-shell-active,body.audit-shell-active *{font-family:"B Nazanin","BNazanin","Nazanin",Tahoma,sans-serif!important}'), 'the login, dashboard, and all module content use B Nazanin');
   assert.doesNotMatch(html, /name="password"|data-password-toggle/);
 });
 
