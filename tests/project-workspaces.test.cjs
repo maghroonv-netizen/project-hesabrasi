@@ -33,7 +33,7 @@ function boot() {
 }
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-controls-visible-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-live-preview-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -429,7 +429,9 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.ok(w.document.querySelector('#sampleOutputSettings .base')&&w.document.querySelector('#sampleOutputSettings .tmode')&&w.document.querySelector('#sampleOutputSettings [data-cfg="ctrl"]'), 'the original amount basis, target type, and control-column options are retained');
   assert.notEqual(w.document.querySelector('#sampleOutputSettings .xfer-opt').style.display,'none','the transfer exclusion option remains visible before account selection');
   assert.equal(w.document.querySelector('#applyAllSamplesBtn').disabled,true,'applying samples is safely disabled until an account is selected');
-  assert.ok(w.document.querySelector('#sampleOutputSettings .sample-no-preview'),'the preview area explains why no sample is shown yet');
+  assert.ok(w.document.querySelector('#sampleOutputSettings .sample-no-account-preview .sampling-template'),'a data-free sample-workpaper mockup is shown instead of an empty preview');
+  assert.ok(w.document.querySelector('#sampleOutputSettings .sample-no-account-preview .sampling-template table.main thead'),'the mockup shows the actual workpaper column/header structure');
+  assert.equal(w.document.querySelectorAll('#sampleOutputSettings .sample-no-account-preview tr.item').length,0,'the illustrative mockup never fabricates account transactions');
   assert.equal(w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'), w.document.querySelector('#outputArea .sample-workbench-card'));
   w.document.querySelector('#sampleOpenPicker').click();
   const search = w.document.querySelector('#sampleAcctSearch');
@@ -455,6 +457,12 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.eval('WORKSHEET_ACCOUNTS.length'), 1);
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'preview and sampling controls update in place after account selection');
   assert.ok(w.document.querySelector('#sheetTabs'), 'selected accounts immediately produce preview tabs in the same workbench');
+  assert.equal(w.eval('SHEET_OUT.length'),1,'selecting an account creates one preview model');
+  assert.equal(w.document.querySelectorAll('#sheetViews .sheetwrap').length,1,'the selected account gets a workbook panel');
+  assert.ok(w.document.querySelector('#sheetViews .sheetwrap:not(.hide) .sampling-template'),'the selected account preview is the active, visible sheet');
+  assert.ok(w.document.querySelector('#sheetViews .sampling-template'),'the selected account renders the actual sampling workpaper');
+  assert.ok(w.document.querySelector('#sheetViews .sampling-template tr.item'),'the real preview contains selected account ledger events');
+  assert.equal(w.document.querySelector('#sampleOutputSettings .sample-no-account-preview'),null,'the illustrative mockup is replaced by the real account preview');
   assert.equal(w.document.querySelector('#applyAllSamplesBtn').disabled,false,'sample generation becomes available when an account is selected');
   assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.sample-workbench-card'), w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'));
   assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.stage'), w.document.querySelector('#accountArea').closest('.stage'));
