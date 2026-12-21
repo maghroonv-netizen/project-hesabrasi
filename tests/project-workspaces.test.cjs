@@ -33,7 +33,7 @@ function boot() {
 }
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sample-workbench-font-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-login-theme-spacing-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -328,6 +328,14 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
 test('theme selection persists globally and printed workpapers retain white A4 page rules', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
+  const loginToggle=w.document.querySelector('#loginThemeToggle');
+  assert.ok(loginToggle,'the login screen exposes a theme switch before authentication');
+  loginToggle.click();
+  const loginTheme=w.document.documentElement.getAttribute('data-theme');
+  assert.ok(['dark','light'].includes(loginTheme),'the login switch changes the root theme immediately');
+  assert.equal(w.localStorage.getItem('audit-theme'),loginTheme,'the login theme choice persists');
+  loginToggle.click();
+  assert.notEqual(w.document.documentElement.getAttribute('data-theme'),loginTheme,'the login switch toggles back on a second click');
   await login(w);
   const button = w.document.querySelector('#themeBtn');
   assert.ok(button);
@@ -347,6 +355,7 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.ok(shellStyle.includes('body.audit-shell-active #auditDesktopShell #auditModuleNav :is(.audit-product-dashboard,.audit-nav-shortcut,.audit-tree-open){box-sizing:border-box;min-height:34px'),'workpaper, dashboard and menu entries share consistent geometry');
   assert.ok(shellStyle.includes('var(--accent)!important}'),'menu item colors use the shared theme accent instead of a hard-coded blue');
   assert.equal(button.closest('.audit-nav-brand')!==null,true,'the theme switch is a separate control in the menu header, above the navigation items');
+  assert.match(html,/audit-nav-brand>span:last-child\{[^}]*gap:6px/,'the brand name and workspace caption have clear vertical separation');
   assert.equal(button.closest('.audit-product-nav'),null,'the theme switch is not one of the menu items');
   assert.equal(w.document.querySelector('#auditHeaderTools #themeBtn'),null,'the theme switch is removed from the top toolbar');
   button.click();
