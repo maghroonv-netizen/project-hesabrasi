@@ -392,6 +392,80 @@ test('ledger period detection silently proposes Jalali year and fiscal year end 
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
+test('sampling account picker is hierarchical and its live preview shares the same page', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`ACCOUNT_ROWS=[
+    {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'101','عنوان حساب معین':'بانک','بدهکار':100,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'1','تاریخ':'1404/01/01','شرح سند':'','شرح ردیف':'رویداد'},
+    {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'102','عنوان حساب معین':'صندوق','بدهکار':50,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'2','تاریخ':'1404/01/02','شرح سند':'','شرح ردیف':'رویداد'}
+  ];FULL_ROWS=ACCOUNT_ROWS;renderAccountStep(ACCOUNT_ROWS);CUR_MODULE='sample';CUR_STEP='4';paint();`);
+  assert.equal(w.document.querySelectorAll('.stage[data-stage="5"]').length, 0);
+  assert.equal(w.document.querySelector('#accountArea').closest('.stage'), w.document.querySelector('#outputArea').closest('.stage'));
+  assert.equal(w.eval('MODULE_STEPS.sample.length'), 1);
+  assert.ok(w.eval("MODULE_STEPS.sample.some(step=>step.n==='4'&&step.title.includes('انتخاب حساب و پیش‌نمایش'))"));
+  assert.ok(!w.eval("MODULE_STEPS.sample.some(step=>step.n==='5')"));
+  assert.equal(w.document.querySelectorAll('#levelsHost .level-box').length, 0, 'sampling no longer presents fixed account-level boxes');
+  assert.equal(w.document.querySelector('#levelsHost').children.length, 1, 'before opening the picker, sampling shows only the account-selection button');
+  assert.equal(w.document.querySelector('#wsAccountsArea').textContent.trim(), '');
+  assert.equal(w.document.querySelector('#outputArea').children.length, 0, 'empty preview placeholder is hidden until an account is selected');
+  w.document.querySelector('#sampleOpenPicker').click();
+  const search = w.document.querySelector('#sampleAcctSearch');
+  search.value = 'دارایی';
+  search.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(w.document.querySelectorAll('#modalTable tbody tr.modal-row').length, 1, 'search filters accounts at the current hierarchy level');
+  search.value = '';
+  search.dispatchEvent(new w.Event('input', { bubbles: true }));
+  const parentRow = w.document.querySelector('#modalTable tbody tr.modal-row');
+  parentRow.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 0, 'single-click does not leave the current account list');
+  assert.ok(w.document.querySelector('#acctModal.open'));
+  parentRow.dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }));
+  assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 1, 'double-clicking a parent account opens the next hierarchy level');
+  assert.equal(w.eval('SELECTED_BY_LEVEL[0]'), '10|دارایی');
+  w.document.querySelector('#sampleAcctBack').click();
+  assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 0, 'the picker can return to the previous level');
+  w.document.querySelector('#modalTable tbody tr.modal-row').dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }));
+  const leaf = w.document.querySelector('#modalTable tbody tr.modal-row');
+  const checkbox = leaf.querySelector('.wsCheck');
+  checkbox.checked = true;
+  checkbox.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(w.eval('WORKSHEET_ACCOUNTS.length'), 1);
+  assert.ok(w.document.querySelector('#sampleOutputSettings'), 'preview and sampling controls update in place after account selection');
+  assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.stage'), w.document.querySelector('#accountArea').closest('.stage'));
+  assert.equal(errors.length, 0, errors.join('\\n'));
+});
+
+test('analysis account picker follows the same double-click hierarchy instead of fixed account-level boxes', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`ACCOUNT_ROWS=[
+    {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'101','عنوان حساب معین':'بانک','بدهکار':100,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'1','تاریخ':'1404/01/01','شرح سند':'','شرح ردیف':'رویداد'},
+    {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'102','عنوان حساب معین':'صندوق','بدهکار':50,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'2','تاریخ':'1404/01/02','شرح سند':'','شرح ردیف':'رویداد'}
+  ];FULL_ROWS=ACCOUNT_ROWS;currentHeaders=Object.keys(ACCOUNT_ROWS[0]);renderAccountStep(FULL_ROWS);renderAnalysisAccounts();CUR_MODULE='analysis';CUR_STEP='a2';paint();`);
+  assert.equal(w.document.querySelectorAll('#anaPickerLaunch .level-box').length, 0);
+  w.document.querySelector('#anaOpenAccountPicker').click();
+  assert.ok(w.document.querySelector('#anaAcctModal.open'), errors.join('\\n')||'account picker did not open');
+  const anaSearch = w.document.querySelector('#anaAcctSearch');
+  assert.ok(anaSearch);
+  anaSearch.value = 'دارایی';
+  anaSearch.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(w.document.querySelectorAll('#anaAcctModalRows tr.ana-account-pick').length, 1, 'analysis search filters accounts within the current branch');
+  anaSearch.value = '';
+  anaSearch.dispatchEvent(new w.Event('input', { bubbles: true }));
+  const parentRow = w.document.querySelector('#anaAcctModalRows tr.ana-account-pick');
+  parentRow.dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }));
+  assert.equal(w.eval('ANA.modalLevel'), 1, 'double-clicking a parent opens its child accounts');
+  const anaCheck = w.document.querySelector('#anaAcctModalRows .ana-account-check');
+  anaCheck.checked = true;
+  anaCheck.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(w.eval('ANA.accounts.length'), 1, 'a checkbox selects an account without navigating away');
+  w.document.querySelector('#anaAcctBack').click();
+  assert.equal(w.eval('ANA.modalLevel'), 0, 'back returns to the parent account list');
+  assert.equal(errors.length, 0, errors.join('\\n'));
+});
+
 test('one global tab represents a module while its internal stage changes, without replacing final modules', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
@@ -403,7 +477,7 @@ test('one global tab represents a module while its internal stage changes, witho
   nav.querySelector('[data-shell-module="sample"]').click();
   assert.equal(w.eval('CUR_MODULE'), 'sample');
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1);
-  w.eval("gotoModule('sample','5')");
+  w.eval("gotoModule('sample','4')");
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1, 'a stage change stays inside the same module tab');
   assert.ok(w.document.querySelector('.audit-doc-tab.is-active').textContent.includes('نمونه‌گیری'));
   nav.querySelector('[data-shell-module="analysis"]').click();
@@ -411,7 +485,7 @@ test('one global tab represents a module while its internal stage changes, witho
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 2, 'a second real module creates one separate tab');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab => tab.dataset.auditTab === 'sample').querySelector('[data-audit-open-tab]').click();
   assert.equal(w.eval('CUR_MODULE'), 'sample');
-  assert.equal(w.eval('CUR_STEP'), '5', 'selecting a module tab restores its current internal stage');
+  assert.equal(w.eval('CUR_STEP'), '4', 'selecting a module tab restores its current internal stage');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab => tab.dataset.auditTab === 'sample').querySelector('[data-audit-close-tab]').click();
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1);
   assert.equal(errors.length, 0, errors.join('\n'));
