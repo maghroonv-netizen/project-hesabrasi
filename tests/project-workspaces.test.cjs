@@ -33,7 +33,7 @@ function boot() {
 }
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-live-preview-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-stage-recovery-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -413,9 +413,11 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   w.eval(`ACCOUNT_ROWS=[
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'101','عنوان حساب معین':'بانک','بدهکار':100,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'1','تاریخ':'1404/01/01','شرح سند':'','شرح ردیف':'رویداد'},
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'102','عنوان حساب معین':'صندوق','بدهکار':50,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'2','تاریخ':'1404/01/02','شرح سند':'','شرح ردیف':'رویداد'}
-  ];FULL_ROWS=ACCOUNT_ROWS;renderAccountStep(ACCOUNT_ROWS);CUR_MODULE='sample';CUR_STEP='4';paint();`);
+  ];FULL_ROWS=ACCOUNT_ROWS;renderAccountStep(ACCOUNT_ROWS);document.querySelector('#outputArea').replaceChildren();document.querySelector('#accountArea').replaceChildren();document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view:'core'}}));gotoModule('sample','4');`);
   assert.equal(w.document.querySelectorAll('.stage[data-stage="5"]').length, 0);
   assert.equal(w.document.querySelector('#accountArea').closest('.stage'), w.document.querySelector('#outputArea').closest('.stage'));
+  assert.equal(w.document.querySelector('.wrap').hidden,false,'opening the sampling module exposes the core application wrapper');
+  assert.ok(w.document.querySelector('.stage[data-stage="4"].active'),'the account-and-preview stage is the active stage in the module shell');
   assert.equal(w.eval('MODULE_STEPS.sample.length'), 1);
   assert.ok(w.eval("MODULE_STEPS.sample.some(step=>step.n==='4'&&step.title.includes('انتخاب حساب، تنظیم نمونه‌گیری و پیش‌نمایش'))"));
   assert.ok(!w.eval("MODULE_STEPS.sample.some(step=>step.n==='5')"));
