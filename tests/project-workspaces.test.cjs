@@ -33,15 +33,15 @@ function boot() {
 }
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-persian-heh-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sample-workbench-font-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
   assert.ok(html.includes("shell.id='auditDesktopShell'"), 'the persistent desktop shell is part of the delivered build');
   assert.ok(html.indexOf('<section id="auditAuthGate"') < html.indexOf("style.id='audit-redesign-shell-style'"), 'the static login gate is in the initial HTML before app boot scripts');
   assert.match(html, /تأیید و ورود/);
-  assert.match(html, /#auditAuthGate[^}]*font-family:"B Nazanin","BNazanin","Nazanin",Tahoma,sans-serif/);
-  assert.ok(html.includes('body.audit-shell-active,body.audit-shell-active *{font-family:"B Nazanin","BNazanin","Nazanin",Tahoma,sans-serif!important}'), 'the login, dashboard, and all module content use B Nazanin');
+  assert.match(html, /#auditAuthGate[^}]*font-family:"B Nazanin","BNazanin","Nazanin","HesabrasiVazir",Tahoma,sans-serif/);
+  assert.ok(html.includes('body.audit-shell-active,body.audit-shell-active *{font-family:"B Nazanin","BNazanin","Nazanin","HesabrasiVazir",Tahoma,sans-serif!important}'), 'the login, dashboard, and every module prefer B Nazanin with the bundled Persian font as fallback');
   assert.ok(html.includes('میزکار یکپارچه حسابرسی')&&!html.includes('یکپارچهٔ حسابرسی'), 'login heading avoids a detached combining hamza and uses the compact wording');
   assert.ok(!html.includes('\u0647\u0654')&&!html.includes('\u06c0'), 'application copy uses plain Persian heh, not heh-with-hamza variants');
   assert.ok(html.includes('.audit-login-brand h1{max-width:16ch')&&html.includes('font-size:clamp(21px,2.8vw,30px)'), 'login heading font size fits responsively');
@@ -411,9 +411,12 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.ok(w.eval("MODULE_STEPS.sample.some(step=>step.n==='4'&&step.title.includes('انتخاب حساب و پیش‌نمایش'))"));
   assert.ok(!w.eval("MODULE_STEPS.sample.some(step=>step.n==='5')"));
   assert.equal(w.document.querySelectorAll('#levelsHost .level-box').length, 0, 'sampling no longer presents fixed account-level boxes');
-  assert.equal(w.document.querySelector('#levelsHost').children.length, 1, 'before opening the picker, sampling shows only the account-selection button');
+  assert.equal(w.document.querySelector('#levelsHost').children.length, 1, 'before opening the picker, sampling shows only the account-selection button in its action area');
   assert.equal(w.document.querySelector('#wsAccountsArea').textContent.trim(), '');
-  assert.equal(w.document.querySelector('#outputArea').children.length, 0, 'empty preview placeholder is hidden until an account is selected');
+  assert.ok(w.document.querySelector('#outputArea .sample-workbench-card'), 'account selection and preview are combined in one sampling workbench');
+  assert.ok(w.document.querySelector('#outputArea .sample-empty-state'), 'the unified workbench gives a clear first-account empty state');
+  assert.equal(w.document.querySelector('#sampleOutputSettings'), null, 'sampling settings appear after an account is selected');
+  assert.equal(w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'), w.document.querySelector('#outputArea .sample-workbench-card'));
   w.document.querySelector('#sampleOpenPicker').click();
   const search = w.document.querySelector('#sampleAcctSearch');
   search.value = 'دارایی';
@@ -437,6 +440,8 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   checkbox.dispatchEvent(new w.Event('change', { bubbles: true }));
   assert.equal(w.eval('WORKSHEET_ACCOUNTS.length'), 1);
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'preview and sampling controls update in place after account selection');
+  assert.ok(w.document.querySelector('#sheetTabs'), 'selected accounts immediately produce preview tabs in the same workbench');
+  assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.sample-workbench-card'), w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'));
   assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.stage'), w.document.querySelector('#accountArea').closest('.stage'));
   assert.equal(errors.length, 0, errors.join('\\n'));
 });
