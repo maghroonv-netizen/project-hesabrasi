@@ -87,7 +87,7 @@
   function renderCaseStatus(){detectLedgerPeriod();}
   function renderAIWorkspace() {
     const host=$('auditAIWorkspace');if(!host)return;
-    if(!host.querySelector('#auditAIControls'))host.innerHTML='<section class="audit-panel audit-ai-page"><div class="audit-panel-heading"><div><h2>هوش مصنوعی</h2><p>تنظیم ارائه‌دهنده، کلید API، مدل، آزمون اتصال و مصرف سرویس‌ها در همین بخش قرار دارند.</p></div></div><p class="audit-ai-warning">کلیدها در همین نشست مرورگر نگهداری می‌شوند. برای استفادهٔ حرفه‌ای، داده‌های محرمانه را فقط با رضایت و سیاست سازمانی ارسال کنید.</p><div id="auditAIControls"></div></section>';
+    if(!host.querySelector('#auditAIControls'))host.innerHTML='<section class="audit-panel audit-ai-page"><div class="audit-panel-heading"><div><h2>هوش مصنوعی</h2><p>تنظیم ارائه‌دهنده، کلید API، مدل، آزمون اتصال و مصرف سرویس‌ها در همین بخش قرار دارند.</p></div></div><p class="audit-ai-warning">کلیدها در همین نشست مرورگر نگهداری می‌شوند. برای استفاده حرفه‌ای، داده‌های محرمانه را فقط با رضایت و سیاست سازمانی ارسال کنید.</p><div id="auditAIControls"></div></section>';
     const controls=host.querySelector('#auditAIControls');
     for(const id of ['routerPanel','usageOpen']){const node=$(id);if(node&&node.parentElement!==controls)controls.append(node);}
     const panel=$('routerPanel');if(panel){const summary=panel.querySelector(':scope > summary');if(summary)summary.firstChild.textContent='تنظیمات اتصال و مدل‌های AI ';}
@@ -111,7 +111,7 @@
       data.version = 1; data.scopes ||= {}; data.scopes[key] = current;
       localStorage.setItem(STORE_KEY, JSON.stringify(data));
       uiStatus = 'تغییرات در مرورگر همین دستگاه ذخیره شد.';
-    } catch (_) { uiStatus = 'ذخیره‌سازی مرورگر در دسترس نیست؛ دادهٔ جدید فقط در همین نشست باقی می‌ماند.'; }
+    } catch (_) { uiStatus = 'ذخیره‌سازی مرورگر در دسترس نیست؛ داده جدید فقط در همین نشست باقی می‌ماند.'; }
     window.dispatchEvent(new CustomEvent('hesabrasi-catalog-updated'));
   }
   function stableId(prefix) {
@@ -191,7 +191,7 @@
   function updateCaseInfo() {
     const caseName = String(cfg().company || '').trim();
     const node = document.querySelector('.audit-nav-case b');
-    if (node) node.textContent = caseName || 'پروندهٔ جدید';
+    if (node) node.textContent = caseName || 'پرونده جدید';
     const header = document.querySelector('#auditShellCompany');
     if (header) header.textContent = caseName || 'پرونده‌ای انتخاب نشده';
   }
@@ -211,7 +211,7 @@
   function activeCaseStatus() {
     if(!hasUploadedExcel())return {ready:false,needsUpload:true,label:'اکسل اسناد بارگذاری نشده',detail:'برای شروع، فایل اکسل اسناد را از بخش «مدیریت پرونده» بارگذاری کنید.'};
     if(entry().phase!=='ready'||!accounts().length)return {ready:false,needsUpload:false,label:'فایل بارگذاری شد؛ در انتظار تأیید',detail:'برای فعال‌شدن کاربرگ‌ها، تطبیق ستون‌های فایل را کامل و اطلاعات را تأیید کنید.'};
-    return {ready:true,needsUpload:false,label:'دفتر آمادهٔ رسیدگی',detail:`${accounts().length.toLocaleString('fa-IR')} ردیف حساب آماده است.`};
+    return {ready:true,needsUpload:false,label:'دفتر آماده رسیدگی',detail:`${accounts().length.toLocaleString('fa-IR')} ردیف حساب آماده است.`};
   }
   function dashboardMarkup() {
     const {items}=buildCatalog();
@@ -220,7 +220,7 @@
     const recentHtml=recents.length?recents.map(({item})=>`<button type="button" class="audit-recent-row" data-catalog-open="${esc(item.id)}"><span>${esc(item.title)}</span><small>${esc(statusLabels[statusFor(item.id)]||statusLabels.notStarted)}</small></button>`).join(''):'<p class="audit-empty-note">هنوز فعالیتی ثبت نشده است. پس از بازکردن یک کاربرگ، آخرین فعالیت‌ها اینجا دیده می‌شوند.</p>';
     const info=activeCaseStatus();
     const uploadAction=info.needsUpload?'<button type="button" class="audit-case-upload" data-product-view="files">بارگذاری اکسل اسناد</button>':'';
-    return `<div class="audit-dashboard-wrap"><section class="audit-welcome"><div><span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، ${esc(authUser||'حسابرس')}</h1><p>وضعیت پرونده را ببینید و از همین‌جا به کاربرگ‌های واقعی برسید.</p></div><div class="audit-case-status ${info.ready?'is-ready':'is-pending'}"><span class="audit-status-dot"></span><div><b>${esc(info.label)}</b><small>${esc(info.detail)}</small>${uploadAction}</div></div></section><section class="audit-panel audit-dashboard-recent"><div class="audit-panel-heading"><div><h2>آخرین فعالیت‌ها</h2><p>از تاریخچهٔ واقعی همین مرورگر.</p></div></div><div class="audit-recent-list">${recentHtml}</div></section><p class="audit-dashboard-footnote">حالت ورود نمایشی است؛ وضعیت‌ها و کاربرگ‌های سفارشی روی همین مرورگر ذخیره می‌شوند.</p></div>`;
+    return `<div class="audit-dashboard-wrap"><section class="audit-welcome"><div><span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، ${esc(authUser||'حسابرس')}</h1><p>وضعیت پرونده را ببینید و از همین‌جا به کاربرگ‌های واقعی برسید.</p></div><div class="audit-case-status ${info.ready?'is-ready':'is-pending'}"><span class="audit-status-dot"></span><div><b>${esc(info.label)}</b><small>${esc(info.detail)}</small>${uploadAction}</div></div></section><section class="audit-panel audit-dashboard-recent"><div class="audit-panel-heading"><div><h2>آخرین فعالیت‌ها</h2><p>از تاریخچه واقعی همین مرورگر.</p></div></div><div class="audit-recent-list">${recentHtml}</div></section><p class="audit-dashboard-footnote">حالت ورود نمایشی است؛ وضعیت‌ها و کاربرگ‌های سفارشی روی همین مرورگر ذخیره می‌شوند.</p></div>`;
   }
   function renderDashboard() {
     const host = $('auditDashboard'); if (!host) return;
@@ -297,7 +297,7 @@
       <button type="button" class="audit-nav-shortcut ${activeView==='details'?'is-active':''}" data-product-view="details" ${hasUploadedExcel()?'':'disabled title="ابتدا فایل اکسل اسناد را بارگذاری کنید"'}><span class="audit-top-nav-icon" aria-hidden="true">◉</span>مشخصات پرونده</button>
       <button type="button" class="audit-nav-shortcut ${activeView==='ai'?'is-active':''}" data-product-view="ai"><span class="audit-top-nav-icon" aria-hidden="true">✦</span>هوش مصنوعی</button>
       <div class="audit-product-tree" data-product-tree>${tree}</div>
-      <div class="audit-product-footer"><span>${activeCaseStatus().ready?'● پرونده آمادهٔ رسیدگی':'○ هنوز دادهٔ دفتر تأیید نشده'}</span><button type="button" data-demo-logout>خروج از حساب</button></div>`;
+      <div class="audit-product-footer"><span>${activeCaseStatus().ready?'● پرونده آماده رسیدگی':'○ هنوز داده دفتر تأیید نشده'}</span><button type="button" data-demo-logout>خروج از حساب</button></div>`;
     const treeHost=host.querySelector('[data-product-tree]');
     treeHost?.querySelectorAll('[data-catalog-category]').forEach(node=>{
       const id=node.dataset.catalogCategory;
@@ -390,7 +390,7 @@
     return baseCategories.filter(cat=>cat.id!=='tools'&&cat.id!=='position'&&cat.id!=='income'&&cat.id!=='comprehensive').map(cat=>`<option value="${esc(cat.id)}" ${cat.id===selected?'selected':''}>${esc(categoryPath(cat.id).join(' / '))}</option>`).join('');
   }
   function ensureDialogs() {
-    if (!$('auditCreateWorkpaperDialog')) document.body.insertAdjacentHTML('beforeend', `<dialog id="auditCreateWorkpaperDialog" class="audit-dialog" aria-labelledby="auditCreateWorkpaperTitle"><form method="dialog" data-create-workpaper-form><header><h2 id="auditCreateWorkpaperTitle">ایجاد کاربرگ</h2><button type="button" data-dialog-close aria-label="بستن">×</button></header><p class="audit-dialog-note">کاربرگ سفارشی با شناسهٔ مستقل ساخته و همراه طبقه‌بندی و وضعیت در مرورگر همین پرونده ذخیره می‌شود.</p><label>عنوان کاربرگ<input name="title" maxlength="140" required placeholder="مثلاً سپرده‌های مسدودی"></label><label>طبقه‌بندی<select name="categoryId" required>${categoryOptions()}</select></label><label>هدف / شرح کاربرگ<textarea name="purpose" rows="3" maxlength="1200" placeholder="هدف رسیدگی یا دامنه کار"></textarea></label><p class="audit-form-error" role="alert"></p><footer><button type="button" class="audit-secondary" data-dialog-close>انصراف</button><button type="submit" class="audit-primary">ایجاد و بازکردن</button></footer></form></dialog>`);
+    if (!$('auditCreateWorkpaperDialog')) document.body.insertAdjacentHTML('beforeend', `<dialog id="auditCreateWorkpaperDialog" class="audit-dialog" aria-labelledby="auditCreateWorkpaperTitle"><form method="dialog" data-create-workpaper-form><header><h2 id="auditCreateWorkpaperTitle">ایجاد کاربرگ</h2><button type="button" data-dialog-close aria-label="بستن">×</button></header><p class="audit-dialog-note">کاربرگ سفارشی با شناسه مستقل ساخته و همراه طبقه‌بندی و وضعیت در مرورگر همین پرونده ذخیره می‌شود.</p><label>عنوان کاربرگ<input name="title" maxlength="140" required placeholder="مثلاً سپرده‌های مسدودی"></label><label>طبقه‌بندی<select name="categoryId" required>${categoryOptions()}</select></label><label>هدف / شرح کاربرگ<textarea name="purpose" rows="3" maxlength="1200" placeholder="هدف رسیدگی یا دامنه کار"></textarea></label><p class="audit-form-error" role="alert"></p><footer><button type="button" class="audit-secondary" data-dialog-close>انصراف</button><button type="submit" class="audit-primary">ایجاد و بازکردن</button></footer></form></dialog>`);
     if (!$('auditCreateCategoryDialog')) document.body.insertAdjacentHTML('beforeend', `<dialog id="auditCreateCategoryDialog" class="audit-dialog" aria-labelledby="auditCreateCategoryTitle"><form method="dialog" data-create-category-form><header><h2 id="auditCreateCategoryTitle">افزودن زیرگروه</h2><button type="button" data-dialog-close aria-label="بستن">×</button></header><p class="audit-dialog-note">زیرگروه جدید به طبقه‌بندی همین پرونده اضافه می‌شود و در فرم ایجاد کاربرگ قابل انتخاب است.</p><label>گروه والد<select name="parentId" required>${categoryOptions()}</select></label><label>نام زیرگروه<input name="title" maxlength="100" required placeholder="عنوان زیرگروه"></label><p class="audit-form-error" role="alert"></p><footer><button type="button" class="audit-secondary" data-dialog-close>انصراف</button><button type="submit" class="audit-primary">افزودن زیرگروه</button></footer></form></dialog>`);
   }
   function addWorkpaperDialog() {
@@ -441,7 +441,7 @@
     const path=categoryPath(item.categoryId).join(' / ');
     const rows=item.rows?.length?item.rows:[{id:stableId('row'),description:'',amount:'',reference:''}]; item.rows=rows;
     const total=customTotal(item);
-    host.innerHTML=`<section class="audit-custom-paper" id="auditCustomPrint"><div class="audit-custom-toolbar"><button type="button" class="audit-secondary" data-product-view="dashboard">بازگشت به داشبورد</button><button type="button" class="audit-secondary" data-custom-print>چاپ / PDF</button><span role="status" data-custom-saved>${esc(uiStatus||'ذخیرهٔ خودکار در مرورگر')}</span></div><article class="audit-custom-document"><header><div><small>کاربرگ سفارشی · ${esc(item.id)}</small><h1>${esc(item.title)}</h1><p>${esc(String(cfg().company||'پرونده تعریف نشده'))} ${cfg().year?`· سال مالی ${esc(cfg().year)}`:''}</p><p class="audit-custom-path">طبقه‌بندی: ${esc(path)}</p></div><label>وضعیت رسیدگی<select data-custom-field="status">${statusValues.map(value=>`<option value="${value}" ${statusFor(item.id)===value?'selected':''}>${esc(statusLabels[value])}</option>`).join('')}</select></label></header><label class="audit-custom-label">هدف و دامنه<textarea data-custom-field="purpose" rows="2">${esc(item.purpose||'')}</textarea></label><div class="audit-custom-fields"><label>ارجاع کاربرگ<input data-custom-field="reference" value="${esc(item.reference||'')}"></label><label>طبقه‌بندی<select data-custom-field="categoryId">${categoryOptions(item.categoryId)}</select></label></div><div class="audit-custom-table-wrap"><table class="audit-custom-table"><thead><tr><th>ردیف</th><th>شرح</th><th>مبلغ (ریال)</th><th>عطف</th><th class="no-print">عملیات</th></tr></thead><tbody>${rows.map((row,index)=>`<tr data-custom-row="${esc(row.id)}"><td>${(index+1).toLocaleString('fa-IR')}</td><td><input data-row-field="description" value="${esc(row.description||'')}" aria-label="شرح ردیف ${index+1}"></td><td><input data-row-field="amount" inputmode="decimal" value="${esc(row.amount||'')}" aria-label="مبلغ ردیف ${index+1}"></td><td><input data-row-field="reference" value="${esc(row.reference||'')}" aria-label="عطف ردیف ${index+1}"></td><td class="no-print"><button type="button" class="audit-danger" data-remove-row="${esc(row.id)}" aria-label="حذف ردیف">حذف</button></td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">جمع</th><th data-custom-total>${total.ok?total.value.toLocaleString('fa-IR'):'نامعتبر'}</th><td colspan="2"></td></tr></tfoot></table><p data-custom-amount-error class="audit-form-error" role="status">${total.ok?'':'مبلغ باید عدد صحیح ریالی باشد؛ جمع نمایش داده نشده است.'}</p></div><div class="audit-custom-actions"><button type="button" class="audit-secondary" data-add-row>افزودن ردیف</button><button type="button" class="audit-primary" data-custom-save>ثبت تغییرات</button><button type="button" class="audit-secondary" data-custom-favorite>${readCatalog().favorites.includes(item.id)?'★ حذف از علاقه‌مندی‌ها':'☆ افزودن به علاقه‌مندی‌ها'}</button></div><label class="audit-custom-label">یادداشت حسابرس<textarea data-custom-field="notes" rows="4">${esc(item.notes||'')}</textarea></label><footer class="audit-custom-footer">این کاربرگ سفارشی با شناسهٔ یکتا در مرورگر همین پرونده ذخیره می‌شود. بررسی و تأیید حرفه‌ای با حسابرس است.</footer></article></section>`;
+    host.innerHTML=`<section class="audit-custom-paper" id="auditCustomPrint"><div class="audit-custom-toolbar"><button type="button" class="audit-secondary" data-product-view="dashboard">بازگشت به داشبورد</button><button type="button" class="audit-secondary" data-custom-print>چاپ / PDF</button><span role="status" data-custom-saved>${esc(uiStatus||'ذخیره خودکار در مرورگر')}</span></div><article class="audit-custom-document"><header><div><small>کاربرگ سفارشی · ${esc(item.id)}</small><h1>${esc(item.title)}</h1><p>${esc(String(cfg().company||'پرونده تعریف نشده'))} ${cfg().year?`· سال مالی ${esc(cfg().year)}`:''}</p><p class="audit-custom-path">طبقه‌بندی: ${esc(path)}</p></div><label>وضعیت رسیدگی<select data-custom-field="status">${statusValues.map(value=>`<option value="${value}" ${statusFor(item.id)===value?'selected':''}>${esc(statusLabels[value])}</option>`).join('')}</select></label></header><label class="audit-custom-label">هدف و دامنه<textarea data-custom-field="purpose" rows="2">${esc(item.purpose||'')}</textarea></label><div class="audit-custom-fields"><label>ارجاع کاربرگ<input data-custom-field="reference" value="${esc(item.reference||'')}"></label><label>طبقه‌بندی<select data-custom-field="categoryId">${categoryOptions(item.categoryId)}</select></label></div><div class="audit-custom-table-wrap"><table class="audit-custom-table"><thead><tr><th>ردیف</th><th>شرح</th><th>مبلغ (ریال)</th><th>عطف</th><th class="no-print">عملیات</th></tr></thead><tbody>${rows.map((row,index)=>`<tr data-custom-row="${esc(row.id)}"><td>${(index+1).toLocaleString('fa-IR')}</td><td><input data-row-field="description" value="${esc(row.description||'')}" aria-label="شرح ردیف ${index+1}"></td><td><input data-row-field="amount" inputmode="decimal" value="${esc(row.amount||'')}" aria-label="مبلغ ردیف ${index+1}"></td><td><input data-row-field="reference" value="${esc(row.reference||'')}" aria-label="عطف ردیف ${index+1}"></td><td class="no-print"><button type="button" class="audit-danger" data-remove-row="${esc(row.id)}" aria-label="حذف ردیف">حذف</button></td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">جمع</th><th data-custom-total>${total.ok?total.value.toLocaleString('fa-IR'):'نامعتبر'}</th><td colspan="2"></td></tr></tfoot></table><p data-custom-amount-error class="audit-form-error" role="status">${total.ok?'':'مبلغ باید عدد صحیح ریالی باشد؛ جمع نمایش داده نشده است.'}</p></div><div class="audit-custom-actions"><button type="button" class="audit-secondary" data-add-row>افزودن ردیف</button><button type="button" class="audit-primary" data-custom-save>ثبت تغییرات</button><button type="button" class="audit-secondary" data-custom-favorite>${readCatalog().favorites.includes(item.id)?'★ حذف از علاقه‌مندی‌ها':'☆ افزودن به علاقه‌مندی‌ها'}</button></div><label class="audit-custom-label">یادداشت حسابرس<textarea data-custom-field="notes" rows="4">${esc(item.notes||'')}</textarea></label><footer class="audit-custom-footer">این کاربرگ سفارشی با شناسه یکتا در مرورگر همین پرونده ذخیره می‌شود. بررسی و تأیید حرفه‌ای با حسابرس است.</footer></article></section>`;
     renderProductHeading();
   }
   function findCustom(id) { return readCatalog().customWorkpapers.find(row=>row.id===id); }
@@ -469,7 +469,7 @@
     document.body.classList.add('audit-custom-printing');
     const restore=()=>document.body.classList.remove('audit-custom-printing');
     window.addEventListener('afterprint',restore,{once:true});
-    try{window.print();}catch(_){restore();alert('پنجرهٔ چاپ در این مرورگر باز نشد.');}
+    try{window.print();}catch(_){restore();alert('پنجره چاپ در این مرورگر باز نشد.');}
     window.setTimeout(restore,2500);
   }
   function handleCustomClick(event) {
@@ -504,7 +504,7 @@
   function mountLogin() {
     const shell=$('auditDesktopShell'); if(!shell)return;
     shell.hidden=true;
-    if(!$('auditAuthGate')) document.body.insertAdjacentHTML('beforeend', `<section id="auditAuthGate" dir="rtl"><div class="audit-login-backdrop"><div class="audit-login-layout"><aside class="audit-login-brand"><span class="audit-login-mark">H</span><span class="audit-eyebrow">HESABRASI · AUDIT WORKSPACE</span><h1>میز کار یکپارچهٔ حسابرسی</h1><p>پرونده‌ها، کاربرگ‌ها و مسیر رسیدگی را در یک فضای منظم دنبال کنید.</p><ul><li>مدیریت اطلاعات پرونده</li><li>دسترسی به کاربرگ‌ها</li><li>محیط مستقل و بدون سرور</li></ul></aside><main class="audit-login-panel"><span class="audit-login-eyebrow">ورود به نرم‌افزار</span><h2>خوش آمدید</h2><p>برای ورود، نام دلخواه را وارد کنید یا مستقیم ادامه دهید.</p><form id="auditLoginForm" novalidate><label>نام کاربری <span class="audit-field-optional">اختیاری</span><input name="username" autocomplete="username" placeholder="مثلاً حسابرس"></label><p class="audit-login-error" role="status" aria-live="polite"></p><button class="audit-login-submit" type="submit">تأیید و ورود <span aria-hidden="true">←</span></button></form><div class="audit-demo-hint"><small>ورود محلی و نمایشی است؛ نام کاربری اختیاری است و گذرواژه ندارد.</small></div></main></div></div></section>`);
+    if(!$('auditAuthGate')) document.body.insertAdjacentHTML('beforeend', `<section id="auditAuthGate" dir="rtl"><div class="audit-login-backdrop"><div class="audit-login-layout"><aside class="audit-login-brand"><span class="audit-login-mark">H</span><span class="audit-eyebrow">HESABRASI · AUDIT WORKSPACE</span><h1>میز کار یکپارچه حسابرسی</h1><p>پرونده‌ها، کاربرگ‌ها و مسیر رسیدگی را در یک فضای منظم دنبال کنید.</p><ul><li>مدیریت اطلاعات پرونده</li><li>دسترسی به کاربرگ‌ها</li><li>محیط مستقل و بدون سرور</li></ul></aside><main class="audit-login-panel"><span class="audit-login-eyebrow">ورود به نرم‌افزار</span><h2>خوش آمدید</h2><p>برای ورود، نام دلخواه را وارد کنید یا مستقیم ادامه دهید.</p><form id="auditLoginForm" novalidate><label>نام کاربری <span class="audit-field-optional">اختیاری</span><input name="username" autocomplete="username" placeholder="مثلاً حسابرس"></label><p class="audit-login-error" role="status" aria-live="polite"></p><button class="audit-login-submit" type="submit">تأیید و ورود <span aria-hidden="true">←</span></button></form><div class="audit-demo-hint"><small>ورود محلی و نمایشی است؛ نام کاربری اختیاری است و گذرواژه ندارد.</small></div></main></div></div></section>`);
     const gate=$('auditAuthGate'), form=$('auditLoginForm');
     form.addEventListener('submit',event=>{
       event.preventDefault();
@@ -550,7 +550,7 @@
   }
   function renderWorkspaceTabs() {
     const host=$('auditGlobalTabs');if(!host)return;
-    host.innerHTML=workspaceTabs.map(tab=>`<div class="audit-doc-tab ${tab.key===activeTabKey?'is-active':''}" data-product-tab="${esc(tab.key)}"><button type="button" class="audit-doc-tab-open" data-product-tab-open="${esc(tab.key)}" ${tab.key===activeTabKey?'aria-current="page"':''} title="${esc(tab.label)}"><span class="audit-tab-mark" aria-hidden="true">▤</span><span class="audit-doc-tab-title">${esc(tab.label)}</span></button><button type="button" class="audit-doc-tab-close" data-product-tab-close="${esc(tab.key)}" aria-label="بستن زبانهٔ ${esc(tab.label)}">×</button></div>`).join('');
+    host.innerHTML=workspaceTabs.map(tab=>`<div class="audit-doc-tab ${tab.key===activeTabKey?'is-active':''}" data-product-tab="${esc(tab.key)}"><button type="button" class="audit-doc-tab-open" data-product-tab-open="${esc(tab.key)}" ${tab.key===activeTabKey?'aria-current="page"':''} title="${esc(tab.label)}"><span class="audit-tab-mark" aria-hidden="true">▤</span><span class="audit-doc-tab-title">${esc(tab.label)}</span></button><button type="button" class="audit-doc-tab-close" data-product-tab-close="${esc(tab.key)}" aria-label="بستن زبانه ${esc(tab.label)}">×</button></div>`).join('');
   }
   function addWorkspaceTab(tab) {
     let existing=workspaceTabs.find(row=>row.key===tab.key);
@@ -644,17 +644,17 @@
   }
   function registerDeveloperCategory(definition) {
     const id=String(definition?.id||''),title=String(definition?.title||'').trim(),parentId=String(definition?.parentId||'');
-    if(!/^dev-category:[A-Za-z0-9][A-Za-z0-9._:-]{1,90}$/.test(id)||!title||!parentId)throw new Error('شناسهٔ پایدار، عنوان و شناسهٔ والد لازم است.');
-    if(developerCategories.has(id)||baseCategories.some(cat=>cat.id===id))throw new Error('شناسهٔ دسته‌بندی تکراری است.');
-    buildCatalog();if(!baseCategories.some(cat=>cat.id===parentId))throw new Error('شناسهٔ والد در طبقه‌بندی موجود پیدا نشد.');
+    if(!/^dev-category:[A-Za-z0-9][A-Za-z0-9._:-]{1,90}$/.test(id)||!title||!parentId)throw new Error('شناسه پایدار، عنوان و شناسه والد لازم است.');
+    if(developerCategories.has(id)||baseCategories.some(cat=>cat.id===id))throw new Error('شناسه دسته‌بندی تکراری است.');
+    buildCatalog();if(!baseCategories.some(cat=>cat.id===parentId))throw new Error('شناسه والد در طبقه‌بندی موجود پیدا نشد.');
     developerCategories.set(id,{id,title,parentId,kind:'developer-category'});buildCatalog();refreshSidebar();return id;
   }
   function registerDeveloperWorkpaper(definition) {
     const id=String(definition?.id||''),title=String(definition?.title||'').trim(),categoryId=String(definition?.categoryId||'');
-    if(!/^dev-workpaper:[A-Za-z0-9][A-Za-z0-9._:-]{1,90}$/.test(id)||!title||!categoryId)throw new Error('شناسهٔ پایدار، عنوان و شناسهٔ دسته‌بندی لازم است.');
-    if(developerWorkpapers.has(id)||catalogItems.some(item=>item.id===id))throw new Error('شناسهٔ کاربرگ تکراری است.');
-    buildCatalog();if(!baseCategories.some(cat=>cat.id===categoryId))throw new Error('شناسهٔ دسته‌بندی در درخت موجود پیدا نشد.');
-    if(typeof definition.open!=='function'&&!modules().some(module=>module.id===definition.moduleId))throw new Error('برای کاربرگ، تابع بازکردن یا شناسهٔ ماژول معتبر لازم است.')
+    if(!/^dev-workpaper:[A-Za-z0-9][A-Za-z0-9._:-]{1,90}$/.test(id)||!title||!categoryId)throw new Error('شناسه پایدار، عنوان و شناسه دسته‌بندی لازم است.');
+    if(developerWorkpapers.has(id)||catalogItems.some(item=>item.id===id))throw new Error('شناسه کاربرگ تکراری است.');
+    buildCatalog();if(!baseCategories.some(cat=>cat.id===categoryId))throw new Error('شناسه دسته‌بندی در درخت موجود پیدا نشد.');
+    if(typeof definition.open!=='function'&&!modules().some(module=>module.id===definition.moduleId))throw new Error('برای کاربرگ، تابع بازکردن یا شناسه ماژول معتبر لازم است.')
     const item={id,title,categoryId,description:String(definition.description||''),code:String(definition.code||id),moduleId:definition.moduleId||'',step:definition.step||undefined,open:typeof definition.open==='function'?definition.open:null};
     developerWorkpapers.set(id,item);buildCatalog();refreshSidebar();window.dispatchEvent(new CustomEvent('hesabrasi-developer-workpapers-updated',{detail:{id}}));return id;
   }

@@ -33,7 +33,7 @@ function boot() {
 }
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-b-nazanin-heading-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-persian-heh-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -43,6 +43,7 @@ test('the root entry opens the user-supplied final application with the new visu
   assert.match(html, /#auditAuthGate[^}]*font-family:"B Nazanin","BNazanin","Nazanin",Tahoma,sans-serif/);
   assert.ok(html.includes('body.audit-shell-active,body.audit-shell-active *{font-family:"B Nazanin","BNazanin","Nazanin",Tahoma,sans-serif!important}'), 'the login, dashboard, and all module content use B Nazanin');
   assert.ok(html.includes('میزکار یکپارچه حسابرسی')&&!html.includes('یکپارچهٔ حسابرسی'), 'login heading avoids a detached combining hamza and uses the compact wording');
+  assert.ok(!html.includes('\u0647\u0654')&&!html.includes('\u06c0'), 'application copy uses plain Persian heh, not heh-with-hamza variants');
   assert.ok(html.includes('.audit-login-brand h1{max-width:16ch')&&html.includes('font-size:clamp(21px,2.8vw,30px)'), 'login heading font size fits responsively');
   assert.doesNotMatch(html, /name="password"|data-password-toggle/);
 });
