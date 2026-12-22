@@ -39,7 +39,9 @@ test('bank cut-off workpaper registers independently and extracts exact account-
  const saved=api.snapshot();assert.equal(saved.version,1);assert.equal(JSON.stringify(saved).includes('"wb"'),false);assert.equal(api.restore(saved),true);assert.equal(api.snapshot().period.end,'1404/12/29');
  assert.deepEqual(errors,[]);dom.window.close();
 });
-test('switching selected bank accounts changes the active preview without rebuilding the page',async()=>{
+test('switching selected bank accounts changes the active preview without rebuilding or reflowing the page',async()=>{
+ assert.ok(html.includes('.bc-paper-screen .bc-paper-account{grid-area:1/1;display:block;min-width:0;visibility:hidden;pointer-events:none}'),'all account sheets stay mounted in the same layout slot to prevent zoom/reflow when a tab changes');
+ assert.ok(html.includes('event.preventDefault();event.stopPropagation()'),'tab activation cannot bubble into surrounding navigation or trigger browser scroll behavior');
  const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));w.eval(fixture);
  const api=w.HesabrasiBankCutoff,host=w.document.createElement('div');w.document.body.append(host);api.open(host,{});
  w.eval("ACCOUNT_ROWS.push({...ACCOUNT_ROWS[1],'کد حساب تفصیلی':'02','عنوان حساب تفصیلی':'پس‌انداز','شماره سند':'S-1'});FULL_ROWS=ACCOUNT_ROWS");
