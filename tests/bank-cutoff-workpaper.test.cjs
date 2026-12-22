@@ -67,6 +67,15 @@ test('bank picker starts in a single workspace and the final print sheet uses th
  assert.match(html,/آزمون کات‌آف بانک/);assert.match(html,/data-bc-conclusion/);
 });
 
+test('bank cutoff typeface and table typography match the sampling workpaper',()=>{
+ const family='"B Nazanin","BNazanin","Nazanin","HesabrasiVazir",Tahoma,sans-serif';
+ assert.ok(html.includes(`font:11px/1.42 ${family}!important`),'bank template uses the same base family and sizing as the sampling sheet');
+ assert.ok(html.includes(`.bc-template-outer *{font-family:${family}!important`),'the nested headings and cells cannot fall back to a different global font');
+ assert.match(html,/\.bc-template-info\{[^}]*font-size:11\.2px;line-height:1\.36/);
+ assert.match(html,/\.bc-template-inner table\{[^}]*font-size:10\.2px;line-height:1\.36/);
+ assert.match(html,/\.bc-template-inner th\{[^}]*font-size:10\.5px;line-height:1\.25/);
+});
+
 test('bank preview keeps a crisp, fully bordered A4 sheet inside the responsive frame and print area',()=>{
  assert.match(html,/\.bc-template-page\{position:relative;box-sizing:border-box;width:193mm;height:280mm/);
  assert.match(html,/\.bc-template-outer\{position:absolute;top:0;left:0;box-sizing:border-box;width:193mm;height:272mm/);
