@@ -417,6 +417,60 @@ test('ledger period detection silently proposes Jalali year and fiscal year end 
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
+test('manual sampling selection chooses a whole voucher and column resets use fixed balanced widths', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  await wait(350);
+  const groupedCount = w.eval(`(() => {
+    const rows = [
+      {'شماره سند':'۵۰','تاریخ':'۱۴۰۴/۰۱/۰۱','نوع سند':'عمومی','شرح سند':'پرداخت','شماره ردیف':'۱'},
+      {'شماره سند':'۵۰','تاریخ':'۱۴۰۴/۰۱/۰۱','نوع سند':'عمومی','شرح سند':'پرداخت','شماره ردیف':'۲'},
+      {'شماره سند':'۵۰','تاریخ':'۱۴۰۴/۰۱/۰۲','نوع سند':'عمومی','شرح سند':'پرداخت دیگر','شماره ردیف':'۱'}
+    ];
+    const item = {rawRows: rows, w: {}};
+    return sampleManualDocumentRows(item, rows[0], 0).length;
+  })()`);
+  assert.equal(groupedCount, 2, 'manual selection groups all lines of the same voucher, not a same-number document on another date');
+  for (const orientation of ['landscape', 'portrait']) {
+    const layout = w.eval(`(() => {SHEET_CFG.orientation='${orientation}';const m=sampleBasePrintMetrics(),v=sampleDefaultColumnVector(m);return {m,v};})()`);
+    const ordinary = Array.from(layout.v).slice(0,8).filter((_,i)=>i!==5);
+    assert.ok(Math.max(...ordinary)-Math.min(...ordinary)<0.002, `${orientation}: standard columns reset to equal fixed widths`);
+    assert.ok(layout.v[5] > ordinary[0] + 5, `${orientation}: the handwritten reference column has extra width`);
+    assert.ok(Math.abs(layout.v.reduce((a,b)=>a+b,0)-layout.m.table)<0.01, `${orientation}: reset widths fit the printable table`);
+  }
+  const tools = w.eval("SHEET_CFG.orientation='portrait';sampleColumnToolsHTML({_customCols:{portrait:[1]}},0)");
+  assert.match(tools,/بازنشانی ستون‌ها/);
+  assert.doesNotMatch(tools,/چیدمان هوشمند|data-col-auto/);
+  assert.doesNotMatch(html,/function sampleAutoOptimizeColumns|چیدمان هوشمند ستون‌ها|data-col-auto/);
+  assert.match(html,/گردش حساب و انتخاب دستی اسناد/);
+});
+
+test('manual document selection in the ledger adds every row of the voucher to the sample', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب کل',title:'عنوان حساب کل',label:'کل'}];
+    const account={levelIdx:0,keyPath:['10|حساب آزمایشی'],key:'10|حساب آزمایشی',code:'10',title:'حساب آزمایشی',pathLabel:'حساب آزمایشی'};
+    ACCOUNT_ROWS=[
+      {'کد حساب کل':'10','عنوان حساب کل':'حساب آزمایشی','شماره سند':'50','شماره ردیف':'1','تاریخ':'1404/01/01','نوع سند':'عمومی','شرح سند':'خرید','شرح ردیف':'قلم اول','بدهکار':10,'بستانکار':0},
+      {'کد حساب کل':'10','عنوان حساب کل':'حساب آزمایشی','شماره سند':'50','شماره ردیف':'2','تاریخ':'1404/01/01','نوع سند':'عمومی','شرح سند':'خرید','شرح ردیف':'قلم دوم','بدهکار':20,'بستانکار':0},
+      {'کد حساب کل':'10','عنوان حساب کل':'حساب آزمایشی','شماره سند':'50','شماره ردیف':'1','تاریخ':'1404/01/02','نوع سند':'عمومی','شرح سند':'خرید دیگر','شرح ردیف':'سند مستقل','بدهکار':30,'بستانکار':0}
+    ];
+    FULL_ROWS=ACCOUNT_ROWS;WORKSHEET_ACCOUNTS=[account];SHEET_OUT=[];SAMP_CFG={m:'top',base:'d',tmode:'p',xfer:false};SAMP_TARGET='100';
+    ensureRawPreviews();renderOutputStep();
+  `);
+  const launch=w.document.querySelector('[data-open-sample-ledger]');
+  assert.match(launch.textContent,/انتخاب دستی اسناد/);
+  launch.click();
+  assert.match(w.document.querySelector('#sampleLedgerTitle').textContent,/انتخاب دستی اسناد از گردش حساب/);
+  const first=w.document.querySelector('#sampleLedgerModal [data-manual-sample="0"]');
+  first.checked=true;first.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.equal(w.eval("SHEET_OUT[0].manualSelectedRows.length"),2,'selecting a voucher adds both of its ledger lines but not a same-number voucher on a different date');
+  assert.equal(w.document.querySelectorAll('#sampleLedgerModal [data-manual-sample]:checked').length,2);
+  assert.equal(errors.length,0,errors.join('\\n'));
+});
+
 test('sampling account picker is hierarchical and its live preview shares the same page', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());

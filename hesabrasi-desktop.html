@@ -3810,14 +3810,23 @@ function sampleEffectiveExcluded(rawRows,manual,kept,cfg,manualSelectedRows=[]){
 }
 function samplePopulationHTML(item){
   const rows=item.rawRows||accountRows(item.w),suspects=rows.filter(sampleTransferReason).length;
-  return `<button type="button" class="confirm sample-ledger-open no-print" data-open-sample-ledger="${item.i}">گردش حساب${suspects?' — بررسی '+faNum(suspects)+' مورد احتمالی انتقال‌مانده':''}</button>`;
+  return `<button type="button" class="confirm sample-ledger-open no-print" data-open-sample-ledger="${item.i}">گردش حساب و انتخاب دستی اسناد${suspects?' — بررسی '+faNum(suspects)+' مورد احتمالی انتقال‌مانده':''}</button>`;
+}
+function sampleManualDocumentKey(row,index){
+ const number=String(row?.['شماره سند']??'').trim();
+ if(!number)return 'row:'+index;
+ return JSON.stringify([number,String(row?.['تاریخ']??'').trim(),String(row?.['نوع سند']??'').trim(),String(row?.['شرح سند']??'').trim()]);
+}
+function sampleManualDocumentRows(item,row,index){
+ const rows=item.rawRows||accountRows(item.w),key=sampleManualDocumentKey(row,index);
+ return rows.filter((candidate,i)=>sampleManualDocumentKey(candidate,i)===key);
 }
 function sampleLedgerTableHTML(item){
   const rows=item.rawRows||accountRows(item.w),cfgUse=item.rawPreview?SAMP_CFG:(item.cfg||SAMP_CFG),excluded=new Set(sampleEffectiveExcluded(rows,item.excludedRows,item.keptRows,cfgUse,item.manualSelectedRows)),manualSelected=new Set(item.manualSelectedRows||[]),suspects=rows.filter(sampleTransferReason).length;
-  const note=suspects?(cfgUse.xfer!==false
-    ?'انتقال‌مانده‌های تشخیص‌داده‌شده فعلاً از جامعهٔ نمونه‌گیری کنار گذاشته می‌شوند. برای نگه‌داشتن هر مورد، تیک جامعه را بردارید؛ با «انتخاب دستی در نمونه» می‌توانید رویدادی را مستقیم به کاربرگ اضافه کنید.'
-    :'کنارگذاری خودکار خاموش است؛ رویدادها را دستی به نمونه اضافه کنید یا از جامعه کنار بگذارید.')
-    :'انتقال‌مانده‌ای شناسایی نشد؛ می‌توانید رویدادها را دستی به نمونه اضافه کنید یا از جامعه کنار بگذارید.';
+  const manualDocStats=new Map();rows.forEach((candidate,i)=>{const key=sampleManualDocumentKey(candidate,i),state=manualDocStats.get(key)||{total:0,selected:0};state.total++;if(manualSelected.has(candidate))state.selected++;manualDocStats.set(key,state);});
+  const note=suspects
+    ?(cfgUse.xfer!==false?'انتقال‌مانده‌های تشخیص‌داده‌شده از جامعه کنار گذاشته شده‌اند؛ برای نگه‌داشتن هر مورد، تیک کنارگذاری را بردارید.':'کنارگذاری خودکار انتقال‌مانده خاموش است.')
+    :'انتقال‌مانده‌ای شناسایی نشد.';
   const sort=SAMPLE_LEDGER_SORT||{field:'date',dir:1};
   const ordered=rows.map((r,index)=>({r,index})).sort((a,b)=>{
     if(sort.field==='debit'||sort.field==='credit'){
@@ -3827,9 +3836,9 @@ function sampleLedgerTableHTML(item){
     return sampleNaturalCompare(a.r['شماره سند'],b.r['شماره سند'])||sampleNaturalCompare(a.r['شماره ردیف'],b.r['شماره ردیف'])||a.index-b.index;
   });
   const sortHead=(field,label)=>`<button type="button" class="ledger-sort" data-ledger-sort="${field}" aria-label="مرتب‌سازی بر اساس ${label}">${label} ${sort.field===field?(sort.dir<0?'▼':'▲'):'↕'}</button>`;
-  return `<div class="sample-ledger-note">${note} · ${faNum(suspects)} مورد مشکوک از ${faNum(rows.length)} رویداد علامت خورده؛ فایل منبع تغییر نمی‌کند.</div>
-    <div class="sample-population-tools"><div class="scrollx"><table><thead><tr><th>شماره ردیف</th><th>شماره سند</th><th>تاریخ سند</th><th>شرح سند / ردیف</th><th>${sortHead('debit','بدهکار')}</th><th>${sortHead('credit','بستانکار')}</th><th>انتخاب دستی در نمونه</th><th>کنارگذاری از جامعه</th></tr></thead><tbody>
-    ${ordered.map(({r,index})=>{const reason=sampleTransferReason(r),off=excluded.has(r),manual=manualSelected.has(r),docDesc=String(r['شرح سند']||'').trim(),rowDesc=String(r['شرح ردیف']||'').trim();return `<tr class="${reason?'transfer-candidate':''} ${off?'excluded':''} ${manual?'manual-picked':''}"><td>${esc(sampleDisplayDigits(r['شماره ردیف']??''))}</td><td>${esc(sampleDisplayDigits(r['شماره سند']??''))}</td><td>${esc(sampleDisplayDigits(r['تاریخ']??''))}</td><td>${docDesc?`<b>${esc(docDesc)}</b>`:''}${rowDesc&&rowDesc!==docDesc?`<small>${esc(rowDesc)}</small>`:''}${reason?` <b>— ${reason}</b>`:''}</td><td>${fmt(parseAmount(r['بدهکار']))}</td><td>${fmt(parseAmount(r['بستانکار']))}</td><td><input type="checkbox" data-manual-sample="${index}" ${manual?'checked':''} aria-label="انتخاب این رویداد در کاربرگ نمونه"></td><td><input type="checkbox" data-population-exclude="${index}" ${off?'checked':''} aria-label="کنارگذاری این رویداد از جامعهٔ نمونه‌گیری"></td></tr>`;}).join('')}
+  return `<div class="sample-ledger-note">${note} برای انتخاب دستی سند، تیک یکی از ردیف‌های آن را بزنید؛ همه ردیف‌های همان سند به نمونه افزوده می‌شوند. · ${faNum(suspects)} مورد مشکوک از ${faNum(rows.length)} رویداد علامت خورده؛ فایل منبع تغییر نمی‌کند.</div>
+    <div class="sample-population-tools"><div class="scrollx"><table><thead><tr><th>شماره ردیف</th><th>شماره سند</th><th>تاریخ سند</th><th>شرح سند / ردیف</th><th>${sortHead('debit','بدهکار')}</th><th>${sortHead('credit','بستانکار')}</th><th>انتخاب دستی سند در نمونه</th><th>کنارگذاری از جامعه</th></tr></thead><tbody>
+    ${ordered.map(({r,index})=>{const reason=sampleTransferReason(r),off=excluded.has(r),manual=sampleManualDocumentRows(item,r,index).every(docRow=>manualSelected.has(docRow)),docDesc=String(r['شرح سند']||'').trim(),rowDesc=String(r['شرح ردیف']||'').trim();return `<tr class="${reason?'transfer-candidate':''} ${off?'excluded':''} ${manual?'manual-picked':''}"><td>${esc(sampleDisplayDigits(r['شماره ردیف']??''))}</td><td>${esc(sampleDisplayDigits(r['شماره سند']??''))}</td><td>${esc(sampleDisplayDigits(r['تاریخ']??''))}</td><td>${docDesc?`<b>${esc(docDesc)}</b>`:''}${rowDesc&&rowDesc!==docDesc?`<small>${esc(rowDesc)}</small>`:''}${reason?` <b>— ${reason}</b>`:''}</td><td>${fmt(parseAmount(r['بدهکار']))}</td><td>${fmt(parseAmount(r['بستانکار']))}</td><td><input type="checkbox" data-manual-sample="${index}" ${manual?'checked':''} aria-label="افزودن همه ردیف‌های این سند به کاربرگ نمونه"></td><td><input type="checkbox" data-population-exclude="${index}" ${off?'checked':''} aria-label="کنارگذاری این رویداد از جامعهٔ نمونه‌گیری"></td></tr>`;}).join('')}
     </tbody></table></div></div>`;
 }
 function syncTransferOptionForActive(){
@@ -3864,17 +3873,18 @@ function bindSampleLedgerBody(index){
   }));
   body.querySelectorAll('[data-manual-sample]').forEach(input=>input.addEventListener('change',()=>{
     const item=SHEET_OUT[index],row=item?.rawRows?.[Number(input.dataset.manualSample)];if(!item||!row)return;
-    const excluded=item.excludedRows||[],manualSelected=item.manualSelectedRows||[];
-    if(input.checked){if(!manualSelected.includes(row))manualSelected.push(row);const at=excluded.indexOf(row);if(at>=0)excluded.splice(at,1);}
-    else{const at=manualSelected.indexOf(row);if(at>=0)manualSelected.splice(at,1);}
+    const excluded=item.excludedRows||[],manualSelected=item.manualSelectedRows||[],docRows=sampleManualDocumentRows(item,row,Number(input.dataset.manualSample));
+    if(input.checked){for(const docRow of docRows){if(!manualSelected.includes(docRow))manualSelected.push(docRow);const at=excluded.indexOf(docRow);if(at>=0)excluded.splice(at,1);}}
+    else{for(const docRow of docRows){const at=manualSelected.indexOf(docRow);if(at>=0)manualSelected.splice(at,1);}}
     item.excludedRows=excluded;item.manualSelectedRows=manualSelected;ACTIVE_SHEET=index;
     if(!item.rawPreview)runSampling(item.i,item.cfg,item.target,excluded,manualSelected);
-    syncSampleLedgerRowState(input.closest('tr'),index,row);
+    const key=sampleManualDocumentKey(row,Number(input.dataset.manualSample));
+    body.querySelectorAll('[data-manual-sample]').forEach(control=>{const rowIndex=Number(control.dataset.manualSample),candidate=item.rawRows[rowIndex];if(sampleManualDocumentKey(candidate,rowIndex)===key)syncSampleLedgerRowState(control.closest('tr'),index,candidate);});
   }));
 }
 function openSampleLedger(index){
   const item=SHEET_OUT[index],modal=document.getElementById('sampleLedgerModal');if(!item||!modal)return;
-  ACTIVE_SHEET=index;document.getElementById('sampleLedgerTitle').textContent='گردش حساب — '+accLabel(item.w);
+  ACTIVE_SHEET=index;document.getElementById('sampleLedgerTitle').textContent='انتخاب دستی اسناد از گردش حساب — '+accLabel(item.w);
   document.getElementById('sampleLedgerBody').innerHTML=sampleLedgerTableHTML(item);
   modal.classList.add('open');bindSampleLedgerBody(index);
 }
@@ -3907,7 +3917,7 @@ function renderOutputStep(){
     <div id="sheetViews"></div>
   </div>
   <div class="modal-overlay sample-ledger-overlay" id="sampleLedgerModal" role="dialog" aria-modal="true" aria-labelledby="sampleLedgerTitle">
-    <div class="modal-box sample-ledger-modal"><div class="modal-head"><b id="sampleLedgerTitle">گردش حساب</b><button type="button" class="modal-close" id="sampleLedgerClose" aria-label="بستن">×</button></div><div class="sample-ledger-body" id="sampleLedgerBody"></div></div>
+    <div class="modal-box sample-ledger-modal"><div class="modal-head"><b id="sampleLedgerTitle">انتخاب دستی اسناد از گردش حساب</b><button type="button" class="modal-close" id="sampleLedgerClose" aria-label="بستن">×</button></div><div class="sample-ledger-body" id="sampleLedgerBody"></div></div>
   </div>`;
   syncSamplingControls(area.querySelector('#sampleOutputSettings'));
   const settings=area.querySelector('#sampleOutputSettings');
@@ -3962,10 +3972,6 @@ function drawSheets(preserveScroll){
     </div>`).join('');
   document.querySelectorAll('select[data-sample-orientation]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.orientation=el.value;drawSheets(true);}));
   document.querySelectorAll('select[data-sample-density]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.density=el.value;drawSheets(true);}));
-  document.querySelectorAll('[data-col-auto]').forEach(b=>b.addEventListener('click',()=>{
-    const idx=Number(b.dataset.colAuto);
-    if(typeof sampleAutoOptimizeColumns==='function')sampleAutoOptimizeColumns(idx);
-  }));
   document.querySelectorAll('[data-col-reset]').forEach(b=>b.addEventListener('click',()=>{
     const idx=Number(b.dataset.colReset);
     if(typeof sampleResetColumns==='function')sampleResetColumns(idx);
@@ -6884,8 +6890,8 @@ function samplePercentCell(amount,total){
 const SAMPLE_COL_NAMES=['ردیف','سند','تاریخ','شرح','طرف حساب','عطف','بدهکار','بستانکار','کنترل‌های حسابرسی'];
 function sampleMinColumnVector(orientation,n){
  return orientation==='landscape'
-  ?[5,8.5,13.5,22,30,5.5,18.5,18.5,+(n*2.2).toFixed(3)]
-  :[4.8,8,13,18,24,5,17,17,+(n*2.1).toFixed(3)];
+  ?[5,8.5,13.5,20,20,12,18.5,18.5,+(n*2.2).toFixed(3)]
+  :[4.8,8,13,17,17,10,17,17,+(n*2.1).toFixed(3)];
 }
 function sampleBasePrintMetrics(){
  const orientation=SHEET_CFG.orientation==='portrait'?'portrait':'landscape';
@@ -6898,11 +6904,13 @@ function sampleBasePrintMetrics(){
   :{orientation,density,n,paperWidth:210,paperHeight:297,width:192,height:258,table:185,baseCols:[5.8,9.5,16,30,45.2,7.5,20,20],baseControls:31,minControl:4.0};
 }
 function sampleDefaultColumnVector(m){
- const cols=m.baseCols.slice();
- const targetControls=+(m.n*m.minControl).toFixed(3);
- const extra=targetControls-m.baseControls;
- cols[3]=Math.max(m.orientation==='landscape'?34:26,+(cols[3]-extra*0.35).toFixed(3));
- cols[4]=Math.max(m.orientation==='landscape'?74:38,+(m.table-targetControls-cols.reduce((s,v,i)=>i===4?s:s+v,0)).toFixed(3));
+ // Keep all ledger columns at a fixed, balanced width, independent of account text.
+ // The handwritten reference column receives extra room by design.
+ const targetControls=+(m.n*m.minControl).toFixed(3),available=m.table-targetControls;
+ const referenceExtra=m.orientation==='landscape'?8:6;
+ const reference=+(available/8+referenceExtra).toFixed(3);
+ const ordinary=+((available-reference)/7).toFixed(3);
+ const cols=Array(8).fill(ordinary);cols[5]=reference;
  return [...cols,targetControls];
 }
 function sampleNormalizeColumnVector(vec,m){
@@ -6984,9 +6992,8 @@ function samplePrintControls(w){
  return `${cpModePill}<label class="sample-print-controls">جهت کاغذ <select data-sample-orientation aria-label="جهت کاغذ"><option value="landscape" ${l.orientation==='landscape'?'selected':''}>افقی — Landscape (پیشنهادی)</option><option value="portrait" ${l.orientation==='portrait'?'selected':''}>عمودی — Portrait</option></select></label><label class="sample-print-controls">تراکم سطرها <select data-sample-density aria-label="تراکم سطرها"><option value="normal" ${l.density==='normal'?'selected':''}>استاندارد</option><option value="compact" ${l.density==='compact'?'selected':''}>فشرده (اسناد بیشتر در هر صفحه)</option></select></label>`;
 }
 function sampleColumnToolsHTML(w,viewIdx){
- const customized=sampleHasCustomColumns(w),orientation=SHEET_CFG.orientation==='portrait'?'portrait':'landscape';
- const localOnly=!!w?._customCols?.[orientation]&&!SHEET_CFG.customCols?.[orientation];
- return `<span class="sample-col-tools"><span class="sample-col-hint">↔ تغییر دستی عرض ستون‌ها با کشیدن مرز عناوین جدول؛ عرض انتخاب‌شده روی همهٔ حساب‌ها اعمال می‌شود</span><button type="button" class="sample-col-btn" data-col-auto="${viewIdx}" title="تنظیم هوشمند نسبت ستون شرح و طرف حساب بر اساس طول واقعی متن‌های همین حساب">چیدمان هوشمند ستون‌ها</button>${customized?`${localOnly&&SHEET_OUT.length>1?`<button type="button" class="sample-col-btn" data-col-apply-all="${viewIdx}">اعمال به همه تب‌ها</button>`:''}<button type="button" class="sample-col-btn" data-col-reset="${viewIdx}">بازنشانی ستون‌ها</button>`:''}</span>`;
+ const customized=sampleHasCustomColumns(w);
+ return `<span class="sample-col-tools"><span class="sample-col-hint">↔ تغییر دستی عرض ستون‌ها با کشیدن مرز عناوین جدول؛ عرض فقط برای همین کاربرگ تغییر می‌کند</span>${customized?`<button type="button" class="sample-col-btn" data-col-reset="${viewIdx}" title="بازنشانی به عرض‌های متعادل؛ ستون عطف فضای بیشتری دارد">بازنشانی ستون‌ها</button>`:''}</span>`;
 }
 function sampleSetWorksheetColumns(viewIdx,vec,applyAll=true){
  const item=SHEET_OUT[viewIdx];if(!item)return;
@@ -7013,32 +7020,6 @@ function sampleApplyColumnsToAll(viewIdx){
  const item=SHEET_OUT[viewIdx];if(!item)return;
  const l=samplePrintLayout(item.w);
  sampleSetWorksheetColumns(viewIdx,l.vector,true);
-}
-function sampleAutoOptimizeColumns(viewIdx){
- const item=SHEET_OUT[viewIdx];if(!item)return;
- const m=sampleBasePrintMetrics(),minV=sampleMinColumnVector(m.orientation,m.n),def=sampleDefaultColumnVector(m);
- // Measure real text lengths of شرح vs طرف حساب in this account's sample
- const cpCtx=cpWorksheetContext();
- const descLengths=[],cpLengths=[];
- (item.sel||[]).forEach(d=>(d.rows||[]).forEach(r=>{
-  const d1=String(r['شرح سند']||r['شرح ردیف']||'').trim(),d2=String(r['شرح ردیف']||'').trim();
-  descLengths.push(Math.max(d1.length,d2&&d2!==d1?d2.length:0));
-  const model=cpWorksheetModel(r,cpCtx);
-  const longestCp=(model.names||[]).reduce((mx,nm)=>Math.max(mx,String(nm||'').length),0);
-  const countBoost=Math.min(1.6,1+Math.max(0,(model.names?.length||1)-1)*0.12);
-  cpLengths.push(Math.round((longestCp||35)*countBoost));
- }));
- const pct90=arr=>{if(!arr.length)return 40;const s=arr.slice().sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.floor(s.length*0.88))]||40;};
- const dNeed=Math.max(20,pct90(descLengths)),cNeed=Math.max(30,pct90(cpLengths));
- // Compact auxiliary columns slightly to give maximum room to شرح + طرف حساب
- const vec=def.slice();
- if(m.orientation==='landscape'){vec[0]=6;vec[1]=9.8;vec[2]=15.5;vec[5]=7.2;vec[6]=21;vec[7]=21;vec[8]=Math.max(minV[8],+(m.n*2.8).toFixed(3));}
- const fixedSum=vec.reduce((s,v,i)=>(i===3||i===4)?s:s+v,0);
- const pool=Math.max(minV[3]+minV[4],+(m.table-fixedSum).toFixed(3));
- const ratioD=Math.min(0.62,Math.max(0.20,dNeed/(dNeed+cNeed)));
- vec[3]=Math.max(minV[3],+(pool*ratioD).toFixed(3));
- vec[4]=Math.max(minV[4],+(pool-vec[3]).toFixed(3));
- sampleSetWorksheetColumns(viewIdx,vec,false);
 }
 function sampleUniformRows(p){
  if(!p||p.getBoundingClientRect().width<1)return;
