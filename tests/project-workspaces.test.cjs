@@ -33,7 +33,7 @@ function boot() {
 }
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-stage-recovery-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-dashboard-years-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -468,6 +468,78 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.document.querySelector('#applyAllSamplesBtn').disabled,false,'sample generation becomes available when an account is selected');
   assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.sample-workbench-card'), w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'));
   assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.stage'), w.document.querySelector('#accountArea').closest('.stage'));
+  assert.equal(errors.length, 0, errors.join('\\n'));
+});
+
+test('dashboard names only the annual years still missing from the case', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`SHEET_CFG.year='۱۴۰۴';SHARED_YEARS.prior={name:'prior.xlsx'};SHARED_YEARS.next=null;SHARED_YEARS.history=null;window.__missingYears=sharedYearMissingSummary();`);
+  assert.match(w.__missingYears,/۱۴۰۲|1402/);
+  assert.match(w.__missingYears,/۱۴۰۵|1405/);
+  assert.doesNotMatch(w.__missingYears,/۱۴۰۳|1403/,'an already uploaded year is not called missing');
+  w.eval(`SHARED_YEARS.history={name:'history.xlsx'};SHARED_YEARS.next={name:'next.xlsx'};window.__missingYears=sharedYearMissingSummary();`);
+  assert.equal(w.__missingYears,'فایل سالانه‌ای برای بارگذاری باقی نمانده است.');
+});
+
+test('multi-sheet Excel picker previews the selected sheet with horizontally scrollable full-width columns', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    const book=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['عنوان','کد حساب','بدهکار'],['بانک','101',250]]),'خلاصه');
+    const wideRows=[['شرح','کد','بدهکار','بستانکار','ستون پنجم'],['رویداد','101',100,0,'مقدار انتهایی']];
+    for(let row=3;row<=25;row++)wideRows.push(['رویداد '+row,'10'+row,100,0,'مقدار '+row]);
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(wideRows),'دفتر اصلی');
+    window.__previewBook=book;showSheetPicker(book);
+  `);
+  const previewTitle = w.document.querySelector('#auditSheetPreviewTitle');
+  assert.ok(previewTitle.textContent.includes(w.document.querySelector('input[name="sheetpick"]:checked').value), 'the recommended sheet has an initial preview');
+  const selected = [...w.document.querySelectorAll('input[name="sheetpick"]')].find(input => input.value === 'دفتر اصلی');
+  assert.ok(selected);
+  selected.checked = true;
+  selected.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(previewTitle.textContent, 'پیش‌نمایش برگه: دفتر اصلی');
+  const preview = w.document.querySelector('#auditSheetPreviewBody');
+  assert.ok(preview.querySelector('.audit-sheet-preview-scroll[tabindex="0"]'), 'the preview is keyboard-focusable and scrollable');
+  const headers = [...preview.querySelectorAll('thead th')].map(cell => cell.textContent.trim());
+  assert.ok(headers.includes('ستون E'), 'the preview includes columns beyond the initial viewport');
+  assert.ok(preview.textContent.includes('مقدار انتهایی'), 'the far-right cell content is visible in the preview');
+  assert.equal(preview.querySelectorAll('tbody tr').length, 20, 'the sheet preview shows the first 20 rows, including the header row');
+  assert.ok(preview.textContent.includes('مقدار 20'), 'the preview scrolls through the complete 20-row sample');
+  assert.match(w.document.querySelector('#auditSheetPreviewMeta').textContent,/۲۰ ردیف نخست/);
+  assert.match(html, /audit-sheet-preview-scroll\{[^}]*overflow:auto/);
+  assert.equal(errors.length, 0, errors.join('\\n'));
+});
+
+test('annual Excel sheet selection also shows the clicked sheet preview below its list', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    const book=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['عنوان','مبلغ'],['خلاصه','۱']]),'خلاصه');
+    const data=[['شرح','کد','بدهکار','بستانکار','ستون پنجم'],['رویداد','101',100,0,'مقدار انتهایی']];
+    for(let row=3;row<=25;row++)data.push(['رویداد '+row,'10'+row,100,0,'مقدار '+row]);
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(data),'دفتر سال بعد');
+    FULL_ROWS=[{'کد حساب کل':'10','عنوان حساب کل':'دارایی','بدهکار':1,'بستانکار':0}];ACCOUNT_ROWS=FULL_ROWS;
+    SHARED_YEARS.source=FULL_ROWS;SHARED_YEARS.draft={role:'next',name:'next.xlsx',source:FULL_ROWS,status:'choose-sheet',names:book.SheetNames,sheetInfos:book.SheetNames.map(name=>({name,rowCount:25,score:0})),selectedSheet:'خلاصه',previewWb:book};
+    ENTRY.phase='shared';CUR_MODULE='home';renderModuleHome();paint();
+  `);
+  assert.equal(w.document.querySelector('#sharedSheetPreviewTitle').textContent, 'پیش‌نمایش برگه: خلاصه');
+  const chosen = w.document.querySelector('[name="shared-sheetpick"][value="دفتر سال بعد"]');
+  assert.ok(chosen);
+  chosen.checked = true;
+  chosen.dispatchEvent(new w.Event('change', { bubbles: true }));
+  const preview = w.document.querySelector('#sharedSheetPreviewBody');
+  assert.equal(w.document.querySelector('#sharedSheetPreviewTitle').textContent, 'پیش‌نمایش برگه: دفتر سال بعد');
+  assert.equal(w.eval('SHARED_YEARS.draft.selectedSheet'), 'دفتر سال بعد', 'clicking the annual sheet also marks it as the current choice');
+  assert.ok([...preview.querySelectorAll('thead th')].some(cell => cell.textContent.includes('ستون E')));
+  assert.ok(preview.textContent.includes('مقدار انتهایی'));
+  assert.equal(preview.querySelectorAll('tbody tr').length, 20);
+  assert.ok(w.document.querySelector('#sharedYearSheetConfirm'));
   assert.equal(errors.length, 0, errors.join('\\n'));
 });
 

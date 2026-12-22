@@ -3040,7 +3040,7 @@ function sheetScore(wb, name){
   const sheet = wb.Sheets && wb.Sheets[name];
   if(!sheet) return {score:0, rowCount:0};
   let rowCount = 0;
-  try{ if(sheet['!ref']) rowCount = XLSX.utils.decode_range(sheet['!ref']).e.r + 1; }catch(e){}
+  try{ const ref=sheet['!fullref']||sheet['!ref'];if(ref)rowCount=XLSX.utils.decode_range(ref).e.r+1; }catch(e){}
   let rawHeaders = [];
   if(Array.isArray(sheet)){
     if(!rowCount) rowCount = sheet.length;
@@ -3061,12 +3061,28 @@ function sheetScore(wb, name){
   EXPECTED.forEach(col => { if(headers.some(h => similarity(col,h) >= 0.6)) matchCount++; });
   return {score: matchCount, rowCount};
 }
-
+function auditExcelColumnName(index){
+  let value=index+1,name='';while(value){const rest=(value-1)%26;name=String.fromCharCode(65+rest)+name;value=Math.floor((value-1)/26);}return name;
+}
+function auditSheetPreviewHTML(wb,name){
+  const maxRows=20,sheet=wb?.Sheets?.[name];
+  try{
+    if(!sheet)throw Error('داده این برگه برای پیش‌نمایش در دسترس نیست.');
+    const ref=sheet['!fullref']||sheet['!ref'],range=ref?XLSX.utils.decode_range(ref):{s:{r:0,c:0},e:{r:0,c:0}};
+    const endRow=Math.min(range.e.r,range.s.r+maxRows-1),maxCol=range.e.c;
+    const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:'',blankrows:true,range:{s:{r:range.s.r,c:range.s.c},e:{r:endRow,c:maxCol}}});
+    const columns=Math.max(maxCol-range.s.c+1,...rows.map(row=>row.length),0),visibleRows=rows.slice(0,maxRows);
+    if(!columns||!visibleRows.some(row=>row.some(value=>String(value??'').trim())))return '<div class="audit-sheet-preview-empty">این برگه داده قابل پیش‌نمایشی ندارد.</div>';
+    const heads=Array.from({length:columns},(_,i)=>`<th scope="col">ستون ${auditExcelColumnName(range.s.c+i)}</th>`).join('');
+    const body=visibleRows.map((row,i)=>`<tr><th scope="row">${(range.s.r+i+1).toLocaleString('fa-IR')}</th>${Array.from({length:columns},(_,col)=>`<td>${esc(String(row[col]??''))}</td>`).join('')}</tr>`).join('');
+    return `<div class="audit-sheet-preview-scroll" tabindex="0" role="region" aria-label="پیش‌نمایش داده‌های برگه؛ برای دیدن ستون‌های بیشتر افقی پیمایش کنید"><table class="audit-sheet-preview-table" dir="ltr"><thead><tr><th scope="col">ردیف اکسل</th>${heads}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }catch(error){return `<div class="audit-sheet-preview-empty" role="status">پیش‌نمایش این برگه ساخته نشد: ${esc(error?.message||String(error))}</div>`;}
+}
 function showSheetPicker(wb){
   const infos=wb.SheetNames.map(name=>({name,...sheetScore(wb,name)}));
   const best=infos.reduce((a,b)=>b.score>a.score?b:a,infos[0]);
   const cards=infos.map((info,index)=>`<label class="audit-sheet-choice ${info.name===best.name?'is-recommended':''}">
-    <input type="radio" name="sheetpick" value="${String(info.name).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}" ${info.name===best.name?'checked':''}>
+    <input type="radio" name="sheetpick" data-sheet-index="${index}" value="${String(info.name).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}" ${info.name===best.name?'checked':''}>
     <span class="audit-sheet-choice-icon" aria-hidden="true">▦</span>
     <span class="audit-sheet-choice-copy"><b>${String(info.name).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</b><small>${info.rowCount.toLocaleString('fa-IR')} ردیف در برگه</small></span>
     <span class="audit-sheet-match">${info.score.toLocaleString('fa-IR')} ستون منطبق</span>
@@ -3075,8 +3091,18 @@ function showSheetPicker(wb){
   results.innerHTML=`<section class="audit-sheet-picker">
     <div class="audit-sheet-picker-head"><span class="audit-eyebrow">انتخاب برگه</span><h1>داده‌های حسابداری در کدام برگه است؟</h1><p>این فایل چند برگه دارد؛ برگه دارای ردیف‌های اسناد را انتخاب کنید. پیشنهاد پیش‌فرض بر اساس تطبیق ستون‌هاست.</p></div>
     <div class="audit-sheet-choice-list">${cards}</div>
+    <section class="audit-sheet-preview" aria-live="polite"><div class="audit-sheet-preview-head"><div><b id="auditSheetPreviewTitle"></b><small id="auditSheetPreviewMeta"></small></div><span>برای دیدن همه ستون‌ها، جدول را افقی پیمایش کنید.</span></div><div id="auditSheetPreviewBody"></div></section>
     <div class="audit-sheet-picker-actions"><span>فایل: ${String(auditCurrentImportFile?.name||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</span><button type="button" class="confirm" id="confirmSheetBtn">استفاده از این برگه</button></div>
   </section>`;
+  const previewTitle=document.getElementById('auditSheetPreviewTitle'),previewMeta=document.getElementById('auditSheetPreviewMeta'),previewBody=document.getElementById('auditSheetPreviewBody');
+  const updatePreview=()=>{
+    const choice=document.querySelector('input[name="sheetpick"]:checked'),info=infos[Number(choice?.dataset.sheetIndex)];if(!choice||!info)return;
+    previewTitle.textContent='پیش‌نمایش برگه: '+info.name;
+    previewMeta.textContent=`پیش‌نمایش تا ۲۰ ردیف نخست از ${info.rowCount.toLocaleString('fa-IR')} ردیف برگه؛ همه ستون‌ها با پیمایش افقی قابل مشاهده‌اند.`;
+    previewBody.innerHTML=auditSheetPreviewHTML(wb,info.name);
+  };
+  document.querySelectorAll('input[name="sheetpick"]').forEach(input=>input.addEventListener('change',updatePreview));
+  updatePreview();
   document.getElementById('confirmSheetBtn').addEventListener('click',()=>{const chosen=document.querySelector('input[name="sheetpick"]:checked')?.value;if(chosen)loadSheet(wb,chosen);});
   if(CUR_MODULE==='home'){ENTRY.phase='sheet';renderModuleHome();paint();}
 }
@@ -4970,6 +4996,13 @@ function anaNextResolvedIndex(mapping,field){
 // The confirmed dataset is immutable during an import attempt; failures do not replace it.
 const SHARED_YEARS={next:null,prior:null,history:null,source:null,draft:null};
 const SHARED_YEAR_LABEL={next:'سال مالی بعد',prior:'سال مالی قبل',history:'دو سال قبل'};
+function sharedYearMissingSummary(){
+ const rawYear=SRE.latinDigits(String(SHEET_CFG.year||'')),match=rawYear.match(/(?:^|\D)(1[34]\d{2})(?=\D|$)/),year=match?Number(match[1]):null;
+ const offsets={history:-2,prior:-1,next:1},missing=['history','prior','next'].filter(role=>!SHARED_YEARS[role]);
+ if(!missing.length)return 'فایل سالانه‌ای برای بارگذاری باقی نمانده است.';
+ const names=missing.map(role=>year?`${String(year+offsets[role]).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])} (${SHARED_YEAR_LABEL[role]})`:SHARED_YEAR_LABEL[role]);
+ return 'فایل‌های سالانه بارگذاری‌نشده: '+names.join('، ');
+}
 const sharedYearAttr=v=>esc(v).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 function sharedYearSyncAnalysis(){
  const f=SHARED_YEARS.next;
@@ -4999,7 +5032,7 @@ function sharedYearRender(){
  let form='';if(draft){
   if(draft.status==='reading')form='<div class="card year-mapping-card"><p role="status">در حال خواندن فایل…</p></div>';
   else if(draft.status==='choose-sheet'){
-   form=`<div class="card"><h2>این فایل چند برگه (Sheet) دارد — کدام برگه، داده اصلی است؟</h2><p class="hint">برگه پیشنهادی را بررسی کنید و در صورت نیاز تغییر دهید.</p>${draft.sheetInfos.map(info=>`<div class="map-row"><div class="map-label" style="flex:0 0 auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="shared-sheetpick" value="${sharedYearAttr(info.name)}" ${info.name===draft.selectedSheet?'checked':''}>${esc(info.name)}</label></div><div style="color:var(--muted);font-size:.85rem">${faNum(info.rowCount)} سطر — ${faNum(info.score)} از ${faNum(EXPECTED.length)} فیلد استاندارد شناسایی شد</div></div>`).join('')}<div class="btnrow"><button type="button" class="confirm" id="sharedYearSheetConfirm">تأیید برگه و ادامه</button></div></div>`;
+   form=`<div class="card"><h2>این فایل چند برگه (Sheet) دارد — کدام برگه، داده اصلی است؟</h2><p class="hint">روی نام هر برگه بزنید تا پیش‌نمایش همان برگه را ببینید؛ سپس برگه مناسب را تأیید کنید.</p>${draft.sheetInfos.map((info,index)=>`<label class="map-row shared-sheet-choice"><span class="map-label" style="flex:0 0 auto;display:flex;align-items:center;gap:8px"><input type="radio" name="shared-sheetpick" data-shared-sheet-index="${index}" value="${sharedYearAttr(info.name)}" ${info.name===draft.selectedSheet?'checked':''}>${esc(info.name)}</span><span style="color:var(--muted);font-size:.85rem">${faNum(info.rowCount)} سطر — ${faNum(info.score)} از ${faNum(EXPECTED.length)} فیلد استاندارد شناسایی شد</span></label>`).join('')}<section class="audit-sheet-preview" aria-live="polite"><div class="audit-sheet-preview-head"><div><b id="sharedSheetPreviewTitle"></b><small id="sharedSheetPreviewMeta"></small></div><span>برای دیدن همه ستون‌ها، جدول را افقی پیمایش کنید.</span></div><div id="sharedSheetPreviewBody"></div></section><div class="btnrow"><button type="button" class="confirm" id="sharedYearSheetConfirm">تأیید برگه و ادامه</button></div></div>`;
   }
   else if(draft.status==='error')form=`<div class="card year-mapping-card"><p role="alert">${esc(draft.error)}</p>${draft.names?.length>1?'<button type="button" class="btn" data-shared-choose-sheet>انتخاب برگه دیگر</button>':''} <button type="button" class="btn ghost" id="sharedYearCancel">بازگشت به بارگذاری فایل</button></div>`;
   else if(draft.status==='mapping'){
@@ -5017,6 +5050,17 @@ function sharedYearRender(){
   }
  }
  host.innerHTML=form;
+ if(draft?.status==='choose-sheet'){
+  const title=host.querySelector('#sharedSheetPreviewTitle'),meta=host.querySelector('#sharedSheetPreviewMeta'),body=host.querySelector('#sharedSheetPreviewBody');
+  const updateSheetPreview=()=>{
+   const selected=host.querySelector('[name="shared-sheetpick"]:checked'),info=draft.sheetInfos[Number(selected?.dataset.sharedSheetIndex)];if(!selected||!info)return;
+   draft.selectedSheet=info.name;title.textContent='پیش‌نمایش برگه: '+info.name;
+   meta.textContent=`پیش‌نمایش تا ۲۰ ردیف نخست از ${faNum(info.rowCount)} ردیف برگه؛ همه ستون‌ها با پیمایش افقی قابل مشاهده‌اند.`;
+   body.innerHTML=auditSheetPreviewHTML(draft.previewWb,info.name);
+  };
+  host.querySelectorAll('[name="shared-sheetpick"]').forEach(input=>input.addEventListener('change',updateSheetPreview));
+  updateSheetPreview();
+ }
  const heading=document.getElementById('sharedYearPageHeading'),back=document.getElementById('sharedYearBack');
  if(heading&&draft){const review=draft.status==='review',sheet=draft.status==='choose-sheet';heading.innerHTML=`<h1>${review?'بازبینی افتتاحیه و اختتامیه':sheet?'انتخاب برگه‌ی اطلاعات':'تعیین ستون‌های سند حسابداری'}</h1><p class="sub">${review?'نگاشت ستون‌ها و بررسی افتتاحیه و اختتامیه در یک صفحه.':sheet?'برگه‌ای را انتخاب کنید که ردیف‌های اسناد حسابداری در آن قرار دارد.':'مشخص کنید هر ستون از فایل شما نماینده‌ی چه چیزی است.'}</p><p class="hint">${esc(SHARED_YEAR_LABEL[draft.role])} — ${esc(draft.name)}</p>`;if(back){back.disabled=!!draft.pending;back.textContent=review&&draft.rows?'← بازگشت به تعیین ستون‌ها':sheet?'← بازگشت به بارگذاری فایل':draft.names?.length>1&&['mapping','error'].includes(draft.status)?'← بازگشت به انتخاب برگه':'← بازگشت به بارگذاری فایل';}}
  if(draft?.status==='review')sharedYearRenderReview(draft,host.querySelector('#sharedYearReview'));
@@ -5051,7 +5095,7 @@ async function sharedYearLoad(role,file,reviewColumns=false){
  if(!Object.hasOwn(SHARED_YEAR_LABEL,role)||!file||!FULL_ROWS.length||!window.sharedOpeningReady?.())return;
  if(SHARED_YEARS.draft&&!confirm('فایل در حال بررسی کنار گذاشته شود؟'))return;
  const d={role,file,name:file.name,source:FULL_ROWS,status:'reading',error:'',cache:{},previousMapping:reviewColumns?SHARED_YEARS[role]:null};SHARED_YEARS.draft=d;sharedYearEnter();
- try{const wb=await auditReadWorkbookFile(file);if(SHARED_YEARS.draft!==d||d.source!==FULL_ROWS)return;d.names=wb.SheetNames.slice();d.bytes=wb._rawBytes||null;d.wb=d.bytes?null:wb;if(!d.names.length)throw Error('برگه‌ای در فایل پیدا نشد.');if(d.names.length>1){d.sheetInfos=d.names.map(name=>({name,...sheetScore(wb,name)}));const best=d.sheetInfos.reduce((a,b)=>b.score>a.score?b:a,d.sheetInfos[0]);d.selectedSheet=d.previousMapping?.sheet||best.name;if(reviewColumns&&d.previousMapping?.sheet&&d.names.includes(d.previousMapping.sheet))await sharedYearOpenSheet(d,d.previousMapping.sheet);else{d.status='choose-sheet';sharedYearRender();}}else await sharedYearOpenSheet(d,d.names[0]);}
+ try{const wb=await auditReadWorkbookFile(file);if(SHARED_YEARS.draft!==d||d.source!==FULL_ROWS)return;d.names=wb.SheetNames.slice();d.bytes=wb._rawBytes||null;d.wb=d.bytes?null:wb;d.previewWb=wb;if(!d.names.length)throw Error('برگه‌ای در فایل پیدا نشد.');if(d.names.length>1){d.sheetInfos=d.names.map(name=>({name,...sheetScore(wb,name)}));const best=d.sheetInfos.reduce((a,b)=>b.score>a.score?b:a,d.sheetInfos[0]);d.selectedSheet=d.previousMapping?.sheet||best.name;if(reviewColumns&&d.previousMapping?.sheet&&d.names.includes(d.previousMapping.sheet))await sharedYearOpenSheet(d,d.previousMapping.sheet);else{d.status='choose-sheet';sharedYearRender();}}else await sharedYearOpenSheet(d,d.names[0]);}
  catch(e){if(SHARED_YEARS.draft!==d)return;d.status='error';d.error=e.message||'خواندن فایل ناموفق بود.';sharedYearRender();}
 }
 async function sharedYearOpenSheet(d,name){
@@ -7009,7 +7053,7 @@ function auditParseWorkbook(buffer,name){
     if(!wb||!wb.Sheets||!wb.Sheets[only])throw auditWorkbookFailure('NO_SHEETS','برگه داده قابل خواندن نبود.');
     return wb;
   }
-  const headWb=XLSX.read(bytes,{type:'array',sheetRows:5,...AUDIT_XLSX_OPTS});
+  const headWb=XLSX.read(bytes,{type:'array',sheetRows:20,...AUDIT_XLSX_OPTS});
   headWb._rawBytes=bytes;
   return headWb;
 }
@@ -20311,7 +20355,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const recentHtml=recents.length?recents.map(({item})=>`<button type="button" class="audit-recent-row" data-catalog-open="${esc(item.id)}"><span>${esc(item.title)}</span><small>${esc(statusLabels[statusFor(item.id)]||statusLabels.notStarted)}</small></button>`).join(''):'<p class="audit-empty-note">هنوز فعالیتی ثبت نشده است.</p>';
     const files=uploadedExcelEntries(),info=activeCaseStatus();
     const fileRows=files.length?files.map(file=>`<article class="audit-uploaded-file"><span class="audit-uploaded-file-mark" aria-hidden="true">▤</span><div class="audit-uploaded-file-copy"><small>${esc(file.role)}</small><b>${esc(file.name)}</b><span>برگه: ${esc(file.sheet)} <i>·</i> ${file.rows.toLocaleString('fa-IR')} ردیف <i>·</i> ${esc(file.status)}</span></div></article>`).join(''):'<div class="audit-no-files"><span class="audit-uploaded-file-mark" aria-hidden="true">＋</span><div><b>هنوز فایل اکسلی بارگذاری نشده</b><small>برای شروع، فایل اسناد را از بخش بارگذاری انتخاب کنید.</small></div><button type="button" class="audit-case-upload" data-product-view="files">بارگذاری اکسل اسناد</button></div>';
-    const heading=files.length?'<span class="audit-eyebrow">میز کار حسابرسی</span><h1>فایل‌های اکسل پرونده</h1><p>فایل‌ها و برگه‌های بارگذاری‌شده در این پرونده.</p>':'<span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، حسابرس</h1><p>پرونده و فایل‌های اکسل را از همین‌جا مدیریت کنید.</p>';
+    const heading=files.length?`<span class="audit-eyebrow">میز کار حسابرسی</span><h1>فایل‌های اکسل پرونده</h1><p>${esc(sharedYearMissingSummary())}</p>`:'<span class="audit-eyebrow">میز کار حسابرسی</span><h1>سلام، حسابرس</h1><p>پرونده و فایل‌های اکسل را از همین‌جا مدیریت کنید.</p>';
     return `<div class="audit-dashboard-wrap"><section class="audit-welcome"><div>${heading}</div><div class="audit-case-status ${files.length?'is-ready':'is-pending'}"><span class="audit-status-dot"></span><div><b>${esc(info.label)}</b><small>${esc(info.detail)}</small></div></div></section><section class="audit-panel audit-dashboard-files"><div class="audit-panel-heading"><div><h2>اکسل‌های بارگذاری‌شده</h2><p>${files.length?`${files.length.toLocaleString('fa-IR')} فایل در پرونده`:'فهرست فایل‌های این پرونده'}</p></div>${files.length?'<button type="button" class="audit-case-upload" data-product-view="files">مدیریت فایل‌ها</button>':''}</div><div class="audit-uploaded-files">${fileRows}</div></section><section class="audit-panel audit-dashboard-recent"><div class="audit-panel-heading"><div><h2>آخرین فعالیت‌ها</h2><p>آخرین کاربرگ‌های بازشده.</p></div></div><div class="audit-recent-list">${recentHtml}</div></section><p class="audit-dashboard-footnote">حسابرسی · اطلاعات همین پرونده</p></div>`;
   }
   function renderDashboard() {
@@ -20712,6 +20756,15 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       #auditShellContent .audit-sheet-picker-head{margin-bottom:13px}
       #auditShellContent .audit-sheet-picker-head p{margin:4px 0 0}
       #auditShellContent .audit-sheet-choice-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}
+      #auditShellContent .audit-sheet-preview{margin-top:14px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+      #auditShellContent .audit-sheet-preview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+      #auditShellContent .audit-sheet-preview-head>div{display:grid;gap:3px}.audit-sheet-preview-head small,.audit-sheet-preview-head>span{color:var(--muted);font-size:11px;line-height:1.6}
+      #auditShellContent .audit-sheet-preview-scroll{width:100%;max-width:100%;max-height:min(48vh,390px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border-top:0}
+      #auditShellContent .audit-sheet-preview-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:11px;line-height:1.55}
+      #auditShellContent .audit-sheet-preview-table th,#auditShellContent .audit-sheet-preview-table td{min-width:126px;max-width:280px;padding:7px 9px!important;border-inline-end:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;vertical-align:top;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel)!important;color:var(--ink)!important}
+      #auditShellContent .audit-sheet-preview-table thead th{position:sticky;top:0;z-index:2;background:var(--surface-soft,var(--panel))!important;font-weight:750}
+      #auditShellContent .audit-sheet-preview-table th:first-child{position:sticky;left:0;z-index:3;min-width:72px;max-width:72px;background:var(--surface-soft,var(--panel))!important;text-align:center}
+      #auditShellContent .audit-sheet-preview-empty{padding:18px;color:var(--muted);font-size:12px}
       #auditShellContent .audit-sheet-choice{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid var(--line)!important;border-radius:11px;background:var(--bg)!important;cursor:pointer;transition:border-color .15s,transform .15s}
       #auditShellContent .audit-sheet-choice:hover{transform:translateY(-1px);border-color:var(--accent)!important}
       #auditShellContent .audit-sheet-choice:has(input:checked){border-color:var(--accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}

@@ -5,7 +5,7 @@
 - `index.html`
 - `audit-google-auto-redesigned.html`
 
-پیکربندی `wrangler.jsonc` به Cloudflare می‌گوید فقط `dist/` را به‌عنوان static assets منتشر کند. بنابراین فایل‌های آزمون و دیگر فایل‌های مخزن وارد سایت نمی‌شوند. `dist/` خروجی تولیدی است و در Git ثبت نمی‌شود.
+پیکربندی `wrangler.jsonc` به Cloudflare می‌گوید فقط `dist/` را به‌عنوان static assets منتشر کند. نام Worker در این فایل باید با مقصد زنده (`project-hesabrasi.maghroonv.workers.dev`) یکی باشد. بنابراین فایل‌های آزمون و دیگر فایل‌های مخزن وارد سایت نمی‌شوند. `dist/` خروجی تولیدی است و در Git ثبت نمی‌شود.
 
 ## اتصال مخزن از داشبورد
 

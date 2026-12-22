@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "project-hesabrasi-aslizadeh",
+  "name": "project-hesabrasi",
   "compatibility_date": "2026-12-18",
   "workers_dev": true,
   "assets": {
