@@ -2112,7 +2112,7 @@ body.meta-stage-active .wrap{display:none!important;}
 .raw-preview-banner{padding:9px 12px;margin:0 0 10px;border-inline-start:3px solid var(--accent);background:var(--bg);color:var(--muted);font-size:.82rem;}
 .raw-preview-tag{padding:6px 10px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-size:.8rem;font-weight:700;}
 .sample-output-error{margin:0 0 10px;}
-.xfer-opt{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;font-size:.84rem;font-weight:600;line-height:1.7;cursor:pointer;}.xfer-opt input{margin-top:6px;flex:none;}
+
 .sample-ledger-modal{max-width:1240px;max-height:90vh;}
 .sample-ledger-body{padding:12px 16px;overflow:auto;}
 .sample-ledger-note{margin:0 0 10px;padding:9px 12px;border-inline-start:3px solid var(--accent);background:var(--bg);font-size:.82rem;line-height:1.7;}
@@ -2121,7 +2121,6 @@ body.meta-stage-active .wrap{display:none!important;}
 .sample-ledger-body th,.sample-ledger-body td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;}
 .sample-ledger-body td:nth-child(4){min-width:300px;}
 .sample-ledger-body td:nth-child(4) small{display:block;color:var(--muted);margin-top:3px;}
-.sample-ledger-body .transfer-candidate{background:color-mix(in srgb,var(--warn,#f0a52b) 10%,var(--panel));}
 .sample-ledger-body tr.excluded{opacity:.58;}
 .sample-ledger-body tr.excluded td:nth-child(4){text-decoration:line-through;}
 .sample-ledger-body tr.manual-picked{background:color-mix(in srgb,var(--ok) 10%,var(--panel));}
@@ -2135,7 +2134,6 @@ body.meta-stage-active .wrap{display:none!important;}
 .sample-population-tools th,.sample-population-tools td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;}
 .ledger-sort{padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;}.ledger-sort:hover{color:var(--accent);}
 .sample-population-tools td:last-child{min-width:260px;}
-.sample-population-tools .transfer-candidate{background:color-mix(in srgb,var(--warn,#f0a52b) 10%,var(--panel));}
 .sample-population-tools tr.excluded{opacity:.58;}
 .sample-population-tools tr.excluded td:last-child{text-decoration:line-through;}
 .sheetwrap[data-raw-preview="1"] .sample-row-remove{display:none!important;}
@@ -3015,7 +3013,7 @@ function handleFile(file){
   TYPE_OVERRIDES = new Map(); CLOSING_REVIEW={source:null,decisions:new Map(),suggestions:new Map()};
   currentHeaders = []; currentRows = []; FULL_ROWS = []; currentPrecheckColumns=null;
   ACCOUNT_LEVELS = []; SELECTED_BY_LEVEL = []; ACCOUNT_ROWS = []; WORKSHEET_ACCOUNTS = [];
-  SHEET_OUT = []; ACTIVE_SHEET = 0; SAMP_TARGET=''; SAMP_CFG={m:'top',base:'d',tmode:'p',xfer:true}; SAMPLE_LEDGER_SORT={}; LAST_CFG=null;
+  SHEET_OUT = []; ACTIVE_SHEET = 0; SAMP_TARGET=''; SAMP_CFG={m:'top',base:'d',tmode:'p'}; SAMPLE_LEDGER_SORT={}; LAST_CFG=null;
   ANA.accounts=[]; ANA.pickerPath=[]; ANA.out=[]; ANA.active=0; ANA.rowHeights={}; ANA.includeCounterpartAccounts=false;
   ANA.nextRows=[]; ANA.nextLoaded=false; ANA.nextName=''; ANA.nextDecision=null; ANA.nextDraft=null;
   ANA.materiality=null; ANA.periodLabel=''; ANA.finProvided=false;
@@ -4225,37 +4223,26 @@ function printSheet(host){
 
 function ensureRawPreviews(){
   const current=SHEET_OUT.length===WORKSHEET_ACCOUNTS.length&&SHEET_OUT.every((item,i)=>!item.w||item.w===WORKSHEET_ACCOUNTS[i]);
-  if(current){SHEET_OUT.forEach((item,i)=>{item.i=i;item.w=WORKSHEET_ACCOUNTS[i];item.rawRows??=accountRows(item.w);item.excludedRows??=[];item.keptRows??=[];item.manualSelectedRows??=[];item.cfg??={...SAMP_CFG};item.target??=SAMP_TARGET;if(item.rawPreview===undefined)item.rawPreview=false;});return;}
+  if(current){SHEET_OUT.forEach((item,i)=>{item.i=i;item.w=WORKSHEET_ACCOUNTS[i];item.rawRows??=accountRows(item.w);item.excludedRows??=[];item.manualSelectedRows??=[];item.cfg??={...SAMP_CFG};item.target??=SAMP_TARGET;if(item.rawPreview===undefined)item.rawPreview=false;});return;}
   const active=SHEET_OUT[ACTIVE_SHEET],previous=new Map(SHEET_OUT.filter(item=>item.w).map(item=>[item.w,item]));
   SHEET_OUT=WORKSHEET_ACCOUNTS.map((w,i)=>{
     const old=previous.get(w);if(old){old.i=i;return old;}
     const rawRows=accountRows(w),sel=docLevelAgg(rawRows);
-    return {i,w,sel,count:rawRows.length,unit:'row',msg:'پیش‌نمایش خام گردش حساب؛ نمونه‌گیری هنوز اعمال نشده است.',cfg:{...SAMP_CFG},target:SAMP_TARGET,rawRows,excludedRows:[],keptRows:[],manualSelectedRows:[],rawPreview:true};
+    return {i,w,sel,count:rawRows.length,unit:'row',msg:'پیش‌نمایش خام گردش حساب؛ نمونه‌گیری هنوز اعمال نشده است.',cfg:{...SAMP_CFG},target:SAMP_TARGET,rawRows,excludedRows:[],manualSelectedRows:[],rawPreview:true};
   });
   ACTIVE_SHEET=Math.max(0,SHEET_OUT.indexOf(active));
 }
-function sampleTransferReason(row){
-  // فقط انتقال/تسویه «مانده» و «حساب» تشخیص داده می‌شود؛ «انتقال وجه» و پرداخت/دریافت عادی نباید کنار برود.
-  const text=[row['شرح سند'],row['شرح ردیف'],row['نوع سند']].join(' ').replace(/[\u200c\u200f\u200e]/g,' ');
-  if(/انتقال\s*(مانده|حساب|بالانس|بدهی|بستانکاری|به\s*حساب|از\s*حساب)|(انتقال|منتقل)[^\n.،]{0,25}مانده|مانده\s*(انتقال|منتقل|تسویه)|تسویه\s*(مانده|حساب)|بستن\s*حساب|اصلاح\s*حساب|جابه\s*جایی\s*مانده|جابجایی\s*مانده/.test(text))return 'احتمال انتقال/تسویه';
-  return '';
-}
-// جامعه مؤثر نمونه‌گیری = رویدادهای دستی‌کنارگذاشته + (در صورت روشن‌بودن گزینه) انتقال‌مانده‌های تشخیص‌داده‌شده، منهای مواردی که کاربر دستی نگه داشته است
-function sampleEffectiveExcluded(rawRows,manual,kept,cfg,manualSelectedRows=[]){
+// جامعه نمونه‌گیری شامل همه رویدادهای حساب است؛ کنارگذاری فقط با انتخاب دستی کاربر انجام می‌شود.
+function sampleEffectiveExcluded(manual,manualSelectedRows=[]){
   const set=new Set(manual||[]);for(const row of manualSelectedRows||[])set.delete(row);
-  if(!cfg||cfg.xfer!==false){const keep=new Set([...(kept||[]),...(manualSelectedRows||[])]);(rawRows||[]).forEach(r=>{if(!keep.has(r)&&sampleTransferReason(r))set.add(r);});}
   return [...set];
 }
 function samplePopulationHTML(item){
-  const rows=item.rawRows||accountRows(item.w),suspects=rows.filter(sampleTransferReason).length;
-  return `<button type="button" class="confirm sample-ledger-open no-print" data-open-sample-ledger="${item.i}">گردش حساب${suspects?' — بررسی '+faNum(suspects)+' مورد احتمالی انتقال‌مانده':''}</button>`;
+  return `<button type="button" class="confirm sample-ledger-open no-print" data-open-sample-ledger="${item.i}">گردش حساب</button>`;
 }
 function sampleLedgerTableHTML(item){
-  const rows=item.rawRows||accountRows(item.w),cfgUse=item.rawPreview?SAMP_CFG:(item.cfg||SAMP_CFG),excluded=new Set(sampleEffectiveExcluded(rows,item.excludedRows,item.keptRows,cfgUse,item.manualSelectedRows)),manualSelected=new Set(item.manualSelectedRows||[]),suspects=rows.filter(sampleTransferReason).length;
-  const note=suspects?(cfgUse.xfer!==false
-    ?'انتقال‌مانده‌های تشخیص‌داده‌شده فعلاً از جامعه نمونه‌گیری کنار گذاشته می‌شوند. برای نگه‌داشتن هر مورد، تیک جامعه را بردارید؛ با «انتخاب دستی در نمونه» می‌توانید رویدادی را مستقیم به کاربرگ اضافه کنید.'
-    :'کنارگذاری خودکار خاموش است؛ رویدادها را دستی به نمونه اضافه کنید یا از جامعه کنار بگذارید.')
-    :'انتقال‌مانده‌ای شناسایی نشد؛ می‌توانید رویدادها را دستی به نمونه اضافه کنید یا از جامعه کنار بگذارید.';
+  const rows=item.rawRows||accountRows(item.w),excluded=new Set(sampleEffectiveExcluded(item.excludedRows,item.manualSelectedRows)),manualSelected=new Set(item.manualSelectedRows||[]);
+  const note='همه رویدادها در جامعه نمونه‌گیری می‌مانند؛ با انتخاب دستی می‌توانید رویدادی را از جامعه کنار بگذارید یا مستقیماً به کاربرگ نمونه اضافه کنید.';
   const sort=SAMPLE_LEDGER_SORT||{field:'date',dir:1};
   const ordered=rows.map((r,index)=>({r,index})).sort((a,b)=>{
     if(sort.field==='debit'||sort.field==='credit'){
@@ -4266,20 +4253,14 @@ function sampleLedgerTableHTML(item){
     return sampleNaturalCompare(a.r['شماره سند'],b.r['شماره سند'])||sampleNaturalCompare(a.r['شماره ردیف'],b.r['شماره ردیف'])||a.index-b.index;
   });
   const sortHead=(field,label)=>`<button type="button" class="ledger-sort" data-ledger-sort="${field}" aria-label="مرتب‌سازی بر اساس ${label}">${label} ${sort.field===field?(sort.dir<0?'▼':'▲'):'↕'}</button>`;
-  return `<div class="sample-ledger-note">${note} · ${faNum(suspects)} مورد مشکوک از ${faNum(rows.length)} رویداد علامت خورده؛ فایل منبع تغییر نمی‌کند.</div>
+  return `<div class="sample-ledger-note">${note} · ${faNum(rows.length)} رویداد در جامعه حساب؛ فایل منبع تغییر نمی‌کند.</div>
     <div class="sample-population-tools"><div class="scrollx"><table><thead><tr><th>شماره ردیف</th><th>شماره سند</th><th>تاریخ سند</th><th>شرح سند / ردیف</th><th>${sortHead('debit','بدهکار')}</th><th>${sortHead('credit','بستانکار')}</th><th>انتخاب دستی در نمونه</th><th>کنارگذاری از جامعه</th></tr></thead><tbody>
-    ${ordered.map(({r,index})=>{const reason=sampleTransferReason(r),off=excluded.has(r),manual=manualSelected.has(r),docDesc=String(r['شرح سند']||'').trim(),rowDesc=String(r['شرح ردیف']||'').trim();return `<tr class="${reason?'transfer-candidate':''} ${off?'excluded':''} ${manual?'manual-picked':''}"><td>${esc(sampleDisplayDigits(r['شماره ردیف']??''))}</td><td>${esc(sampleDisplayDigits(r['شماره سند']??''))}</td><td>${esc(sampleDisplayDigits(r['تاریخ']??''))}</td><td>${docDesc?`<b>${esc(docDesc)}</b>`:''}${rowDesc&&rowDesc!==docDesc?`<small>${esc(rowDesc)}</small>`:''}${reason?` <b>— ${reason}</b>`:''}</td><td>${fmt(auditDecimalRequired(r['بدهکار']))}</td><td>${fmt(auditDecimalRequired(r['بستانکار']))}</td><td><input type="checkbox" data-manual-sample="${index}" ${manual?'checked':''} aria-label="انتخاب این رویداد در کاربرگ نمونه"></td><td><input type="checkbox" data-population-exclude="${index}" ${off?'checked':''} aria-label="کنارگذاری این رویداد از جامعه نمونه‌گیری"></td></tr>`;}).join('')}
+    ${ordered.map(({r,index})=>{const off=excluded.has(r),manual=manualSelected.has(r),docDesc=String(r['شرح سند']||'').trim(),rowDesc=String(r['شرح ردیف']||'').trim();return `<tr class="${off?'excluded':''} ${manual?'manual-picked':''}"><td>${esc(sampleDisplayDigits(r['شماره ردیف']??''))}</td><td>${esc(sampleDisplayDigits(r['شماره سند']??''))}</td><td>${esc(sampleDisplayDigits(r['تاریخ']??''))}</td><td>${docDesc?`<b>${esc(docDesc)}</b>`:''}${rowDesc&&rowDesc!==docDesc?`<small>${esc(rowDesc)}</small>`:''}</td><td>${fmt(auditDecimalRequired(r['بدهکار']))}</td><td>${fmt(auditDecimalRequired(r['بستانکار']))}</td><td><input type="checkbox" data-manual-sample="${index}" ${manual?'checked':''} aria-label="انتخاب این رویداد در کاربرگ نمونه"></td><td><input type="checkbox" data-population-exclude="${index}" ${off?'checked':''} aria-label="کنارگذاری این رویداد از جامعه نمونه‌گیری"></td></tr>`;}).join('')}
     </tbody></table></div></div>`;
-}
-function syncTransferOptionForActive(){
-  const option=document.querySelector('#sampleOutputSettings .xfer-opt'),item=SHEET_OUT[ACTIVE_SHEET];if(!option)return;
-  if(!item){option.style.display='';return;}
-  const rows=item.rawRows||accountRows(item.w);
-  option.style.display=rows.some(sampleTransferReason)?'':'none';
 }
 function syncSampleLedgerRowState(rowEl,index,row){
   const item=SHEET_OUT[index];if(!item||!rowEl)return;
-  const cfgUse=item.rawPreview?SAMP_CFG:(item.cfg||SAMP_CFG),excluded=new Set(sampleEffectiveExcluded(item.rawRows||[],item.excludedRows,item.keptRows,cfgUse,item.manualSelectedRows));
+  const excluded=new Set(sampleEffectiveExcluded(item.excludedRows,item.manualSelectedRows));
   rowEl.classList.toggle('excluded',excluded.has(row));
   rowEl.classList.toggle('manual-picked',(item.manualSelectedRows||[]).includes(row));
   const excludeInput=rowEl.querySelector('[data-population-exclude]'),manualInput=rowEl.querySelector('[data-manual-sample]');
@@ -4295,10 +4276,10 @@ function bindSampleLedgerBody(index){
   }));
   body.querySelectorAll('[data-population-exclude]').forEach(input=>input.addEventListener('change',()=>{
     const item=SHEET_OUT[index],row=item?.rawRows?.[Number(input.dataset.populationExclude)];if(!item||!row)return;
-    const cfgUse=item.rawPreview?SAMP_CFG:(item.cfg||SAMP_CFG),excluded=item.excludedRows||[],kept=item.keptRows||[],manualSelected=item.manualSelectedRows||[],auto=cfgUse.xfer!==false&&!!sampleTransferReason(row);
-    if(input.checked){if(!excluded.includes(row))excluded.push(row);const k=kept.indexOf(row);if(k>=0)kept.splice(k,1);const m=manualSelected.indexOf(row);if(m>=0)manualSelected.splice(m,1);}
-    else{const at=excluded.indexOf(row);if(at>=0)excluded.splice(at,1);if(auto&&!kept.includes(row))kept.push(row);}
-    item.excludedRows=excluded;item.keptRows=kept;item.manualSelectedRows=manualSelected;ACTIVE_SHEET=index;
+    const excluded=item.excludedRows||[],manualSelected=item.manualSelectedRows||[];
+    if(input.checked){if(!excluded.includes(row))excluded.push(row);const m=manualSelected.indexOf(row);if(m>=0)manualSelected.splice(m,1);}
+    else{const at=excluded.indexOf(row);if(at>=0)excluded.splice(at,1);}
+    item.excludedRows=excluded;item.manualSelectedRows=manualSelected;ACTIVE_SHEET=index;
     if(!item.rawPreview)runSampling(item.i,item.cfg,item.target,excluded,manualSelected);
     syncSampleLedgerRowState(input.closest('tr'),index,row);
   }));
@@ -4345,7 +4326,6 @@ function renderOutputStep(){
       <div class="fld"><label data-sample-target-label>مقدار هدف</label><input class="custom-name samp-val" type="text" inputmode="decimal" placeholder="۶۰" value="${esc(SAMP_TARGET)}"></div>
       <div class="fld"><label>تعداد ستون‌های کنترل</label><input class="custom-name" type="number" min="1" max="15" data-cfg="ctrl" title="${CFG_HELP.ctrl}" value="${SHEET_CFG.ctrl}"></div>
     </div>
-    <label class="xfer-opt"><input type="checkbox" class="xfer-chk" ${SAMP_CFG.xfer!==false?'checked':''}><span>انتقال‌مانده‌ها و اسناد تسویه/بستن حساب از جامعه نمونه‌گیری کنار گذاشته شوند و جزو «سایر اقلام (رسیدگی‌نشده)» بیایند، تا نمونه‌گیری (مثلاً ۶۰٪) روی رویدادهای اصلی سال انجام شود.</span></label>
     <div class="btnrow"><button type="button" class="confirm" id="applyAllSamplesBtn" ${hasAccounts?'':'disabled'}>اعمال و بازسازی همه کاربرگ‌ها</button></div>
     <div class="sample-preview-section">
       <div class="sample-preview-heading"><div><h2>پیش‌نمایش کاربرگ‌ها</h2><p class="sub">${hasAccounts?faNum(SHEET_OUT.length)+' حساب انتخاب شده؛ پیش‌نمایش خام پس از اعمال تنظیمات به نمونه نهایی تبدیل می‌شود.':'پس از انتخاب حساب، کاربرگ نمونه در همین بخش ساخته و نمایش داده می‌شود.'}</p></div><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
@@ -4366,7 +4346,6 @@ function renderOutputStep(){
   settings.querySelector('.m-sel').addEventListener('change',e=>{SAMP_CFG.m=e.target.value;syncSamplingControls(settings);checkStale();});
   settings.querySelector('.base').addEventListener('change',e=>{SAMP_CFG.base=e.target.value;syncSamplingControls(settings);checkStale();});
   settings.querySelector('.tmode').addEventListener('change',e=>{SAMP_CFG.tmode=e.target.value;syncSamplingControls(settings);checkStale();});
-  settings.querySelector('.xfer-chk').addEventListener('change',e=>{SAMP_CFG.xfer=e.target.checked;checkStale();});
   settings.querySelector('.samp-val').addEventListener('input',e=>{SAMP_TARGET=e.target.value;});
   const ledgerModal=area.querySelector('#sampleLedgerModal');
   area.querySelector('#sampleLedgerClose').addEventListener('click',()=>ledgerModal.classList.remove('open'));
@@ -4384,7 +4363,6 @@ function renderOutputStep(){
     drawSheets(true);
   }));
   drawSheets();
-  syncTransferOptionForActive();
 }
 function checkStale(){
   const box=document.getElementById('staleBox'); if(!box) return;
@@ -4426,7 +4404,6 @@ function drawSheets(preserveScroll){
   }));
   tabs.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
     ACTIVE_SHEET=+b.dataset.tab;
-    syncTransferOptionForActive();
     tabs.querySelectorAll('[data-tab]').forEach(y=>y.classList.toggle('active', +y.dataset.tab===ACTIVE_SHEET));
     document.querySelectorAll('.sheetwrap').forEach(v=>{
       v.classList.toggle('hide', +v.dataset.view!==ACTIVE_SHEET);
@@ -4460,7 +4437,7 @@ function drawSheets(preserveScroll){
   }
 }
 // ---------- تنظیمات مشترک نمونه‌گیری ----------
-let SAMP_CFG={m:'top', base:'d', tmode:'p', xfer:true};
+let SAMP_CFG={m:'top', base:'d', tmode:'p'};
 let SAMPLE_LEDGER_SORT={};
 let SAMP_TARGET='';
 let LAST_CFG=null;        // تنظیماتی که کاربرگ‌های فعلی با آن ساخته شده‌اند
@@ -4484,7 +4461,7 @@ function computeSample(i,cfg=SAMP_CFG,targetValue,excludedRows=[]){
   const w=WORKSHEET_ACCOUNTS[i], docs=sampleDocs(w,excludedRows);
   const input=document.querySelector('#sampleOutputSettings .samp-val')||document.querySelector('.samp-val');
   const m=cfg.m, v=parseAmount(targetValue??input?.value??SAMP_TARGET);
-  if(!docs.length) return {err:'سندی در جامعه‌ی این حساب نمانده است؛ اگر همه رویدادها انتقال‌مانده تشخیص داده شده‌اند، تیک کنارگذاری را از جدول «جامعه نمونه» بردارید یا گزینه کنارگذاری انتقال‌مانده را خاموش کنید.'};
+  if(!docs.length) return {err:'سندی در جامعه نمونه باقی نمانده است؛ اگر همه رویدادها را دستی کنار گذاشته‌اید، موارد لازم را دوباره به جامعه بازگردانید.'};
   if(!(v>0)) return {err:'مقدار هدف وارد نشده است'};
   if(m==='top'&&cfg.tmode==='p'&&(v<1||v>100))return {err:'درصد هدف باید عددی بین ۱ تا ۱۰۰ باشد'};
   let res, msg='';
@@ -4564,18 +4541,17 @@ if(typeof document!=='undefined'&&typeof window!=='undefined'&&!window.__sampleR
 }
 function runSampling(i,cfg=SAMP_CFG,targetValue,excludedRows,manualRows){
   const target=targetValue??document.querySelector('#sampleOutputSettings .samp-val')?.value??SAMP_TARGET;
-  const old=SHEET_OUT.find(item=>item.i===i),manual=excludedRows??old?.excludedRows??[],rawRows=old?.rawRows??accountRows(WORKSHEET_ACCOUNTS[i]),kept=old?.keptRows??[],manualSelected=manualRows??old?.manualSelectedRows??[],excluded=sampleEffectiveExcluded(rawRows,manual,kept,cfg,manualSelected);
+  const old=SHEET_OUT.find(item=>item.i===i),manual=excludedRows??old?.excludedRows??[],rawRows=old?.rawRows??accountRows(WORKSHEET_ACCOUNTS[i]),manualSelected=manualRows??old?.manualSelectedRows??[],excluded=sampleEffectiveExcluded(manual,manualSelected);
   const r=computeSample(i,cfg,target,excluded);
   if(r.err){
-    if(old){old.rawPreview=true;old.sel=docLevelAgg(rawRows);old.count=rawRows.length;old.unit='row';old.error=r.err;old.cfg={...cfg};old.target=String(target??'');old.excludedRows=manual;old.keptRows=kept;old.manualSelectedRows=manualSelected;}
+    if(old){old.rawPreview=true;old.sel=docLevelAgg(rawRows);old.count=rawRows.length;old.unit='row';old.error=r.err;old.cfg={...cfg};old.target=String(target??'');old.excludedRows=manual;old.manualSelectedRows=manualSelected;}
     renderStepper();return false;
   }
   const selectedRows=new Set(r.res.sel.flatMap(group=>group.rows||[]));let manualAdded=0;
   for(const row of manualSelected){if(rawRows.includes(row)&&!excluded.includes(row)&&!selectedRows.has(row)){r.res.sel.push({doc:norm(row['شماره سند']),rows:[row]});selectedRows.add(row);manualAdded++;}}
   r.res.count=r.res.unit==='row'?selectedRows.size:new Set(r.res.sel.map(group=>group.doc)).size;
   if(manualAdded)r.msg+=` · ${faNum(manualAdded)} رویداد به انتخاب دستی کاربر به نمونه افزوده شد.`;
-  const item={...old,i,w:WORKSHEET_ACCOUNTS[i],sel:r.res.sel,count:r.res.count,unit:r.res.unit,msg:r.msg,cfg:{...cfg},target:String(target??''),rawRows,excludedRows:manual,keptRows:kept,manualSelectedRows:manualSelected,rawPreview:false,error:''};
-  {const moved=cfg.xfer!==false?excluded.filter(sampleTransferReason).length:0;if(moved)item.msg=(item.msg?item.msg+' · ':'')+faNum(moved)+' رویداد انتقال/تسویه از جامعه نمونه‌گیری کنار گذاشته شد و در «سایر اقلام (رسیدگی‌نشده)» آمده است.';}
+  const item={...old,i,w:WORKSHEET_ACCOUNTS[i],sel:r.res.sel,count:r.res.count,unit:r.res.unit,msg:r.msg,cfg:{...cfg},target:String(target??''),rawRows,excludedRows:manual,manualSelectedRows:manualSelected,rawPreview:false,error:''};
   const ex=SHEET_OUT.findIndex(x=>x.i===i);
   if(ex>=0)SHEET_OUT[ex]=item;else SHEET_OUT.push(item);
   LAST_CFG=JSON.stringify(cfg);
@@ -19593,12 +19569,27 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
  'use strict';
  const store=HesabrasiProjectStore.createStore(),id='confirmed-primary-import';
  const bar=document.createElement('div');bar.id='importStoragePanel';bar.className='no-print';bar.dir='rtl';bar.style.cssText='padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;line-height:1.7';
- bar.innerHTML='<span id="importStorageStatus" role="status" aria-live="polite">در حال بررسی اطلاعات ذخیره‌شده در مرورگر…</span> <button type="button" id="importStorageRetry" hidden>تلاش دوباره برای ذخیره</button> <button type="button" id="importBackupDownload">دریافت نسخه پشتیبان فایل‌ها</button> <button type="button" id="importBackupOpen">بازگردانی نسخه پشتیبان</button> <input type="file" id="importBackupFile" accept=".json,application/json" hidden> <button type="button" id="importStorageForget" hidden>پاک کردن فایل ذخیره‌شده از مرورگر</button><span> — ذخیره محلی است؛ پشتیبان محرمانه، بدون ویرایش کاربرگ‌ها.</span>';
+ bar.innerHTML='<span id="importStorageStatus" role="status" aria-live="polite">در حال بررسی اطلاعات ذخیره‌شده در مرورگر…</span> <span id="importPersistenceStatus" role="status" aria-live="polite">در حال بررسی ماندگاری ذخیره‌سازی…</span> <button type="button" id="importStorageRetry" hidden>تلاش دوباره برای ذخیره</button> <button type="button" id="importBackupDownload">دریافت نسخه پشتیبان فایل‌ها</button> <button type="button" id="importBackupOpen">بازگردانی نسخه پشتیبان</button> <input type="file" id="importBackupFile" accept=".json,application/json" hidden> <button type="button" id="importStorageForget" hidden>پاک کردن فایل ذخیره‌شده از مرورگر</button><span> — ذخیره محلی است؛ پشتیبان محرمانه، بدون ویرایش کاربرگ‌ها.</span>';
  document.getElementById('appVersionBar').after(bar);
- const status=bar.querySelector('#importStorageStatus'),forget=bar.querySelector('#importStorageForget'),retry=bar.querySelector('#importStorageRetry'),backup=bar.querySelector('#importBackupDownload'),backupOpen=bar.querySelector('#importBackupOpen'),backupFile=bar.querySelector('#importBackupFile');
+ const status=bar.querySelector('#importStorageStatus'),persistenceStatus=bar.querySelector('#importPersistenceStatus'),forget=bar.querySelector('#importStorageForget'),retry=bar.querySelector('#importStorageRetry'),backup=bar.querySelector('#importBackupDownload'),backupOpen=bar.querySelector('#importBackupOpen'),backupFile=bar.querySelector('#importBackupFile');
  const overlay=document.createElement('div');overlay.className='no-print';overlay.style.cssText='position:fixed;inset:0;z-index:1;background:transparent;display:none;align-items:center;justify-content:center;color:#123;padding:24px;text-align:center';overlay.textContent='در حال بررسی پرونده ذخیره‌شده در این مرورگر…';document.body.append(overlay);
  let revision=0,pending=false,saving=false,restoreDone=false,timer=null,blocked=false,unsaved=false;
  function message(text){status.textContent=text;}
+ async function requestStoragePersistence(){
+  const storage=navigator.storage;
+  if(!storage||typeof storage.persist!=='function'){
+   persistenceStatus.textContent='ماندگاری ویژه در این مرورگر پشتیبانی نمی‌شود؛ ممکن است مرورگر داده‌های محلی را پاک کند.';
+   return;
+  }
+  try{
+   const already=typeof storage.persisted==='function'&&await storage.persisted();
+   const granted=already||await storage.persist();
+   persistenceStatus.textContent=granted?'ماندگاری ذخیره‌سازی پذیرفته شد؛ پاک کردن داده‌های سایت همچنان این فایل‌ها را حذف می‌کند.':'مرورگر ماندگاری ویژه را نپذیرفت؛ ممکن است داده‌های محلی را پاک کند. از نسخه پشتیبان استفاده کنید.';
+  }catch(error){
+   persistenceStatus.textContent='وضعیت ماندگاری مرورگر مشخص نشد؛ ممکن است داده‌های محلی پاک شوند. '+(error?.message||'');
+  }
+ }
+ requestStoragePersistence();
  const detail=()=>window.sharedOpeningImportSnapshot?.();
  function capture(){
   const opening=detail();if(!window.sharedOpeningReady?.()||!opening?.mappingSettings||!FULL_ROWS.length)throw new Error('ابتدا نگاشت و افتتاحیه را تأیید کنید.');
@@ -19613,12 +19604,12 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
  async function save(){
   if(saving||!pending||!restoreDone||blocked)return;
   if(!window.sharedOpeningReady?.()){pending=false;message('تغییرات این فایل هنوز تأیید نشده‌اند؛ نسخه ذخیره‌شده قبلی دست‌نخورده است.');return;}
-  saving=true;pending=false;retry.hidden=true;message('در حال ذخیره فایل اصلی و فایل‌های سالانه در مرورگر…');
+  saving=true;pending=false;retry.hidden=true;message('در حال ذخیره فایل اصلی و فایل‌های سالانه در مرورگر…');let failed=false;
   try{
    const state=capture(),record=await store.save({id,name:state.meta.file?.name||'فایل اصلی',state,expectedRevision:revision});revision=record.revision;forget.hidden=false;
    if(!pending){unsaved=false;message('فایل اصلی و فایل‌های سالانه تأییدشده در همین مرورگر ذخیره شد.');}
-  }catch(error){unsaved=true;blocked=error.code==='CONFLICT';retry.hidden=blocked;message(error.code==='CONFLICT'?'پرونده در زبانه دیگری تغییر کرده؛ برای جلوگیری از جایگزینی، ذخیره متوقف شد. پس از نگهداری تغییرات لازم، این زبانه را بازخوانی کنید.':'ذخیره در مرورگر ناموفق بود؛ فایل اصلی و نگاشت جدید ممکن است پس از رفرش از دست بروند. '+(error.message||''));}
-  finally{saving=false;if(pending&&!blocked)save();}
+  }catch(error){failed=true;unsaved=true;blocked=error.code==='CONFLICT';retry.hidden=blocked;message(error.code==='CONFLICT'?'پرونده در زبانه دیگری تغییر کرده؛ برای جلوگیری از جایگزینی، ذخیره متوقف شد. پس از نگهداری تغییرات لازم، این زبانه را بازخوانی کنید.':'ذخیره در مرورگر ناموفق بود؛ فایل اصلی و نگاشت جدید ممکن است پس از رفرش از دست بروند. '+(error.message||''));}
+  finally{saving=false;if(pending&&!blocked&&!failed)save();}
  }
  function schedule(){if(!restoreDone||!window.sharedOpeningReady?.())return;unsaved=true;if(blocked){message('تغییرات ذخیره نشده‌اند؛ پرونده در زبانه دیگری تغییر کرده است. ابتدا نسخه پشتیبان بگیرید.');return;}pending=true;message('تغییرات فایل‌ها در انتظار ذخیره در مرورگر…');clearTimeout(timer);timer=setTimeout(save,500);}
  window.addEventListener('audit-import-confirmed',()=>{sharedYearResetForSource();schedule();});
@@ -20836,9 +20827,6 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       :root[data-theme="dark"] #auditNavigationLoading small{color:#c0c0c0}
       :root[data-theme="dark"] #auditNavigationLoading .audit-loader-spinner{border-color:#333;border-top-color:#f5f5f5}
       .sample-output-settings{min-width:0;max-width:100%;}
-      .sample-output-settings .xfer-opt{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:9px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
-      .sample-output-settings .xfer-opt>input{grid-column:1;grid-row:1;margin:5px 0 0;justify-self:start;}
-      .sample-output-settings .xfer-opt>span{display:block;grid-column:2;grid-row:1;width:100%;min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere;}
       .sample-output-settings .btnrow{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;min-width:0;}
       .sample-output-settings .btnrow button{max-width:100%;white-space:normal;}
       #sheetViews .sheetwrap{min-width:0;max-width:100%;}

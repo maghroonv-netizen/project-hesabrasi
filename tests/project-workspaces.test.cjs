@@ -350,7 +350,7 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.match(html,/\.sample-paper-box,\.sheet,\.audit-template,\.wp-paper,\.report-paper[^{]*\{[^}]*background:#fff!important/,'workpaper preview pages are locked to white in night theme');
   assert.match(html,/function sampleFitPreviewToWidth\(canvas\)[\s\S]*?canvas\.style\.zoom=/,'the completed sampling preview scales down to fit its desktop workspace');
   assert.match(html,/#sheetViews \.sheetwrap>\.btnrow\.no-print\{[^}]*flex-wrap:wrap/,'sampling controls wrap instead of overflowing the worksheet area');
-  assert.match(html,/\.sample-output-settings \.xfer-opt>span\{[^}]*min-width:0[^}]*overflow-wrap:anywhere/,'the sampling transfer note is constrained to its card instead of pushing past the edge');
+  assert.doesNotMatch(html,/xfer-opt|xfer-chk|انتقال‌مانده‌ها و اسناد تسویه\/بستن حساب از جامعه نمونه‌گیری/,'automatic transfer and closing-document exclusion is removed from sampling settings');
   assert.match(html,/#auditNavigationLoading\{[^}]*backdrop-filter:blur\(7px\)/,'navigation shows a soft blurred loading preview for the selected destination');
   assert.ok(shellStyle.includes('body.audit-shell-active #auditDesktopShell #auditModuleNav :is(.audit-product-dashboard,.audit-nav-shortcut,.audit-tree-open){box-sizing:border-box;min-height:34px'),'workpaper, dashboard and menu entries share consistent geometry');
   assert.ok(shellStyle.includes('var(--accent)!important}'),'menu item colors use the shared theme accent instead of a hard-coded blue');
@@ -429,7 +429,7 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'sampling settings remain visible before an account is selected');
   assert.ok(w.document.querySelector('#sampleOutputSettings .m-sel')&&w.document.querySelector('#sampleOutputSettings .samp-val'), 'sampling method and target controls are available immediately');
   assert.ok(w.document.querySelector('#sampleOutputSettings .base')&&w.document.querySelector('#sampleOutputSettings .tmode')&&w.document.querySelector('#sampleOutputSettings [data-cfg="ctrl"]'), 'the original amount basis, target type, and control-column options are retained');
-  assert.notEqual(w.document.querySelector('#sampleOutputSettings .xfer-opt').style.display,'none','the transfer exclusion option remains visible before account selection');
+  assert.equal(w.document.querySelector('#sampleOutputSettings .xfer-opt'),null,'sampling no longer has an automatic transfer or settlement exclusion option');
   assert.equal(w.document.querySelector('#applyAllSamplesBtn').disabled,true,'applying samples is safely disabled until an account is selected');
   assert.ok(w.document.querySelector('#sampleOutputSettings .sample-no-account-preview .sampling-template'),'a data-free sample-workpaper mockup is shown instead of an empty preview');
   assert.ok(w.document.querySelector('#sampleOutputSettings .sample-no-account-preview .sampling-template table.main thead'),'the mockup shows the actual workpaper column/header structure');

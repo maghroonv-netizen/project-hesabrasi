@@ -1,0 +1,66 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM } = require('jsdom');
+const { indexedDB } = require('fake-indexeddb');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'audit-google-auto-redesigned.html'), 'utf8');
+const storeScript = html.match(/<script>\s*(\/\* Local IndexedDB storage primitive[\s\S]*?)<\/script>/)?.[1];
+assert.ok(storeScript, 'the app includes its IndexedDB storage primitive');
+
+function makeStoreWindow() {
+  const dom = new JSDOM('', { runScripts: 'dangerously', url: 'https://hesabrasi.test/', beforeParse(window) {
+    Object.defineProperty(window, 'indexedDB', { configurable: true, value: indexedDB });
+  }});
+  dom.window.eval(storeScript);
+  return dom;
+}
+
+test('confirmed primary and annual source files survive closing and reopening the IndexedDB store', async t => {
+  const dbName = `hesabrasi-persistence-test-${Date.now()}-${Math.random()}`;
+  const firstDom = makeStoreWindow();
+  const firstStore = firstDom.window.HesabrasiProjectStore.createStore({ dbName });
+  t.after(async () => {
+    await firstStore.close().catch(() => {});
+    firstDom.window.close();
+    const request = indexedDB.deleteDatabase(dbName);
+    await new Promise(resolve => { request.onsuccess = request.onerror = request.onblocked = resolve; });
+  });
+
+  const mainFile = new Blob(['main workbook data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const annualFile = new Blob(['annual workbook data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const state = {
+    schema: 1,
+    file: mainFile,
+    fileName: 'ledger.xlsx',
+    sharedYears: { next: null, prior: { name: 'prior-year.xlsx', file: annualFile, headers: ['Account'], rows: [{ Account: '100' }] }, history: null },
+    sourceRows: [['100', 12]],
+    rows: [{ Account: '100', debit: 12 }],
+    confirmed: true
+  };
+  const saved = await firstStore.save({ id: 'confirmed-primary-import', name: 'ledger.xlsx', state, expectedRevision: 0 });
+  assert.equal(saved.revision, 1, 'save resolves only after IndexedDB commits');
+  await firstStore.close();
+
+  // A fresh store instance simulates a reload: only committed IndexedDB data remains.
+  const reloadedDom = makeStoreWindow();
+  const reloadedStore = reloadedDom.window.HesabrasiProjectStore.createStore({ dbName });
+  t.after(async () => { await reloadedStore.close().catch(() => {}); reloadedDom.window.close(); });
+  const restored = await reloadedStore.load('confirmed-primary-import');
+  assert.equal(restored.revision, 1);
+  assert.equal(restored.state.fileName, 'ledger.xlsx');
+  assert.equal(await restored.state.file.text(), 'main workbook data');
+  assert.equal(restored.state.sharedYears.prior.name, 'prior-year.xlsx');
+  assert.equal(await restored.state.sharedYears.prior.file.text(), 'annual workbook data');
+  assert.deepEqual(restored.state.sourceRows, [['100', 12]]);
+  assert.deepEqual(await reloadedStore.list().then(rows => rows.map(row => row.id)), ['confirmed-primary-import']);
+});
+
+test('the UI reports persistence-request outcomes and never claims data survives site-data deletion', () => {
+  assert.ok(html.includes('requestStoragePersistence()'), 'the browser persistence API is requested');
+  assert.ok(html.includes('ماندگاری ویژه در این مرورگر پشتیبانی نمی‌شود'));
+  assert.ok(html.includes('مرورگر ماندگاری ویژه را نپذیرفت'));
+  assert.ok(html.includes('پاک کردن داده‌های سایت همچنان این فایل‌ها را حذف می‌کند'));
+  assert.ok(html.includes('ذخیره در مرورگر ناموفق بود؛ فایل اصلی و نگاشت جدید ممکن است پس از رفرش از دست بروند'));
+});
