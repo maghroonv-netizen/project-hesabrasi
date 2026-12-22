@@ -67,6 +67,19 @@ test('bank picker starts in a single workspace and the final print sheet uses th
  assert.match(html,/آزمون کات‌آف بانک/);assert.match(html,/data-bc-conclusion/);
 });
 
+test('bank preview keeps a crisp, fully bordered A4 sheet inside the responsive frame and print area',()=>{
+ assert.match(html,/\.bc-template-page\{position:relative;box-sizing:border-box;width:193mm;height:280mm/);
+ assert.match(html,/\.bc-template-outer\{position:absolute;top:0;left:0;box-sizing:border-box;width:193mm;height:272mm/);
+ assert.match(html,/page\.style\.zoom=String\(scale\)/,'preview scales in layout instead of transforming and blurring the entire sheet');
+ assert.match(html,/\.bc-template-inner td,\.bc-template-inner th\{box-sizing:border-box;border:\.7pt solid #64748b/);
+ assert.doesNotMatch(html,/bc-template-inner tr>\*:first-child\{border-right:0/,'all table cells retain their full grid borders');
+ assert.match(html,/\.bc-template-inner table\{box-sizing:border-box;width:100%;max-width:100%;border-collapse:collapse/);
+ assert.match(html,/\.bc-template-inner\{box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden/);
+ assert.match(html,/\.bc-template-page\{position:relative!important;box-sizing:border-box!important;width:193mm!important;height:280mm!important;zoom:1!important/,'printed sheet fits within the A4 content area without carrying the mobile preview scale');
+ const widths=[...html.matchAll(/<col style="width:([\d.]+)%">/g)].slice(-10).map(m=>Number(m[1]));
+ assert.equal(widths.length,10);assert.equal(widths.reduce((sum,x)=>sum+x,0),100,'the table column widths fill the available printable width exactly');
+});
+
 test('selecting a bank account auto-finds five next-year events by the chosen detail codes and skips the opening voucher',async()=>{
  const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));w.eval(fixture);
  const api=w.HesabrasiBankCutoff,host=w.document.createElement('div');w.document.body.append(host);api.open(host,{});
