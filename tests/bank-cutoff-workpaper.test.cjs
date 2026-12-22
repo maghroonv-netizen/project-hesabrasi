@@ -1,0 +1,84 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const {indexedDB}=require('fake-indexeddb');
+const html=fs.readFileSync(path.join(__dirname,'..','audit-google-auto-redesigned.html'),'utf8');
+function boot(){
+ const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));vc.on('error',e=>errors.push(String(e)));
+ const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://bank-cutoff.test/',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+  w.indexedDB=indexedDB;w.scrollTo=()=>{};w.alert=()=>{};w.confirm=()=>true;w.print=()=>{};
+  w.HTMLCanvasElement.prototype.getContext=()=>({font:'',measureText:t=>({width:String(t).length*8}),fillText(){},clearRect(){}});
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;this.setAttribute('open','');};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.removeAttribute('open');};
+ }});return {dom,w:dom.window,errors};
+}
+const fixture=`
+ Object.assign(SHEET_CFG,{company:'شرکت آزمون',year:'۱۴۰۴',periodEnd:'۱۴۰۴/۱۲/۲۹'});
+ ACCOUNT_LEVELS=[{code:'کد حساب کل',title:'عنوان حساب کل'},{code:'کد حساب معین',title:'عنوان حساب معین'},{code:'کد حساب تفصیلی',title:'عنوان حساب تفصیلی'}];
+ const rows=[
+  {'کد حساب کل':'100','عنوان حساب کل':'بانک‌ها','کد حساب معین':'110','عنوان حساب معین':'بانک نمونه','کد حساب تفصیلی':'01','عنوان حساب تفصیلی':'جاری','شماره سند':'O-1','تاریخ':'۱۴۰۴/۰۱/۰۱','شرح سند':'افتتاحیه سال','شرح ردیف':'مانده افتتاحیه','نوع سند':'ابتدای سال','بدهکار':'1000.00','بستانکار':'0'},
+  ...Array.from({length:7},(_,i)=>({'کد حساب کل':'100','عنوان حساب کل':'بانک‌ها','کد حساب معین':'110','عنوان حساب معین':'بانک نمونه','کد حساب تفصیلی':'01','عنوان حساب تفصیلی':'جاری','شماره سند':'V-'+(i+1),'تاریخ':'۱۴۰۴/۱۲/'+String(20+i).padStart(2,'0'),'شرح سند':'تراکنش '+i,'شرح ردیف':'پرداخت '+i,'نوع سند':'روزانه','بدهکار':String(i+1)+'.25','بستانکار':'0'})),
+  {'کد حساب کل':'100','عنوان حساب کل':'بانک‌ها','کد حساب معین':'110','عنوان حساب معین':'بانک نمونه','کد حساب تفصیلی':'01','عنوان حساب تفصیلی':'جاری','شماره سند':'Z-1','تاریخ':'۱۴۰۴/۱۲/۲۹','شرح سند':'سند اختتامیه','شرح ردیف':'انتقال','نوع سند':'روزانه','بدهکار':'20','بستانکار':'0'}
+ ];
+ ACCOUNT_ROWS=rows;FULL_ROWS=rows;ENTRY.phase='ready';
+ CLOSING_REVIEW.decisions.set(closingDocKey('Z-1'),'permanent');
+ window.HesabrasiBankCutoff.restore({version:1,sourceKey:'',selected:[],order:[],active:'',step:1,period:{start:'۱۴۰۴/۰۱/۰۱',end:'۱۴۰۴/۱۲/۲۹',nextStart:'۱۴۰۵/۰۱/۰۱',nextEnd:'',confirmed:true,sourceEnd:'۱۴۰۴/۱۲/۲۹',sourceYear:'1404'},accounts:{}});
+ window.__bankFixture={rows};
+`;
+test('bank cut-off workpaper registers independently and extracts exact account-level year-end vouchers',async()=>{
+ const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));
+ w.eval(fixture);
+ const api=w.HesabrasiBankCutoff;assert.ok(api);assert.ok(w.HesabrasiWorkpaperRegistry.list().some(x=>x.id==='dev-workpaper:bank-cutoff'));
+ const tree=api.buildAccountTree();assert.equal(tree.levels.length,3);const node=[...tree.nodes.values()].find(n=>n.pathCodes.join('|')==='100|110|01');assert.ok(node);assert.equal(node.title,'جاری');
+ const host=w.document.createElement('div');w.document.body.append(host);api.open(host,{});assert.ok(host.querySelector('#bankCutoffWorkspace'));assert.equal(w.document.querySelector('#acctModal'),null,'the shared trial-balance picker is not open before the user asks for account selection');assert.ok(host.querySelector('#bankCutoffOpenPicker'),'the first page presents the account-selection button');assert.equal(host.querySelector('.bc-stage-nav'),null,'the obsolete multi-stage wizard is removed');host.querySelector('#bankCutoffOpenPicker').click();const modal=w.document.querySelector('#acctModal');assert.ok(modal?.classList.contains('open'),'bank cutoff reuses the existing sampling account-picker modal');assert.ok(modal.querySelector('#modalTable .wsCheck'));assert.ok(modal.querySelector('#sampleAcctPrev')&&modal.querySelector('#sampleAcctNext'),'the shared picker keeps its pagination controls');assert.equal(modal.querySelector('#bankModalSelectAll').hidden,false,'the shared picker offers select-all');const codeHeading=modal.querySelector('th[data-col="code"]');assert.ok(codeHeading,'shared sortable account headers are present');codeHeading.click();assert.equal(modal.querySelector('th[data-col="code"]').getAttribute('aria-sort'),'descending','clicking the code header reverses the deterministic sort');const first=modal.querySelector('#modalTable .wsCheck');first.click();assert.equal(api.snapshot().selected.length,1,'account selection requires a deliberate checkbox action and is retained');modal.querySelector('#bankModalAccept').click();assert.equal(api.snapshot().period.end,'1404/12/29','year boundaries are inferred from the case rather than an extra wizard stage');assert.equal(host.querySelectorAll('.bc-paper-account').length,1,'the preview appears immediately after account selection');assert.equal(host.querySelector('[data-bc-period-confirm]'),null,'the period-confirmation stage is removed');
+ const result=api.groupVouchers(w.__bankFixture.rows,node,'current',api.snapshot().period);
+ assert.equal(result.openingRows.length,1,'opening record is excluded from ordinary vouchers');assert.equal(result.closingRows.length,1,'user-confirmed closing record is excluded');assert.equal(result.records.length,7,'all actual year-end vouchers remain available');assert.equal(result.records.at(-1).document,'V-7');assert.equal(result.records.at(-1).debit.value,725n);assert.equal(result.records.at(-1).debit.scale,2);
+ const printState=api.snapshot();assert.equal(api.restore(printState),true);api.open(host,{});const paper=host.querySelector('.bc-paper-account.active');assert.ok(paper,'final preview renders the selected bank as its own paper page');assert.equal(paper.querySelectorAll('.bc-template-inner table th').length,12,'grouped headings preserve a ten-column logical table');assert.equal([...paper.querySelectorAll('thead tr:first-child th')].reduce((sum,th)=>sum+(Number(th.getAttribute('colspan'))||1),0),10);assert.equal(paper.querySelectorAll('.bc-group').length,2,'year-end and next-period sections remain distinct');assert.equal(paper.querySelectorAll('.bc-data').length,10,'each period gets at least five rows');assert.equal(paper.querySelectorAll('.bc-sum').length,2);assert.equal(paper.querySelectorAll('.bc-diff').length,2);assert.ok(paper.querySelector('[data-bc-conclusion]'),'auditor issue text remains editable');const picked=api.snapshot().accounts[node.key].bookCurrent;assert.equal(picked.length,5,'the five latest year-end vouchers are selected automatically');assert.deepEqual(picked,result.records.slice(-5).map(x=>x.id));const tabs=host.querySelector('.bc-bank-preview-tabs');assert.ok(tabs&&host.querySelector('.bc-paper-screen').compareDocumentPosition(tabs)&w.Node.DOCUMENT_POSITION_FOLLOWING,'account tabs sit below the preview');
+ const saved=api.snapshot();assert.equal(saved.version,1);assert.equal(JSON.stringify(saved).includes('"wb"'),false);assert.equal(api.restore(saved),true);assert.equal(api.snapshot().period.end,'1404/12/29');
+ assert.deepEqual(errors,[]);dom.window.close();
+});
+test('bank statement parsing preserves cents and does not promote amount-only candidates to confirmed matches',async()=>{
+ const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));w.eval(fixture);
+ const account={statement:{confirmed:true,mapping:{date:0,description:1,debit:2,credit:3,amount:-1,direction:-1,reference:4,cheque:-1,balance:5},data:[
+  ['۱۴۰۵/۰۱/۰۱','برداشت چک','2.25','0','R-1','97.75'],
+  ['۱۴۰۵/۰۱/۰۲','واریز','0','1.10','R-2','98.85']
+ ]},matches:{current:{},next:{}}};
+ const parsed=w.HesabrasiBankCutoff.parseStatement(account);assert.equal(parsed.rows.length,2);assert.equal(parsed.rows[0].debit.value,225n);assert.equal(parsed.rows[0].debit.scale,2);assert.equal(parsed.rows[1].credit.value,11n);assert.equal(parsed.rows[1].credit.scale,1);
+ assert.equal(account.matches.current[parsed.rows[0].id],undefined,'parsing never automatically confirms a candidate');
+ assert.equal(w.auditDecimalRawString(parsed.rows[0].amount),'2.25');
+ const api=w.HesabrasiBankCutoff,book={id:'BOOK-1',document:'BOOK-1',day:parsed.rows[1].day,date:parsed.rows[1].date,description:'',lines:['واریز'],debit:{value:11n,scale:1},credit:{value:0n,scale:0}};
+ const suggestion=api.rowStatus(book,parsed.rows,parsed.dupes,{});assert.equal(suggestion.key,'probable','an amount/date candidate remains provisional');assert.notEqual(suggestion.key,'confirmed');
+ const balance=api.bankBalanceCheck(parsed.rows);assert.equal(balance.status,'consistent');assert.equal(balance.checked,1);
+ const insufficient=api.bankBalanceCheck([{...parsed.rows[0],balance:null}]);assert.equal(insufficient.status,'insufficient');
+ assert.deepEqual(errors,[]);dom.window.close();
+});
+test('project capture persists bank-cutoff data and its changes use the existing case-store schedule',()=>{
+ assert.match(html,/bankCutoff:window\.HesabrasiBankCutoff\?\.snapshot\?\.\(\)\|\|null/);
+ assert.match(html,/window\.addEventListener\('audit-bank-cutoff-change',schedule\)/);
+ assert.match(html,/if\(s\.bankCutoff\)\{if\(window\.HesabrasiBankCutoff\?\.restore\)/);
+ assert.ok(html.includes('Independent bank cut-off workpaper'));
+});
+
+test('bank picker starts in a single workspace and the final print sheet uses the attached A4 template details',()=>{
+ assert.match(html,/bankCutoffOpenPicker/);assert.match(html,/openAcctModal\(0,'bank-cutoff'\)/);assert.match(html,/CURRENT_MODAL_MODE==='bank-cutoff'/);assert.match(html,/bankModalSelectAll/);assert.match(html,/bc-paper-screen/);assert.match(html,/bc-paper-account \$\{/);
+ for(const required of ['#c00000','#fff2cc','#fbe3a0','#fffcf2','#8a96ab','#1f5c99','bc-template-header','bc-template-issue','thead{display:table-header-group','انتهای دوره','ابتدای دوره بعد'])assert.ok(html.includes(required),`missing template characteristic: ${required}`);
+ assert.match(html,/آزمون کات‌آف بانک/);assert.match(html,/data-bc-conclusion/);
+});
+
+test('selecting a bank account auto-finds five next-year events by the chosen detail codes and skips the opening voucher',async()=>{
+ const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));w.eval(fixture);
+ const api=w.HesabrasiBankCutoff,host=w.document.createElement('div');w.document.body.append(host);api.open(host,{});
+ host.querySelector('#bankCutoffOpenPicker').click();const modal=w.document.querySelector('#acctModal');modal.querySelector('#modalTable .wsCheck').click();modal.querySelector('#bankModalAccept').click();
+ const common=w.__bankFixture.rows[1],nextRows=[
+  {...common,'شماره سند':'NEXT-OPEN','تاریخ':'۱۴۰۵/۰۱/۰۱','نوع سند':'ابتدای سال','شرح سند':'افتتاحیه سال بعد','بدهکار':'500','بستانکار':'0'},
+  ...Array.from({length:7},(_,i)=>({...common,'شماره سند':'NEXT-'+(i+1),'تاریخ':'۱۴۰۵/۰۱/'+String(i+2).padStart(2,'0'),'نوع سند':'روزانه','شرح سند':'گردش بعدی '+(i+1),'عنوان حساب تفصیلی':i===1?'جاری با عنوان تغییرکرده':'جاری','بدهکار':String(i+1),'بستانکار':'0'})),
+  {...common,'کد حساب تفصیلی':'02','عنوان حساب تفصیلی':'بانک دیگری','شماره سند':'OTHER-1','تاریخ':'۱۴۰۵/۰۱/۰۲','نوع سند':'روزانه','بدهکار':'999','بستانکار':'0'}
+ ];
+ w.__bankNextFixture={rows:nextRows,documentReview:{closingDecisions:[]},name:'سال بعد.xlsx'};w.eval('SHARED_YEARS.next=window.__bankNextFixture');w.dispatchEvent(new w.Event('audit-shared-years-changed'));
+ const selected=api.snapshot(),node=[...api.buildAccountTree().nodes.values()].find(n=>n.pathCodes.join('|')==='100|110|01');assert.ok(node);assert.equal(selected.period.nextStart,'1405/01/01');assert.equal(selected.period.nextEnd,'1405/01/08');assert.equal(selected.accounts[node.key].bookNext.length,5,'exactly five earliest next-year vouchers are auto-selected');
+ const next=api.groupVouchers(nextRows,node,'next',selected.period);assert.equal(next.openingRows.length,1,'next-year opening voucher is excluded');assert.deepEqual(selected.accounts[node.key].bookNext,next.records.slice(0,5).map(x=>x.id));assert.equal(next.records.at(-1).document,'NEXT-7','rows belonging to other detail codes are not included');
+ const paper=host.querySelector('.bc-paper-account.active');assert.ok(paper);const rows=[...paper.querySelectorAll('.bc-data')].map(tr=>tr.textContent);assert.ok(rows.some(row=>row.includes('NEXT-1')));assert.ok(!rows.some(row=>row.includes('NEXT-OPEN')));
+ assert.deepEqual(errors,[]);dom.window.close();
+});

@@ -323,7 +323,7 @@ test('end users cannot create workpapers or subgroups, while developer registry 
   assert.ok(item.title.includes('تأییدیه‌های نقد'), 'the workpaper exposes its taxonomy path');
   search.value = ''; search.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(15);
   assert.equal(generalBranch.open, false, 'clearing search restores the previously collapsed taxonomy tree');
-  assert.equal(w.HesabrasiWorkpaperRegistry.list()[0].categoryId, categoryId);
+  assert.equal(w.HesabrasiWorkpaperRegistry.list().find(item => item.id === 'dev-workpaper:cash-confirmation').categoryId, categoryId);
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 

@@ -3643,6 +3643,9 @@ let ACCOUNT_ROWS = [];
 let SORT_STATE = {};
 let CURRENT_MODAL_LEVEL = null;
 let CURRENT_MODAL_ROWS = [];
+let CURRENT_MODAL_MODE = 'sample';
+let CURRENT_BANK_PICKER_CALLBACK = null;
+let CURRENT_BANK_PICKER_ADAPTER = null;
 let WORKSHEET_ACCOUNTS = []; // حساب‌های علامت‌گذاری‌شده برای تهیه‌ی کاربرگ نمونه: {levelIdx, key, code, title, pathLabel}
 
 function renderAccountStep(rows){
@@ -3660,28 +3663,7 @@ function renderAccountStep(rows){
   // مرحله ۴ یک فضای کار یکپارچه است؛ انتخابگر در خروجی/پیش‌نمایش قرار دارد.
   document.getElementById('accountArea').innerHTML = '<div id="sampleAccountPickerReady" hidden></div>';
 
-  // پنجره‌ی انتخاب حساب در ریشه‌ی صفحه قرار می‌گیرد تا با مخفی شدن مرحله، باز نماند
-  if(!document.getElementById('acctModal')){
-    const mv=document.createElement('div');
-    mv.innerHTML=`<div class="modal-overlay" id="acctModal">
-      <div class="modal-box">
-        <div class="modal-head">
-          <span id="modalTitle"></span>
-          <button type="button" class="modal-close app-dialog-close" id="modalCloseBtn" aria-label="بستن انتخاب حساب">×</button>
-        </div>
-        <div class="sample-picker-path" style="padding:8px 20px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="sampleAcctBack">سطح قبل</button><span id="sampleAcctPath" aria-live="polite"></span></div>
-        <div style="padding:8px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="sampleAcctSearch">جست‌وجوی حساب در همین سطح</label><input id="sampleAcctSearch" type="search" placeholder="کد یا عنوان حساب" style="min-width:0;flex:1 1 180px"><button type="button" class="btn" id="sampleAcctPrev">صفحه قبل</button><span id="sampleAcctPage" role="status" aria-live="polite"></span><button type="button" class="btn" id="sampleAcctNext">صفحه بعد</button></div>
-        <div class="scrollx modal-body"><table id="modalTable"><thead></thead><tbody></tbody></table></div>
-      </div>
-    </div>`;
-    document.body.appendChild(mv.firstElementChild);
-  }
-  document.getElementById('modalCloseBtn').onclick=closeAcctModal;
-  document.getElementById('acctModal').onclick=e=>{ if(e.target.id==='acctModal') closeAcctModal(); };
-  document.getElementById('sampleAcctSearch').oninput=()=>{CURRENT_MODAL_PAGE=0;renderModalTable();};
-  document.getElementById('sampleAcctBack').onclick=()=>{if(CURRENT_MODAL_LEVEL>0)openAcctModal(CURRENT_MODAL_LEVEL-1);};
-  document.getElementById('sampleAcctPrev').onclick=()=>{CURRENT_MODAL_PAGE=Math.max(0,CURRENT_MODAL_PAGE-1);renderModalTable();};
-  document.getElementById('sampleAcctNext').onclick=()=>{CURRENT_MODAL_PAGE++;renderModalTable();};
+  ensureAcctModal();
   renderOutputStep();
   renderStepper();
 }
@@ -3771,11 +3753,13 @@ function comboAgg(levelIdx){
 
 let CURRENT_MODAL_PAGE=0;
 const SAMPLE_ACCOUNT_PAGE_SIZE=100, sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
-function openAcctModal(levelIdx){
+function openAcctModal(levelIdx,mode='sample'){
+  CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
   CURRENT_MODAL_LEVEL = levelIdx;
   CURRENT_MODAL_ROWS = comboAgg(levelIdx);CURRENT_MODAL_PAGE=0;document.getElementById('sampleAcctSearch').value='';
   if(!SORT_STATE[levelIdx]) SORT_STATE[levelIdx] = {col:'code', dir:1};
   document.getElementById('modalTitle').textContent = 'تراز حساب‌ها — برای ورود به زیرحساب دابل‌کلیک کنید';
+  document.getElementById('bankModalSelectAll').hidden=mode!=='bank-cutoff';document.getElementById('bankModalClearAll').hidden=mode!=='bank-cutoff';document.getElementById('bankModalFooter').hidden=mode!=='bank-cutoff';
   renderModalTable();
   document.getElementById('acctModal').classList.add('open');
 }
@@ -3815,6 +3799,27 @@ function sampleAccountHasChildren(levelIdx,key){
   if(levelIdx+1>=ACCOUNT_LEVELS.length)return false;
   return ACCOUNT_ROWS.some(row=>Array.from({length:levelIdx},(_,i)=>i).every(i=>`${row[ACCOUNT_LEVELS[i].code]}|${row[ACCOUNT_LEVELS[i].title]}`===SELECTED_BY_LEVEL[i])&&`${row[ACCOUNT_LEVELS[levelIdx].code]}|${row[ACCOUNT_LEVELS[levelIdx].title]}`===key&&(row[ACCOUNT_LEVELS[levelIdx+1].code]||row[ACCOUNT_LEVELS[levelIdx+1].title]));
 }
+let BANK_MODAL_TREE_CACHE=null,BANK_MODAL_ROWS_CACHE=null;
+function bankModalTree(){const rows=CURRENT_BANK_PICKER_ADAPTER?.rows?.()||ACCOUNT_ROWS;if(BANK_MODAL_ROWS_CACHE!==rows||!BANK_MODAL_TREE_CACHE){BANK_MODAL_TREE_CACHE=CURRENT_BANK_PICKER_ADAPTER?.tree?.()||window.HesabrasiBankCutoff?.buildAccountTree?.()||{levels:[],nodes:new Map(),children:new Map()};BANK_MODAL_ROWS_CACHE=rows;}return BANK_MODAL_TREE_CACHE;}
+function bankModalPathStarts(prefix,path){return prefix.length<=path.length&&prefix.every((part,index)=>part===path[index]);}
+function bankModalNode(info,levelIdx){
+ const tree=bankModalTree(),parent=[];
+ for(let i=0;i<levelIdx;i++){const [code='',title='']=String(SELECTED_BY_LEVEL[i]||'').split('|');parent.push(`${code}\u0000${title}`);}
+ const candidates=tree.levels[levelIdx]||[];return candidates.find(node=>bankModalPathStarts(parent,node.path)&&node.code===String(info.code??'')&&node.title===String(info.title??''))||null;
+}
+function bankModalLeafNodes(info,levelIdx){
+ const tree=bankModalTree(),node=bankModalNode(info,levelIdx);if(!node)return [];
+ const leaves=[...tree.nodes.values()].filter(candidate=>bankModalPathStarts(node.path,candidate.path)&&!(tree.children.get(JSON.stringify(candidate.path))||[]).length);
+ return leaves.length?leaves:[node];
+}
+function bankModalSelectionStatus(info,levelIdx){
+ const leaves=bankModalLeafNodes(info,levelIdx),selected=new Set(CURRENT_BANK_PICKER_ADAPTER?.selected?.()||[]);if(!leaves.length)return {checked:false,indeterminate:false};
+ const count=leaves.filter(node=>selected.has(node.key)).length;return {checked:count===leaves.length,indeterminate:count>0&&count<leaves.length};
+}
+function applyBankModalSelection(info,checked){
+ const leaves=bankModalLeafNodes(info,CURRENT_MODAL_LEVEL);if(!leaves.length)return;
+ CURRENT_BANK_PICKER_ADAPTER?.select?.(leaves.map(node=>node.key),checked);
+}
 function renderModalTable(){
   const levelIdx = CURRENT_MODAL_LEVEL, st = SORT_STATE[levelIdx];
   const query=norm(document.getElementById('sampleAcctSearch').value).toLowerCase();
@@ -3831,18 +3836,19 @@ function renderModalTable(){
   const cols = [['code','کد'],['title','عنوان'],['opening','مانده ابتدای سال'],['debit','گردش بدهکار'],['credit','گردش بستانکار'],['balance','مانده پایان سال']];
   const arrow = k => st.col===k ? (st.dir===1?' ▲':' ▼') : '';
   const table = document.getElementById('modalTable');
-  table.querySelector('thead').innerHTML = '<tr><th></th>'+cols.map(([k,l])=>`<th data-col="${k}">${l}${arrow(k)}</th>`).join('')+'</tr>';
+  table.querySelector('thead').innerHTML = '<tr><th></th>'+cols.map(([k,l])=>`<th data-col="${k}" aria-sort="${st.col===k?(st.dir===1?'ascending':'descending'):'none'}">${l}${arrow(k)}</th>`).join('')+'</tr>';
   table.querySelector('tbody').innerHTML = visible.length ? visible.map(([key,info])=>{
     const balance = endBalance(info);
     const openingBal = auditDecimalSubtract(info.openingDebit,info.openingCredit);
     const rowSel = SELECTED_BY_LEVEL[levelIdx] === key ? 'style="background:var(--ok-bg);"' : '';
-    const isChecked = WORKSHEET_ACCOUNTS.some(w=>sampleAccountMatchesPath(w,levelIdx,key));
+    const isChecked = CURRENT_MODAL_MODE==='bank-cutoff'?bankModalSelectionStatus(info,levelIdx).checked:WORKSHEET_ACCOUNTS.some(w=>sampleAccountMatchesPath(w,levelIdx,key));
     const canExpand=sampleAccountHasChildren(levelIdx,key);
     return `<tr class="modal-row ${canExpand?'expandable':''}" data-key="${key}" ${canExpand?'title="برای ورود به زیرحساب دابل‌کلیک کنید"':''} ${rowSel}>
-      <td><input type="checkbox" class="wsCheck" data-key="${key}" ${isChecked?'checked':''} title="علامت‌گذاری برای کاربرگ نمونه"></td>
+      <td><input type="checkbox" class="wsCheck" data-key="${key}" ${isChecked?'checked':''} title="${CURRENT_MODAL_MODE==='bank-cutoff'?'انتخاب حساب برای کاربرگ انقطاع زمانی':'علامت‌گذاری برای کاربرگ نمونه'}"></td>
       <td>${info.code}</td><td>${info.title}</td><td>${fmtSignedBalance(openingBal)}</td><td>${fmt(info.debit)}</td><td>${fmt(info.credit)}</td><td>${fmtSignedBalance(balance)}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="7" class="sample-no-results">حسابی با این جست‌وجو در این سطح پیدا نشد.</td></tr>';
+  if(CURRENT_MODAL_MODE==='bank-cutoff')table.querySelectorAll('input.wsCheck').forEach(cb=>{const info=visible.find(([key])=>key===cb.dataset.key)?.[1];if(info)cb.indeterminate=bankModalSelectionStatus(info,levelIdx).indeterminate;});
   table.querySelectorAll('th[data-col]').forEach(th=>{
     th.addEventListener('click', ()=>{
       const col = th.dataset.col;
@@ -3854,12 +3860,15 @@ function renderModalTable(){
     if(event.target.closest('input,button'))return;
     SELECTED_BY_LEVEL[levelIdx]=tr.dataset.key;
     for(let j=levelIdx+1;j<ACCOUNT_LEVELS.length;j++)SELECTED_BY_LEVEL[j]=null;
-    openAcctModal(levelIdx+1);
+    openAcctModal(levelIdx+1,CURRENT_MODAL_MODE);
   }));
   table.querySelectorAll('.wsCheck').forEach(cb=>{
     cb.addEventListener('click', e=> e.stopPropagation());
     cb.addEventListener('change', ()=>{
       const key = cb.dataset.key;
+      if(CURRENT_MODAL_MODE==='bank-cutoff'){
+        const info=CURRENT_MODAL_ROWS.find(([modalKey])=>modalKey===key)?.[1];if(info)applyBankModalSelection(info,cb.checked);renderModalTable();CURRENT_BANK_PICKER_CALLBACK?.();return;
+      }
       const [code,title] = key.split('|');
       const idx = WORKSHEET_ACCOUNTS.findIndex(w=>sampleAccountMatchesPath(w,levelIdx,key));
       if(cb.checked){
@@ -3901,6 +3910,22 @@ function rowsForWorksheetAccount(w){
   let f = ACCOUNT_ROWS;
   for(let i=0;i<=w.levelIdx;i++) f = f.filter(r => (r[ACCOUNT_LEVELS[i].code]+'|'+r[ACCOUNT_LEVELS[i].title]) === w.keyPath[i]);
   return f;
+}
+function ensureAcctModal(){
+  if(!document.getElementById('acctModal')){
+    const mv=document.createElement('div');
+    mv.innerHTML=`<div class="modal-overlay" id="acctModal"><div class="modal-box"><div class="modal-head"><span id="modalTitle"></span><button type="button" class="modal-close app-dialog-close" id="modalCloseBtn" aria-label="بستن انتخاب حساب">×</button></div><div class="sample-picker-path" style="padding:8px 20px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="sampleAcctBack">سطح قبل</button><span id="sampleAcctPath" aria-live="polite"></span></div><div style="padding:8px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="sampleAcctSearch">جست‌وجوی حساب در همین سطح</label><input id="sampleAcctSearch" type="search" placeholder="کد یا عنوان حساب" style="min-width:0;flex:1 1 180px"><button type="button" class="btn" id="sampleAcctPrev">صفحه قبل</button><span id="sampleAcctPage" role="status" aria-live="polite"></span><button type="button" class="btn" id="sampleAcctNext">صفحه بعد</button><button type="button" class="btn" id="bankModalSelectAll" hidden>انتخاب همه حساب‌های تفصیلی</button><button type="button" class="btn" id="bankModalClearAll" hidden>لغو انتخاب همه</button></div><div class="scrollx modal-body"><table id="modalTable"><thead></thead><tbody></tbody></table></div><div class="modal-foot" id="bankModalFooter" hidden style="display:flex;justify-content:flex-end;gap:8px;padding:10px 20px;border-top:1px solid var(--line)"><button type="button" class="btn confirm" id="bankModalAccept">تأیید انتخاب حساب‌ها</button></div></div></div>`;
+    document.body.appendChild(mv.firstElementChild);
+  }
+  document.getElementById('modalCloseBtn').onclick=closeAcctModal;
+  document.getElementById('acctModal').onclick=e=>{if(e.target.id==='acctModal')closeAcctModal();};
+  document.getElementById('sampleAcctSearch').oninput=()=>{CURRENT_MODAL_PAGE=0;renderModalTable();};
+  document.getElementById('sampleAcctBack').onclick=()=>{if(CURRENT_MODAL_LEVEL>0)openAcctModal(CURRENT_MODAL_LEVEL-1,CURRENT_MODAL_MODE);};
+  document.getElementById('sampleAcctPrev').onclick=()=>{CURRENT_MODAL_PAGE=Math.max(0,CURRENT_MODAL_PAGE-1);renderModalTable();};
+  document.getElementById('sampleAcctNext').onclick=()=>{CURRENT_MODAL_PAGE++;renderModalTable();};
+  document.getElementById('bankModalSelectAll').onclick=()=>{if(CURRENT_MODAL_MODE!=='bank-cutoff')return;for(const [,info] of CURRENT_MODAL_ROWS)applyBankModalSelection(info,true);renderModalTable();CURRENT_BANK_PICKER_CALLBACK?.();};
+  document.getElementById('bankModalClearAll').onclick=()=>{if(CURRENT_MODAL_MODE!=='bank-cutoff')return;CURRENT_BANK_PICKER_ADAPTER?.clear?.();renderModalTable();CURRENT_BANK_PICKER_CALLBACK?.();};
+  document.getElementById('bankModalAccept').onclick=()=>{if(CURRENT_MODAL_MODE!=='bank-cutoff')return;CURRENT_BANK_PICKER_ADAPTER?.accept?.();};
 }
 function accountRows(w){
   // اسناد ابتدای سال هرگز وارد نمونه‌گیری و متن کاربرگ نمی‌شوند؛ فقط در جدول تفکیک پایین کاربرگ می‌آیند
@@ -19595,7 +19620,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
  'use strict';
  const store=HesabrasiProjectStore.createStore(),id='confirmed-primary-import';
  const bar=document.createElement('div');bar.id='importStoragePanel';bar.className='no-print';bar.dir='rtl';bar.style.cssText='padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;line-height:1.7';
- bar.innerHTML='<span id="importStorageStatus" role="status" aria-live="polite">در حال بررسی اطلاعات ذخیره‌شده در مرورگر…</span> <span id="importPersistenceStatus" role="status" aria-live="polite">در حال بررسی ماندگاری ذخیره‌سازی…</span> <button type="button" id="importStorageRetry" hidden>تلاش دوباره برای ذخیره</button> <button type="button" id="importBackupDownload">دریافت نسخه پشتیبان فایل‌ها</button> <button type="button" id="importBackupOpen">بازگردانی نسخه پشتیبان</button> <input type="file" id="importBackupFile" accept=".json,application/json" hidden> <button type="button" id="importStorageForget" hidden>پاک کردن فایل ذخیره‌شده از مرورگر</button><span> — ذخیره محلی است؛ پشتیبان محرمانه، بدون ویرایش کاربرگ‌ها.</span>';
+ bar.innerHTML='<span id="importStorageStatus" role="status" aria-live="polite">در حال بررسی اطلاعات ذخیره‌شده در مرورگر…</span> <span id="importPersistenceStatus" role="status" aria-live="polite">در حال بررسی ماندگاری ذخیره‌سازی…</span> <button type="button" id="importStorageRetry" hidden>تلاش دوباره برای ذخیره</button> <button type="button" id="importBackupDownload">دریافت نسخه پشتیبان فایل‌ها</button> <button type="button" id="importBackupOpen">بازگردانی نسخه پشتیبان</button> <input type="file" id="importBackupFile" accept=".json,application/json" hidden> <button type="button" id="importStorageForget" hidden>پاک کردن فایل ذخیره‌شده از مرورگر</button><span> — ذخیره محلی؛ فایل‌ها و کاربرگ انقطاع بانکی نگهداری می‌شوند؛ ویرایش سایر کاربرگ‌ها پوشش داده نمی‌شود.</span>';
  document.getElementById('appVersionBar').after(bar);
  const status=bar.querySelector('#importStorageStatus'),persistenceStatus=bar.querySelector('#importPersistenceStatus'),forget=bar.querySelector('#importStorageForget'),retry=bar.querySelector('#importStorageRetry'),backup=bar.querySelector('#importBackupDownload'),backupOpen=bar.querySelector('#importBackupOpen'),backupFile=bar.querySelector('#importBackupFile');
  const overlay=document.createElement('div');overlay.className='no-print';overlay.style.cssText='position:fixed;inset:0;z-index:1;background:transparent;display:none;align-items:center;justify-content:center;color:#123;padding:24px;text-align:center';overlay.textContent='در حال بررسی پرونده ذخیره‌شده در این مرورگر…';document.body.append(overlay);
@@ -19624,6 +19649,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
   return {schema:1,sharedYears:{next:SHARED_YEARS.next,prior:SHARED_YEARS.prior,history:SHARED_YEARS.history},file:auditCurrentImportFile,headers:currentHeaders,decimalReview:AUDIT_IMPORT_DECISION,roundDisplay:AUDIT_ROUND_DISPLAY,sourceRows:currentRows,sourceNumeric:currentRows.map(r=>{const m=AUDIT_RAW_NUMERIC.get(r);return m?[...m]:null;}),precheck:currentPrecheckColumns,rows:FULL_ROWS,
    typeOverrides:[...TYPE_OVERRIDES],closingDecisions:[...CLOSING_REVIEW.decisions],closingRejected:[...(CLOSING_REVIEW.rejected||new Map())].map(([k,v])=>[k,[...v]]),opening,
    meta:{file:CP_LAB_META.file,sheet:CP_LAB_META.sheet,columns:CP_LAB_META.columns,excelRows:FULL_ROWS.map(r=>loc?.get(r)?.excelRow??null)},
+   bankCutoff:window.HesabrasiBankCutoff?.snapshot?.()||null,
    config:{company:SHEET_CFG.company,year:SHEET_CFG.year,prep:SHEET_CFG.prep,rev:SHEET_CFG.rev,date:SHEET_CFG.date}};
  }
  function valid(s){return s?.schema===1&&Array.isArray(s.headers)&&s.headers.length&&Array.isArray(s.sourceRows)&&Array.isArray(s.rows)&&s.rows.length&&s.opening?.mappingSettings&&Array.isArray(s.typeOverrides)&&Array.isArray(s.closingDecisions)&&s.config&&typeof s.config.company==='string'&&s.config.company.trim();}
@@ -19640,6 +19666,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
  function schedule(){if(!restoreDone||!window.sharedOpeningReady?.())return;unsaved=true;if(blocked){message('تغییرات ذخیره نشده‌اند؛ پرونده در زبانه دیگری تغییر کرده است. ابتدا نسخه پشتیبان بگیرید.');return;}pending=true;message('تغییرات فایل‌ها در انتظار ذخیره در مرورگر…');clearTimeout(timer);timer=setTimeout(save,500);}
  window.addEventListener('audit-import-confirmed',()=>{sharedYearResetForSource();schedule();});
  window.addEventListener('audit-shared-years-changed',schedule);
+ window.addEventListener('audit-bank-cutoff-change',schedule);
  document.addEventListener('input',event=>{if(event.target.matches?.('[data-project-cfg], [data-cfg="company"], [data-cfg="year"], [data-cfg="prep"], [data-cfg="rev"], [data-cfg="date"]'))schedule();});
  window.addEventListener('beforeunload',event=>{if(pending||saving||unsaved||SHARED_YEARS.draft||(currentRows.length&&!window.sharedOpeningReady?.())){event.preventDefault();event.returnValue='';}});
  retry.onclick=()=>{if(!blocked){pending=true;unsaved=true;save();}};
@@ -19672,7 +19699,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
   if(!restoreDone)return;
   if(!window.sharedOpeningReady?.()||!FULL_ROWS.length){message('برای پشتیبان ابتدا نگاشت، افتتاحیه و اسناد فایل اصلی را تأیید کنید.');return;}
   if(SHARED_YEARS.draft){message('فایل سالانه در حال بررسی هنوز ثبت نشده است؛ ابتدا آن را تأیید یا از آن انصراف دهید.');return;}
-  if(!confirm('نسخه پشتیبان شامل اسناد و اطلاعات محرمانه است و روی دستگاه شما دانلود می‌شود؛ انتخاب حساب و ویرایش کاربرگ‌ها را شامل نمی‌شود. ادامه می‌دهید؟'))return;
+  if(!confirm('نسخه پشتیبان شامل اسناد، انتخاب حساب‌های انقطاع بانکی، ستون‌بندی، تطبیق‌ها و توضیحات این ماژول است و روی دستگاه شما دانلود می‌شود؛ ویرایش سایر کاربرگ‌ها در آن نیست. فایل محرمانه است. ادامه می‌دهید؟'))return;
   backup.disabled=true;message('در حال آماده‌سازی نسخه پشتیبان محلی…');
   try{
    const state=structuredClone(capture()),files={main:await packFile(state.file,state.meta?.file?.name)};state.file=null;if(!files.main)throw Error('فایل اصلی برای پشتیبان در دسترس نیست.');
@@ -19709,6 +19736,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
    currentPrecheckColumns=s.precheck||null;FULL_ROWS=s.rows;TYPE_OVERRIDES=new Map(s.typeOverrides);
    for(const role of ['next','prior','history']){const f=s.sharedYears?.[role];SHARED_YEARS[role]=f&&Array.isArray(f.rows)&&typeof f.name==='string'?f:null;}SHARED_YEARS.source=FULL_ROWS;SHARED_YEARS.draft=null;sharedYearSyncAnalysis();
    auditCurrentImportFile=s.file||null;Object.assign(SHEET_CFG,s.config);
+   if(s.bankCutoff){if(window.HesabrasiBankCutoff?.restore)window.HesabrasiBankCutoff.restore(s.bankCutoff);else window.__HESABRASI_PENDING_BANK_CUTOFF__=s.bankCutoff;}
    document.querySelectorAll('[data-project-cfg]').forEach(input=>{input.value=SHEET_CFG[input.dataset.projectCfg]||'';});
    const file=s.meta?.file||null,sheet=s.meta?.sheet||null,nums=s.meta?.excelRows||[];const locations=new WeakMap();
    FULL_ROWS.forEach((row,i)=>{if(nums[i]!=null){Object.defineProperty(row,'_xlRow',{value:nums[i],enumerable:false,configurable:true});locations.set(row,{file:file?.name||null,sheet,excelRow:nums[i]});}});
@@ -20955,6 +20983,275 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   function registerDeveloperWorkpaper(definition){const id=String(definition?.id||''),title=String(definition?.title||'').trim(),categoryId=String(definition?.categoryId||'');if(!/^dev-workpaper:[A-Za-z0-9][A-Za-z0-9._:-]{1,90}$/.test(id)||!title||!categoryId)throw new Error('شناسه پایدار، عنوان و شناسه دسته‌بندی لازم است.');if(developerWorkpapers.has(id)||catalogItems.some(item=>item.id===id))throw new Error('شناسه کاربرگ تکراری است.');buildCatalog();if(!baseCategories.some(cat=>cat.id===categoryId))throw new Error('شناسه دسته‌بندی در درخت موجود پیدا نشد.');if(typeof definition.open!=='function'&&!modules().some(module=>module.id===definition.moduleId))throw new Error('برای کاربرگ، تابع بازکردن یا شناسه ماژول معتبر لازم است.');const item={id,title,categoryId,description:String(definition.description||''),code:String(definition.code||id),moduleId:definition.moduleId||'',step:definition.step||undefined,open:typeof definition.open==='function'?definition.open:null};developerWorkpapers.set(id,item);buildCatalog();refreshSidebar();return id;}
   try { init(); window.HesabrasiWorkpaperRegistry=Object.freeze({registerCategory:registerDeveloperCategory,registerWorkpaper:registerDeveloperWorkpaper,list:()=>[...developerWorkpapers.values()].map(({open,...item})=>({...item}))});window.HesabrasiCaseMetadata={detect:detectLedgerPeriod,monthYear:date=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'}).format(date||new Date()).replace(/‎/g,'').trim()};window.__HESABRASI_PRODUCT_LAYER_READY__=true; } catch (error) { window.__HESABRASI_PRODUCT_LAYER_ERROR__=String(error?.stack||error); console.error('Product shell initialization failed',error); }
 })();
+</script>
+
+<script>
+/* Independent bank cut-off workpaper; the core audit workflows remain unchanged. */
+(() => {
+'use strict';
+if (!window.HesabrasiWorkpaperRegistry) throw new Error('زیرساخت کاربرگ برنامه آماده نیست.');
+const MODULE_ID='dev-workpaper:bank-cutoff';
+const TITLE='انقطاع زمانی بانک‌ها';
+const VERSION=1;
+let BANK_CUTOFF_STATE=null;
+const STYLE_ID='bank-cutoff-style';
+const $=(selector,root=document)=>root.querySelector(selector);
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const ZERO=()=>({value:0n,scale:0});
+const amount=value=>auditDecimalRequired(value);
+const add=(a,b)=>auditDecimalAdd(amount(a),amount(b));
+const sub=(a,b)=>auditDecimalSubtract(amount(a),amount(b));
+const cmp=(a,b)=>auditDecimalCompare(amount(a),amount(b));
+const abs=a=>{const x=amount(a);return {value:x.value<0n?-x.value:x.value,scale:x.scale};};
+const raw=a=>auditDecimalRawString(amount(a));
+const show=a=>auditDecimalFormat(amount(a));
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+const norm=s=>SRE.latinDigits(String(s??'')).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u065f\u0670\u200c\s]/g,'').toLowerCase();
+const dateInfo=value=>{const p=SRE.parseDate(value);return p.ok?{day:p.day,text:SRE.formatDay(p.day)}:null;};
+const samePrefix=(a,b)=>a.length<=b.length&&a.every((v,i)=>v===b[i]);
+const accountCode=(row,index)=>String(row?.[ACCOUNT_LEVELS[index]?.code]??'').trim();
+const accountTitle=(row,index)=>String(row?.[ACCOUNT_LEVELS[index]?.title]??'').trim();
+const periodDefaults=()=>{
+ const yearText=SRE.latinDigits(String(SHEET_CFG.year||'')),yearMatch=yearText.match(/(?:12|13|14|15|16)\d{2}/),y=Number(yearMatch?.[0]||yearText),end=dateInfo(SHEET_CFG.periodEnd),start=y>=1200&&y<=1600?SRE.jalaliToDay(y,1,1):null;
+ const nextStart=end?end.day+1:null;
+ return {start:start?SRE.formatDay(start):'',end:end?.text||'',nextStart:nextStart?SRE.formatDay(nextStart):'',nextEnd:'',confirmed:false};
+};
+function freshState(){return {version:VERSION,sourceKey:'',selected:[],order:[],active:'',autoSelectionSchema:1,period:periodDefaults(),accounts:{}};}
+function guardPeriodSource(){const s=ensureState(),current=dateInfo(SHEET_CFG.periodEnd),saved=dateInfo(s.period.sourceEnd),year=SRE.latinDigits(String(SHEET_CFG.year||'')).replace(/\s/g,'');if(s.period.confirmed&&(!current||!saved||current.day!==saved.day||year!==String(s.period.sourceYear||''))){s.period={...periodDefaults(),confirmed:false,sourceEnd:String(SHEET_CFG.periodEnd||''),sourceYear:year};notify();return false;}return true;}
+function currentSourceKey(){const file=auditCurrentImportFile||CP_LAB_META?.file||null;return file?[String(file.name||''),String(file.size||''),String(file.lastModified||'')].join('|'):'';}
+function guardProjectSource(){const s=ensureState(),key=currentSourceKey();if(s.sourceKey&&key&&s.sourceKey!==key){BANK_CUTOFF_STATE=freshState();BANK_CUTOFF_STATE.sourceKey=key;notify();return false;}if(!s.sourceKey)s.sourceKey=key;return true;}
+function ensureState(){
+ if(!BANK_CUTOFF_STATE||BANK_CUTOFF_STATE.version!==VERSION||typeof BANK_CUTOFF_STATE!=='object')BANK_CUTOFF_STATE=freshState();
+ const s=BANK_CUTOFF_STATE;s.selected=Array.isArray(s.selected)?s.selected:[];s.order=Array.isArray(s.order)?s.order:[];s.accounts=s.accounts&&typeof s.accounts==='object'?s.accounts:{};s.period=s.period&&typeof s.period==='object'?{...periodDefaults(),...s.period}:periodDefaults();delete s.step;delete s.pickerOpen;delete s.browsePath;delete s.search;delete s.bankOnly;if(s.autoSelectionSchema!==1){for(const a of Object.values(s.accounts)){if(!a||typeof a!=='object')continue;a.bookCurrent=[];a.bookNext=[];a.bookCurrentInitialized=false;a.bookNextInitialized=false;delete a.statement;delete a.statementAccountNumber;a.matches={current:{},next:{},bankNotes:{}};}s.autoSelectionSchema=1;}
+ s.order=s.order.filter(key=>s.selected.includes(key));for(const key of s.selected)if(!s.order.includes(key))s.order.push(key);
+ if(!s.active||!s.selected.includes(s.active))s.active=s.order[0]||'';return s;
+}
+function notify(){window.dispatchEvent(new CustomEvent('audit-bank-cutoff-change'));}
+function stateFor(key){const s=ensureState();if(!s.accounts[key])s.accounts[key]={bookCurrent:[],bookNext:[],bookCurrentInitialized:false,bookNextInitialized:false,statement:null,matches:{current:{},next:{},bankNotes:{}},conclusion:'',accountNumber:'',statementAccountNumber:''};const a=s.accounts[key];a.matches=a.matches&&typeof a.matches==='object'?a.matches:{current:{},next:{},bankNotes:{}};a.matches.current=a.matches.current||{};a.matches.next=a.matches.next||{};a.matches.bankNotes=a.matches.bankNotes||{};a.bookCurrent=Array.isArray(a.bookCurrent)?a.bookCurrent:[];a.bookNext=Array.isArray(a.bookNext)?a.bookNext:[];return a;}
+function definitions(){return (ACCOUNT_LEVELS||[]).filter(x=>ACCOUNT_ROWS?.length&&Object.hasOwn(ACCOUNT_ROWS[0],x.code)).map(x=>[x.code,x.title]);}
+function buildAccountTree(){
+ const defs=definitions();if(!defs.length||!ACCOUNT_ROWS?.length)return {levels:[],nodes:new Map(),children:new Map()};
+ const nodes=new Map(),children=new Map(),levels=defs.map(()=>[]),zero=()=>({value:0n,scale:0});
+ const addInto=(target,key,value)=>{target[key]=auditDecimalAdd(target[key],value);};
+ ACCOUNT_ROWS.forEach(row=>{
+  const pathCodes=[],pathTitles=[];let path=[];
+  defs.forEach(([codeField,titleField],level)=>{
+   const code=String(row[codeField]??'').trim(),title=String(row[titleField]??'').trim();if(!code&&!title)return;
+   pathCodes.push(code);pathTitles.push(title);path.push(`${code}\u0000${title}`);const key=JSON.stringify(path);
+   let node=nodes.get(key);if(!node){node={key,path:path.slice(),pathCodes:pathCodes.slice(),pathTitles:pathTitles.slice(),level,code,title,label:title||code,openingDebit:zero(),openingCredit:zero(),debit:zero(),credit:zero(),rows:0};nodes.set(key,node);levels[level].push(node);const parent=JSON.stringify(path.slice(0,-1));if(!children.has(parent))children.set(parent,[]);children.get(parent).push(node);}
+   const d=auditDecimalRequired(row['بدهکار']),c=auditDecimalRequired(row['بستانکار']),opening=row['نوع سند']==='ابتدای سال';addInto(node,opening?'openingDebit':'debit',d);addInto(node,opening?'openingCredit':'credit',c);node.rows++;
+  });
+ });
+ for(const list of children.values())list.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fa',{numeric:true})||String(a.title).localeCompare(String(b.title),'fa'));
+ return {levels,nodes,children};
+}
+function accountMatches(row,node){return node.pathCodes.every((code,i)=>accountCode(row,i)===String(code)&&accountTitle(row,i)===String(node.pathTitles[i]));}
+function accountMatchesCodes(row,node){return node.pathCodes.every((code,i)=>accountCode(row,i)===String(code));}
+function looksBankAccount(node){return /بانک|سپرده|حسابجارى|حسابجاری|جاری|شبا|حساببانکی/.test(norm([...node.pathTitles,node.code].join(' ')));}
+function balanceSides(info){
+ const opening=sub(info.openingDebit,info.openingCredit),movement=sub(info.debit,info.credit),closing=add(opening,movement);
+ return {openingDebit:cmp(opening,ZERO())>0?opening:ZERO(),openingCredit:cmp(opening,ZERO())<0?abs(opening):ZERO(),debit:info.debit,credit:info.credit,closingDebit:cmp(closing,ZERO())>0?closing:ZERO(),closingCredit:cmp(closing,ZERO())<0?abs(closing):ZERO()};
+}
+function allLeafKeys(tree){
+ const max=Math.max(0,(ACCOUNT_LEVELS||[]).length-1);const entries=tree.levels[max]||tree.levels.at(-1)||[];return entries.map(x=>JSON.stringify(x.path.slice(0,max+1).map(String)));
+}
+function selectedNodes(tree){return ensureState().order.map(key=>tree.nodes.get(key)).filter(Boolean);}
+function pathNames(path){return path.map((code,i)=>{const node=treeForPath(path.slice(0,i+1));return node?.label||code;}).join(' ← ');}
+let cachedTree=null,cachedRows=null;
+function treeForPath(path){if(!cachedTree||cachedRows!==ACCOUNT_ROWS){cachedTree=buildAccountTree();cachedRows=ACCOUNT_ROWS;}return cachedTree.nodes.get(JSON.stringify(path.map(String)));}
+function currentForAccount(node){return (FULL_ROWS||[]).filter(row=>accountMatches(row,node));}
+function nextForAccount(node){const rows=SHARED_YEARS?.next?.rows;if(!Array.isArray(rows))return null;return rows.filter(row=>accountMatchesCodes(row,node));}
+function isOpening(row,role){
+ if(row?.['نوع سند']==='ابتدای سال')return true;
+ if(role==='current'&&typeof anaIsOpening==='function'&&anaIsOpening(row))return true;
+ if(role==='next'&&typeof anaYOpening==='function'&&anaYOpening(row))return true;
+ const evidence=[row?.['شرح سند'],row?.['شرح ردیف']].map(t=>typeof openingDescriptionEvidence==='function'?openingDescriptionEvidence(String(t??'')):'');
+ return evidence.includes('certain');
+}
+function isClosing(row,role='current'){
+ const decisions=role==='next'?new Map(SHARED_YEARS?.next?.documentReview?.closingDecisions||[]):CLOSING_REVIEW?.decisions,doc=String(row?.['شماره سند']??'').trim();
+ return !!(doc&&decisions?.has?.(closingDocKey(doc))&&['temporary','permanent'].includes(decisions.get(closingDocKey(doc))));
+}
+function groupVouchers(rows,node,role,period){
+ const start=dateInfo(role==='current'?period.start:period.nextStart),end=dateInfo(role==='current'?period.end:period.nextEnd);if(!start||!end)return {records:[],invalidDate:0,openingRows:[],closingRows:[]};
+ const grouped=new Map(),openingRows=[],closingRows=[];let invalidDate=0;
+ rows.forEach((row,index)=>{
+  if(!(role==='next'?accountMatchesCodes(row,node):accountMatches(row,node)))return;
+  if(isOpening(row,role)){openingRows.push(row);return;}if(isClosing(row,role)){closingRows.push(row);return;}
+  const parsed=dateInfo(row['تاریخ']);if(!parsed){invalidDate++;return;}if(parsed.day<start.day||parsed.day>end.day)return;
+  const doc=String(row['شماره سند']??'').trim(),key=doc?JSON.stringify([doc,parsed.day]):`row:${index}`;
+  if(!grouped.has(key))grouped.set(key,{id:(role==='current'?'C:':'N:')+key,key,document:doc||'بدون شماره',day:parsed.day,date:parsed.text,description:String(row['شرح سند']??'').trim(),lines:[],rows:[],debit:ZERO(),credit:ZERO(),lineRefs:[]});
+  const g=grouped.get(key);g.rows.push(row);g.debit=add(g.debit,row['بدهکار']);g.credit=add(g.credit,row['بستانکار']);
+  const line=String(row['شرح ردیف']??'').trim();if(line&&!g.lines.includes(line))g.lines.push(line);if(row['ردیف سند'])g.lineRefs.push(String(row['ردیف سند']));
+ });
+ const records=[...grouped.values()].sort((a,b)=>a.day-b.day||String(a.document).localeCompare(String(b.document),'fa',{numeric:true}));
+ return {records,invalidDate,openingRows,closingRows};
+}
+function ledgerExtremeDate(rows,which='max'){
+ const days=(Array.isArray(rows)?rows:[]).map(row=>dateInfo(row?.['تاریخ'])?.day).filter(Number.isFinite);if(!days.length)return null;const day=which==='min'?Math.min(...days):Math.max(...days);return {day,text:SRE.formatDay(day)};
+}
+function prepareAutomaticPeriod(){
+ const s=ensureState(),defaults=periodDefaults(),currentStart=dateInfo(defaults.start)||ledgerExtremeDate(FULL_ROWS,'min'),currentEnd=dateInfo(SHEET_CFG.periodEnd)||dateInfo(defaults.end)||ledgerExtremeDate(FULL_ROWS,'max'),nextRows=SHARED_YEARS?.next?.rows,nextEnd=Array.isArray(nextRows)?ledgerExtremeDate(nextRows,'max'):null,nextStart=currentEnd?{day:currentEnd.day+1,text:SRE.formatDay(currentEnd.day+1)}:(Array.isArray(nextRows)?ledgerExtremeDate(nextRows,'min'):null);
+ s.period={...s.period,start:currentStart?.text||'',end:currentEnd?.text||'',nextStart:nextStart?.text||'',nextEnd:nextEnd?.text||'',sourceEnd:String(SHEET_CFG.periodEnd||''),sourceYear:SRE.latinDigits(String(SHEET_CFG.year||'')).replace(/\s/g,'')};return s.period;
+}
+function autoSelectLedgerEvents(node){if(!node)return;prepareAutomaticPeriod();getBooks(node,'current');if(Array.isArray(SHARED_YEARS?.next?.rows))getBooks(node,'next');}
+function autoSelectAllForAccounts(tree=buildAccountTree()){const s=ensureState();prepareAutomaticPeriod();for(const key of s.order){const node=tree.nodes.get(key);if(node)autoSelectLedgerEvents(node);}}
+function getBooks(node,role){const s=ensureState(),rec=stateFor(node.key),rows=role==='current'?FULL_ROWS:SHARED_YEARS?.next?.rows;if(!Array.isArray(rows))return null;const grouped=groupVouchers(rows,node,role,s.period),field=role==='current'?'bookCurrent':'bookNext',initialized=role==='current'?'bookCurrentInitialized':'bookNextInitialized';let selected=rec[field];const ids=new Set(grouped.records.map(x=>x.id));selected=Array.isArray(selected)?selected.filter(x=>ids.has(x)):[];if(!rec[initialized]){const baseline=role==='current'?grouped.records.slice(-5):grouped.records.slice(0,5);selected=baseline.map(x=>x.id);rec[field]=selected;rec[initialized]=true;}else rec[field]=selected;
+ return {...grouped,selected,chosen:grouped.records.filter(x=>selected.includes(x.id)),sourceRows:rows};}
+function exactLedgerTotals(rows,node,role){
+ const period=ensureState().period,from=dateInfo(role==='current'?period.start:period.nextStart),through=dateInfo(role==='current'?period.end:period.nextEnd);
+ const matched=rows.filter(row=>role==='next'?accountMatchesCodes(row,node):accountMatches(row,node)),opening=matched.filter(row=>isOpening(row,role)),closing=matched.filter(row=>isClosing(row,role));let invalidDate=0;
+ const ordinary=matched.filter(row=>{if(isOpening(row,role)||isClosing(row,role))return false;const d=dateInfo(row['تاریخ']);if(!d){invalidDate++;return false;}return !!(from&&through&&d.day>=from.day&&d.day<=through.day);});
+ const openD=auditDecimalSumRows(opening,'بدهکار'),openC=auditDecimalSumRows(opening,'بستانکار'),moveD=auditDecimalSumRows(ordinary,'بدهکار'),moveC=auditDecimalSumRows(ordinary,'بستانکار'),closeD=auditDecimalSumRows(closing,'بدهکار'),closeC=auditDecimalSumRows(closing,'بستانکار');
+ return {openingDebit:openD,openingCredit:openC,debit:moveD,credit:moveC,closing:add(sub(openD,openC),sub(moveD,moveC)),closingDebit:closeD,closingCredit:closeC,rows:matched.length,openingRows:opening.length,closingRows:closing.length,invalidDate};
+}
+function rowName(value){return String(value??'').trim()||'—';}
+function defaultGuess(headers,kind){
+ const rules={date:/تاریخ|date|زمان/i,description:/شرح|توضیح|شرح تراکنش|شرح سند|description|narrative/i,debit:/برداشت|بدهکار|debit|withdrawal|خروج/i,credit:/واریز|بستانکار|credit|deposit|ورود/i,amount:/مبلغ|amount|میزان/i,direction:/نوع|جهت|type|direction|ماهیت/i,reference:/پیگیری|پیگیری|reference|trace|شناسه/i,cheque:/چک|check|cheque/i,balance:/مانده|balance/i};
+ const rule=rules[kind];const i=headers.findIndex(h=>rule.test(String(h??'')));return i;
+}
+function parseStatementSheet(account,key,sheetName,wb=account.statement?.wb){
+ const st=account.statement;if(!wb?.Sheets?.[sheetName])throw new Error('برگه صورتحساب پیدا نشد.');
+ const matrix=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:true,blankrows:false});if(matrix.length<2)throw new Error('برگه صورتحساب باید عنوان ستون و حداقل یک ردیف داشته باشد.');
+ const headers=matrix[0].map((v,i)=>String(v??'').trim()||`ستون ${i+1}`),data=matrix.slice(1).filter(row=>row.some(v=>String(v??'').trim()!==''));
+ const mapping={};for(const k of ['date','description','debit','credit','amount','direction','reference','cheque','balance'])mapping[k]=defaultGuess(headers,k);
+ st.sheet=sheetName;st.headers=headers;st.data=data;st.mapping=mapping;st.preview=data.slice(0,12);st.confirmed=false;st.error='';account.matches={current:{},next:{}};return st;
+}
+async function loadStatement(key,file){
+ const account=stateFor(key);account.statement={name:file.name,file,status:'reading',error:'',sheet:'',sheets:[],wb:null,data:[],headers:[],mapping:{},confirmed:false};notify();
+ try{
+  const wb=await auditReadWorkbookFile(file);if(account.statement?.file!==file)return;
+  const names=(wb.SheetNames||[]).slice();if(!names.length)throw new Error('برگه‌ای در صورتحساب پیدا نشد.');account.statement.wb=wb;account.statement.sheets=names;
+  const scores=names.map(name=>{const sheet=wb.Sheets[name],rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false,blankrows:false}).slice(0,6),headers=rows[0]||[];return {name,score:headers.reduce((n,h)=>n+(/تاریخ|مبلغ|بدهکار|بستانکار|شرح|مانده|تراکنش/i.test(String(h))?1:0),0)};}).sort((a,b)=>b.score-a.score);
+  parseStatementSheet(account,key,scores[0]?.name||names[0],wb);account.statement.status='ready';notify();
+ }catch(error){account.statement.status='error';account.statement.error=error.message||'خواندن فایل ناموفق بود.';notify();}
+}
+function normRef(value){return norm(value).replace(/[^\p{L}\p{N}]/gu,'');}
+function directionOf(value){const text=norm(value);if(/برداشت|بدهکار|خروج|پرداخت|withdraw|debit|dr/.test(text))return 'debit';if(/واریز|بستانکار|ورود|دریافت|deposit|credit|cr/.test(text))return 'credit';return '';}
+function parseStatement(account){
+ const st=account.statement;if(!st?.confirmed||!Array.isArray(st.data))return {rows:[],error:'ستون‌های صورتحساب هنوز تأیید نشده‌اند.'};
+ const m=st.mapping,rows=[],bad=[];
+ st.data.forEach((src,index)=>{
+  const value=i=>Number.isInteger(i)&&i>=0?src[i]:'',date=dateInfo(value(m.date));if(!date){if(Object.values(src).some(v=>String(v??'').trim()))bad.push(index);return;}
+  let debit=ZERO(),credit=ZERO();
+  if(Number.isInteger(m.amount)&&m.amount>=0){if(!String(value(m.amount)??'').trim()){bad.push(index);return;}const p=auditDecimalParse(value(m.amount));if(!p.ok){bad.push(index);return;}const dir=directionOf(value(m.direction));if(p.value<0n){debit=abs(p);}else if(dir==='debit')debit=p;else if(dir==='credit')credit=p;else if(p.value!==0n){bad.push(index);return;}}
+  else{const rawDebit=value(m.debit),rawCredit=value(m.credit);if(!String(rawDebit??'').trim()&&!String(rawCredit??'').trim()){bad.push(index);return;}const d=auditDecimalParse(rawDebit),c=auditDecimalParse(rawCredit);if(!d.ok||!c.ok){bad.push(index);return;}debit=d.value<0n?abs(d):amount(d);credit=c.value<0n?abs(c):amount(c);}
+  if(cmp(debit,ZERO())>0&&cmp(credit,ZERO())>0){bad.push(index);return;}
+  const amountValue=cmp(debit,ZERO())>0?debit:credit,side=cmp(debit,ZERO())>0?'debit':'credit',reference=String(value(m.reference)||'').trim(),cheque=String(value(m.cheque)||'').trim();
+  const id=`B:${index}:${date.day}:${side}:${raw(amountValue)}:${normRef(reference||cheque)}`,balanceValue=Number.isInteger(m.balance)&&m.balance>=0?value(m.balance):'',balance=String(balanceValue??'').trim()?auditDecimalParse(balanceValue):null;
+  rows.push({id,index,date:date.text,day:date.day,description:String(value(m.description)||'').trim(),debit,credit,side,amount:amountValue,reference,cheque,balance,raw:src});
+ });
+ rows.sort((a,b)=>a.day-b.day||a.index-b.index);const dupes=new Set();const seen=new Map();for(const row of rows){const key=JSON.stringify([row.day,row.side,raw(row.amount),normRef(row.reference),normRef(row.cheque),norm(row.description)]);if(seen.has(key)){dupes.add(row.id);dupes.add(seen.get(key));}else seen.set(key,row.id);}return {rows,bad,dupes};
+}
+function tokens(value){const stop=new Set(['بابت','شرح','سند','بانک','پرداخت','دریافت','مبلغ','شماره','تاریخ','ریال','از','به','و','در','شرکت']);return new Set(norm(value).replace(/[^\p{L}\p{N}]+/gu,' ').split(/\s+/).filter(x=>x.length>2&&!stop.has(x)));}
+function descriptionScore(a,b){const x=tokens(a),y=tokens(b);if(!x.size||!y.size)return 0;let n=0;for(const token of x)if(y.has(token))n++;return n/Math.max(x.size,y.size);}
+function bookSide(book){const d=cmp(book.debit,ZERO()),c=cmp(book.credit,ZERO());if(d>0&&c===0)return {bank:'credit',amount:book.debit};if(c>0&&d===0)return {bank:'debit',amount:book.credit};return null;}
+function candidatesFor(book,bankRows){
+ const side=bookSide(book);if(!side)return {candidates:[],reason:'مبلغ دفاتر در هر دو سمت یا بدون گردش است.'};
+ const ref=normRef(book.document),desc=book.lines.join(' '),found=[];
+ for(const bank of bankRows){const amount=cmp(side.amount,bank.amount)===0,dir=bank.side===side.bank,days=Math.abs(book.day-bank.day),refMatch=!!ref&&([bank.reference,bank.cheque].some(v=>normRef(v)===ref)),textScore=descriptionScore(desc+' '+book.description,bank.description);
+  if(amount&&dir){let score=(refMatch?80:0)+(textScore?Math.round(textScore*35):0)+(days===0?30:days<=3?Math.max(1,12-days*3):0);found.push({bank,score,days,refMatch,textScore,amount});}
+ }
+ found.sort((a,b)=>b.score-a.score||a.days-b.days);
+ const possible=found.filter(x=>x.refMatch||x.textScore>=0.15||x.days<=1);
+ const selected=possible.length?possible:found.filter(x=>x.days<=3);
+ return {candidates:selected,reason:selected.length?'مبلغ و جهت برابر است؛ تطبیق باید توسط حسابرس تأیید شود.':'تراکنش هم‌مبلغ و هم‌جهت پیدا نشد.'};
+}
+function rowStatus(book,bankRows,dupes,decision){
+ if(decision?.status==='confirmed')return {key:'confirmed',label:'تطبیق قطعی',bank:bankRows.find(x=>x.id===decision.bankId),reason:'حسابرس تطبیق را تأیید کرده است.'};
+ if(decision?.status==='rejected')return {key:'rejected',label:'رد تطبیق پیشنهادی',reason:'حسابرس تطبیق پیشنهادی را رد کرده است.'};
+ const result=candidatesFor(book,bankRows);if(result.candidates.length>1)return {key:'probable',label:'تطبیق احتمالی و نیازمند تأیید حسابرس',candidates:result.candidates,reason:'چند تراکنش هم‌مبلغ و هم‌جهت وجود دارد؛ مبلغ به تنهایی کافی نیست.'};
+ if(result.candidates.length===1)return {key:'probable',label:'تطبیق احتمالی و نیازمند تأیید حسابرس',candidates:result.candidates,reason:result.reason};
+ const sameRef=bankRows.filter(b=>normRef(b.reference||b.cheque)===normRef(book.document)&&normRef(book.document));if(sameRef.length)return {key:'amount-diff',label:'اختلاف مبلغ',reason:'شماره پیگیری/چک مشابه است اما مبلغ یا جهت گردش برابر نیست.'};
+ return {key:'books-only',label:'موجود در دفاتر و فاقد تطبیق در صورتحساب بانک',reason:result.reason};
+}
+function bankBalanceCheck(rows){const usable=rows.filter(r=>r.balance?.ok);if(usable.length<2||usable.length!==rows.length)return {status:'insufficient',checked:Math.max(0,usable.length-1),issues:[]};const issues=[];for(let i=1;i<usable.length;i++){const previous=usable[i-1],current=usable[i],expected=add(previous.balance,sub(current.credit,current.debit));if(cmp(expected,current.balance)!==0)issues.push({previous,current,expected,actual:current.balance});}return {status:issues.length?'difference':'consistent',checked:usable.length-1,issues};}
+function bankUIAmount(value){return show(value);}
+function ensureStyle(){if(document.getElementById(STYLE_ID))return;const style=document.createElement('style');style.id=STYLE_ID;style.textContent=`
+#bankCutoffWorkspace{--bc-line:var(--line,#cbd5d1);--bc-panel:var(--panel,#fff);--bc-ink:var(--ink,#1f2933);--bc-muted:var(--muted,#64748b);--bc-accent:var(--accent,#176b62);color:var(--bc-ink);font-family:"B Nazanin","BNazanin","Nazanin","HesabrasiVazir",Tahoma,sans-serif}
+#bankCutoffWorkspace *{box-sizing:border-box}.bc-muted,.bc-help{color:var(--bc-muted);font-size:.84rem;line-height:1.7}.bc-primary{background:var(--bc-accent)!important;color:#fff!important;border-color:var(--bc-accent)!important}
+#bankCutoffWorkspace .bc-single-workspace{display:grid;gap:14px}.bc-simple-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0 16px;border-bottom:1px solid var(--bc-line)}.bc-simple-head h1{margin:0;font-size:1.35rem}.bc-simple-head p{margin:5px 0 0;color:var(--bc-muted)}.bc-simple-head button{min-height:44px;padding:8px 20px;white-space:nowrap}.bc-empty-start{padding:24px 18px;border:1px dashed var(--bc-line);border-radius:10px;background:var(--bc-panel)}.bc-empty-start p{margin:6px 0 0;color:var(--bc-muted)}.bc-live-preview{display:grid;gap:12px}.bc-preview-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.bc-preview-actions button{min-height:38px;padding:6px 15px}
+.bc-bank-preview-tabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto!important;white-space:nowrap!important;gap:7px;border-top:1px solid var(--bc-line);padding:10px 0 2px!important;scrollbar-width:thin}.bc-sheet-tab-button{flex:none;min-height:38px;padding:7px 13px;border:1px solid var(--bc-line);border-radius:7px;background:var(--bc-panel);color:var(--bc-ink);font:inherit;cursor:pointer}.bc-sheet-tab-button.active{background:var(--bc-accent);border-color:var(--bc-accent);color:#fff}
+#bankCutoffWorkspace .bc-paper-screen{display:block}.bc-template-preview{display:grid;width:100%;min-width:0;justify-items:center;overflow:hidden;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#e8edeb}.bc-paper-screen .bc-paper-account{display:none}.bc-paper-screen .bc-paper-account.active{display:block}.bc-template-page{position:relative;margin:0 auto 14px;background:#fff;box-shadow:0 3px 12px #10252618;overflow:hidden}.bc-template-page:last-child{margin-bottom:0}
+.bc-template-outer{position:absolute;top:0;left:0;width:194mm;height:272mm;margin:0;transform:scale(var(--bc-preview-scale,1));transform-origin:top left;border:1.2pt solid #c00000;border-radius:5mm;padding:2mm;background:#fff;color:#111;font:9.5pt "B Nazanin",Vazirmatn,Tahoma,"DejaVu Sans",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bc-template-inner{height:calc(272mm - 4mm);border:1pt solid #000;border-radius:4mm;padding:4mm;display:flex;flex-direction:column;gap:2.4mm}.bc-template-header{display:flex;align-items:center;gap:5mm;border-bottom:1pt solid #475569;padding-bottom:3mm;line-height:2}.bc-template-ref{width:22mm;height:19mm;flex:none;border:1.2pt solid #c00000;border-radius:3mm;text-align:center;color:#c00000;font-size:8pt;overflow:hidden;overflow-wrap:anywhere}.bc-template-info{flex:1;min-width:0}.bc-template-sign{width:42mm;flex:none;border-right:1pt dotted #595959;padding-right:4mm}.bc-template-inner b{color:#1f5c99}
+.bc-template-box{border:1pt solid #c00000;border-radius:3mm;overflow:hidden;flex:none}.bc-template-box>h2{margin:0;padding:1.5mm 4mm;background:#fff2cc;color:#c00000;font-size:10.5pt;border-bottom:.6pt solid #e8a5a5}.bc-template-body{padding:2mm 4mm;min-height:8mm;line-height:1.6;white-space:pre-wrap}.bc-template-table .bc-template-body{padding:0;min-height:0}.bc-template-inner table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:9.5pt}.bc-template-inner td,.bc-template-inner th{border:.6pt solid #8a96ab;height:5.2mm;padding:0 1mm;overflow:hidden;vertical-align:middle}.bc-template-inner th{background:#fff2cc;font-weight:700}.bc-template-inner tr>*:first-child{border-right:0}.bc-template-inner tr>*:last-child{border-left:0}.bc-template-inner tbody tr:last-child td{border-bottom:0}.bc-template-inner th,.bc-template-inner td:first-child{font-size:8.5pt;padding:0}.bc-template-inner .bc-group td{background:#fffcf2;color:#c00000;font-weight:700;text-align:right;padding-right:4mm}.bc-template-inner .bc-sum td{background:#fbe3a0;font-weight:700}.bc-template-inner .bc-diff td{color:#c00000;font-weight:700}.bc-template-inner .bc-data td:nth-child(4){text-align:right}.bc-template-inner .bc-amount{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}.bc-template-issue{flex:1 0 auto;min-height:40mm}.bc-template-issue .bc-template-body{min-height:30mm}.bc-issue-editor{display:block;width:calc(100% - 8mm);min-height:22mm;margin:0 4mm 3mm;border:0;border-top:.5pt dotted #aaa;resize:vertical;font:inherit;color:#111;direction:rtl}.bc-template-footer{margin-top:auto;text-align:center;font-weight:700;font-size:8.5pt}.bc-template-institute{position:absolute;top:var(--bc-institute-top,272mm);left:0;width:194mm;text-align:center;font-weight:700;font-size:8.5pt;padding:2mm 0;transform:scale(var(--bc-preview-scale,1));transform-origin:top left}.bc-template-inner .bc-empty td{color:transparent}
+@page{size:A4 portrait;margin:8mm}
+@media(max-width:680px){.bc-simple-head{align-items:stretch;flex-direction:column}.bc-simple-head button{width:100%}.bc-preview-actions{align-items:stretch;flex-direction:column}.bc-preview-actions button{width:100%}}
+@media print{#bankCutoffWorkspace .bc-simple-head,#bankCutoffWorkspace .bc-preview-actions,#bankCutoffWorkspace .bc-bank-preview-tabs,#bankCutoffWorkspace .bc-empty-start,.bc-issue-editor{display:none!important}#bankCutoffWorkspace,#bankCutoffWorkspace *{visibility:visible!important}#bankCutoffWorkspace{position:absolute!important;inset:0!important;background:#fff!important;color:#000!important}#bankCutoffWorkspace .bc-template-page{break-after:page;page-break-after:always;margin:0!important}#bankCutoffWorkspace .bc-template-page:last-child{break-after:auto;page-break-after:auto}.bc-paper-screen .bc-paper-account{display:block!important;break-after:page;page-break-after:always}.bc-paper-screen .bc-paper-account:last-child{break-after:auto;page-break-after:auto}.bc-template-preview{display:block!important;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}.bc-template-page{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;box-shadow:none!important}.bc-template-page{width:auto!important;height:auto!important}.bc-template-outer{position:static!important;transform:none!important;transform-origin:initial!important;width:194mm!important;height:272mm!important;margin:0 auto!important;border:1.2pt solid #c00000!important;border-radius:5mm!important;padding:2mm!important}.bc-template-institute{position:static!important;transform:none!important;width:auto!important}.bc-template-inner{height:calc(272mm - 4mm)!important}.bc-template-inner thead{display:table-header-group}.bc-template-inner tr{break-inside:avoid;page-break-inside:avoid}.bc-template-inner th,.bc-template-inner .bc-group td,.bc-template-inner .bc-sum td{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+`;document.head.appendChild(style);}
+function paperMonth(text){const d=dateInfo(text);if(!d)return '—';const j=SRE.dayToJalali(d.day),months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];return `${months[j.jm-1]} ${fa(j.jy)}`;}
+function finalPaper(node){
+ const state=ensureState(),account=node?stateFor(node.key):null,statement=account?.statement,parsed=statement?.confirmed?parseStatement(account):{rows:[],bad:[],dupes:new Set()},period=state.period;
+ const accountBooks=(role)=>node?(getBooks(node,role)?.chosen||[]):[],
+  matchesFor=role=>account?.matches?.[role]||{},
+  bankFor=(book,role)=>{const d=matchesFor(role)[book.id];return d?.status==='confirmed'?parsed.rows.find(r=>r.id===d.bankId)||null:null;};
+ const section=(role,label,month,fileMissing=false,pageIndex=0,pageCount=1)=>{
+  const records=accountBooks(role),decisions=matchesFor(role),amounts={bookDebit:ZERO(),bookCredit:ZERO(),bankDebit:ZERO(),bankCredit:ZERO()},rows=[],pageStart=pageIndex*9,pageEnd=pageStart+9;
+  records.forEach((book,index)=>{const bank=bankFor(book,role),decision=decisions[book.id];amounts.bookDebit=add(amounts.bookDebit,book.debit);amounts.bookCredit=add(amounts.bookCredit,book.credit);if(bank){amounts.bankDebit=add(amounts.bankDebit,bank.debit);amounts.bankCredit=add(amounts.bankCredit,bank.credit);}
+   if(index>=pageStart&&index<pageEnd)rows.push(`<tr class="bc-data"><td>${fa(index+1)}</td><td>${esc(book.document||'')}</td><td>${esc(book.date||'')}</td><td>${esc([book.description,...book.lines].filter(Boolean).join(' | '))}</td><td class="bc-amount">${show(book.debit)}</td><td class="bc-amount">${show(book.credit)}</td><td>${esc(bank?.date||'')}</td><td class="bc-amount">${bank?show(bank.debit):''}</td><td class="bc-amount">${bank?show(bank.credit):''}</td><td>${esc(decision?.note||bank?.reference||bank?.cheque||'')}</td></tr>`);
+  });
+  if(pageIndex===0)while(rows.length<5)rows.push(`<tr class="bc-data bc-empty"><td>${fa(rows.length+1)}</td>${'<td></td>'.repeat(9)}</tr>`);
+  const valid=!!statement?.confirmed,bankDebit=valid?show(amounts.bankDebit):'—',bankCredit=valid?show(amounts.bankCredit):'—',differenceDebit=valid?show(sub(amounts.bookDebit,amounts.bankCredit)):'—',differenceCredit=valid?show(sub(amounts.bookCredit,amounts.bankDebit)):'—';
+  const totals=pageIndex===pageCount-1?`<tr class="bc-sum"><td colspan="4">جمع</td><td class="bc-amount">${show(amounts.bookDebit)}</td><td class="bc-amount">${show(amounts.bookCredit)}</td><td></td><td class="bc-amount">${bankDebit}</td><td class="bc-amount">${bankCredit}</td><td></td></tr><tr class="bc-diff"><td colspan="4">مغایرت</td><td class="bc-amount">${differenceDebit}</td><td class="bc-amount">${differenceCredit}</td><td></td><td></td><td></td><td></td></tr>`:'';
+  return `<tr class="bc-group"><td colspan="10">${label}${pageIndex?' (ادامه)':''}: ${esc(month)}${fileMissing?' — فایل سال بعد موجود نیست؛ گردش صفر فرض نشده':''}</td></tr>${rows.join('')}${totals}`;
+ };
+ const currentRecords=accountBooks('current'),nextRecords=accountBooks('next'),pageCount=Math.max(1,Math.ceil(Math.max(5,currentRecords.length)/9),Math.ceil(Math.max(5,nextRecords.length)/9));
+ const currentMonth=paperMonth(period.end),nextMonth=paperMonth(period.nextStart),nextMissing=!Array.isArray(SHARED_YEARS?.next?.rows),accountName=node?.pathTitles?.filter(Boolean).join(' ← ')||'حساب انتخاب‌نشده';
+ const hasStatement=!!statement?.confirmed,issues=[];
+ if(!node)issues.push('برای ساخت کاربرگ، از دکمه «انتخاب حساب» حساب بانکی را انتخاب کنید.');
+ if(node&&!hasStatement)issues.push('صورتحساب بانکی بارگذاری و ستون‌های آن تأیید نشده است؛ ستون‌های بانک و مغایرت محاسبه نشده‌اند.');
+ if(nextMissing)issues.push('فایل سال بعد موجود نیست؛ بخش ابتدای دوره بعد خالی مانده و گردش صفر فرض نشده است.');
+ if(hasStatement&&parsed.bad.length)issues.push(`${fa(parsed.bad.length)} ردیف صورتحساب به دلیل تاریخ یا مبلغ نامعتبر وارد تطبیق نشده است.`);
+ if(hasStatement&&!Object.values(account.matches.current||{}).some(x=>x?.status==='confirmed')&&!Object.values(account.matches.next||{}).some(x=>x?.status==='confirmed'))issues.push('هیچ تطبیق بانکی هنوز به تأیید حسابرس نرسیده است؛ ردیف‌های بانک به‌عنوان مبلغ قطعی وارد جمع‌ها نشده‌اند.');
+ const auditControls=`<section class="bc-template-box"><h2>کنترل‌های حسابرسی :</h2><div class="bc-template-body">ردیابی از دفاتر به صورت‌حساب بانک<br>ردیابی از صورت‌حساب بانک به دفاتر${hasStatement?`<br>کنترل مانده صورتحساب: ${bankBalanceCheck(parsed.rows).status==='consistent'?'زنجیره مانده سازگار':bankBalanceCheck(parsed.rows).status==='difference'?'اختلاف در زنجیره مانده؛ بررسی لازم':'اطلاعات کافی نیست'}`:''}</div></section>`;
+ const issueBox=`<section class="bc-template-box bc-template-issue"><h2>شرح ایراد :</h2><div class="bc-template-body bc-issue-print">${esc([...issues,account?.conclusion||''].filter(Boolean).join('\n')||'—')}</div><textarea class="bc-issue-editor no-print" data-bc-conclusion="${esc(node?.key||'')}" aria-label="شرح ایراد و توضیحات حسابرس" placeholder="شرح ایراد، اقلام باز یا تفاوت زمان ثبت را بنویسید">${esc(account?.conclusion||'')}</textarea></section>`;
+ const pages=Array.from({length:pageCount},(_,pageIndex)=>{
+  const closing=pageIndex===pageCount-1?auditControls+issueBox:'';
+  return `<div class="bc-template-page"><div class="bc-template-outer"><div class="bc-template-inner"><header class="bc-template-header"><div class="bc-template-ref">${esc(account?.referenceNo||'')}</div><div class="bc-template-info"><b>نام واحد مورد رسیدگی :</b> ${esc(SHEET_CFG.company||'—')}<br><b>موضوع :</b> کاربرگ کات‌آف بانک ${esc(node?`${accountName}${account.accountNumber?' — '+account.accountNumber:''}`:'{{نام بانک و شماره حساب}}')}<br><b>سال مالی مورد رسیدگی :</b> ${esc(period.start||'—')} تا ${esc(period.end||'—')}</div><div class="bc-template-sign"><b>تاریخ تهیه :</b> ${esc(SHEET_CFG.date||'—')}<br><b>تهیه‌کننده :</b> ${esc(SHEET_CFG.prep||'—')}<br><b>بررسی‌کننده :</b> ${esc(SHEET_CFG.rev||'—')}</div></header><section class="bc-template-box bc-template-table"><h2>آزمون کات‌آف بانک (مبالغ به ریال) :</h2><div class="bc-template-body"><table><colgroup><col style="width:5.5%"><col style="width:9%"><col style="width:9.5%"><col style="width:17%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:11%"><col style="width:11%"><col style="width:6%"></colgroup><thead><tr><th rowspan="2">ردیف</th><th rowspan="2">شماره سند</th><th rowspan="2">تاریخ</th><th rowspan="2">شرح</th><th colspan="2">گردش طبق دفاتر</th><th colspan="3">گردش طبق صورت حساب</th><th rowspan="2">عطف</th></tr><tr><th>بدهکار</th><th>بستانکار</th><th>تاریخ</th><th>بدهکار</th><th>بستانکار</th></tr></thead><tbody>${section('current','انتهای دوره',currentMonth,false,pageIndex,pageCount)}${section('next','ابتدای دوره بعد',nextMonth,nextMissing,pageIndex,pageCount)}</tbody></table></div></section>${closing}<footer class="bc-template-footer">صفحه ${fa(pageIndex+1)} از ${fa(pageCount)}</footer></div></div><div class="bc-template-institute">مؤسسه حسابرسی و خدمات مدیریت ارقام نگر آریا (حسابداران رسمی)</div></div>`;
+ }).join('');
+ return `<article class="bc-paper-account ${node&&node.key===ensureState().active?'active':''}" data-bc-paper-account="${esc(node?.key||'')}"><div class="bc-template-preview" ${node?`data-bc-paper="${esc(node.key)}"`:''}>${pages}</div></article>`;
+}
+function bankPreviewTabs(state,tree){
+ if(!state.order.length)return '';return `<nav class="bc-sheet-tabs bc-bank-preview-tabs" role="tablist" aria-label="پیش‌نمایش کاربرگ حساب‌های بانکی">${state.order.map((key,index)=>{const node=tree.nodes.get(key);return node?`<button type="button" class="bc-sheet-tab-button ${state.active===key?'active':''}" data-bc-sheet="${esc(key)}" role="tab" aria-selected="${state.active===key?'true':'false'}">${fa(index+1)} · ${esc(node.label)}${node.code?` (${esc(node.code)})`:''}</button>`:'';}).join('')}</nav>`;
+}
+function fitBankPreview(host){
+ const baseWidth=194*96/25.4,baseHeight=280*96/25.4;
+ const fit=()=>{host.querySelectorAll('.bc-template-preview').forEach(preview=>{const width=preview.clientWidth;if(!width)return;const available=Math.max(120,width-22),scale=Math.min(1,available/baseWidth);preview.querySelectorAll('.bc-template-page').forEach(page=>{page.style.setProperty('--bc-preview-scale',String(scale));page.style.setProperty('--bc-institute-top',`${272*scale*96/25.4}px`);page.style.width=`${baseWidth*scale}px`;page.style.height=`${baseHeight*scale}px`;});});};
+ fit();if(typeof ResizeObserver==='function'){host.__bcPreviewObserver?.disconnect();const observer=new ResizeObserver(fit);host.__bcPreviewObserver=observer;host.querySelectorAll('.bc-template-preview').forEach(preview=>observer.observe(preview));}
+}
+function render(host){
+ ensureStyle();const s=ensureState(),tree=buildAccountTree();cachedTree=tree;cachedRows=ACCOUNT_ROWS;
+ if(!FULL_ROWS?.length){host.innerHTML=`<section id="bankCutoffWorkspace"><div class="bc-error"><b>ابتدا فایل سال جاری را بارگذاری و تأیید کنید.</b><p>این ماژول از تراز و فایل‌های مشترک پرونده استفاده می‌کند.</p></div></section>`;return;}
+ s.order=s.order.filter(key=>s.selected.includes(key)&&tree.nodes.has(key));s.selected=s.selected.filter(key=>tree.nodes.has(key));if(!s.active||!s.selected.includes(s.active))s.active=s.order[0]||'';
+ autoSelectAllForAccounts(tree);const selected=s.order.map(key=>tree.nodes.get(key)).filter(Boolean);
+ const body=selected.length?`<section class="bc-live-preview"><div class="bc-preview-actions"><span class="bc-muted">${fa(selected.length)} حساب انتخاب‌شده · برای مشاهده هر حساب، شیت پایین پیش‌نمایش را انتخاب کنید.</span><button type="button" class="bc-primary" data-bc-print>چاپ / ذخیره PDF</button></div><div class="bc-paper-screen">${selected.map(node=>finalPaper(node)).join('')}</div>${bankPreviewTabs(s,tree)}</section>`:`<div class="bc-empty-start"><strong>برای شروع، حساب موجودی نقد و بانک را از تراز انتخاب کنید.</strong><p>${Array.isArray(SHARED_YEARS?.next?.rows)?'پس از انتخاب حساب، پنج گردش انتهایی دفاتر سال جاری و پنج گردش ابتدایی سال بعد (به‌جز افتتاحیه) به‌صورت خودکار استخراج می‌شوند.':'پس از انتخاب حساب، پنج گردش انتهایی دفاتر سال جاری خودکار استخراج می‌شود؛ با بارگذاری فایل سال بعد، پنج گردش ابتدایی آن (به‌جز افتتاحیه) نیز خودکار پیدا خواهد شد.'}</p></div>`;
+ host.innerHTML=`<section id="bankCutoffWorkspace"><div class="bc-single-workspace"><header class="bc-simple-head"><div><h1>${TITLE}</h1><p>حساب را از تراز انتخاب کنید؛ رویدادهای انتهایی سال جاری و ابتدایی سال بعد خودکار استخراج و پیش‌نمایش می‌شوند.</p></div><button type="button" id="bankCutoffOpenPicker" class="confirm">${selected.length?'انتخاب / تغییر حساب‌ها':'انتخاب حساب'}</button></header>${body}</div></section>`;wire(host,tree);fitBankPreview(host);
+}
+
+function wire(host,tree){
+ CURRENT_BANK_PICKER_CALLBACK=()=>{if(host.isConnected)render(host);};
+ CURRENT_BANK_PICKER_ADAPTER={tree:()=>buildAccountTree(),selected:()=>ensureState().selected.slice(),rows:()=>ACCOUNT_ROWS,select:(keys,checked)=>{const s=ensureState(),set=new Set(keys);if(checked){for(const key of keys){if(!s.selected.includes(key))s.selected.push(key);if(!s.order.includes(key))s.order.push(key);stateFor(key);}if(!s.active)s.active=keys[0]||'';autoSelectAllForAccounts(tree);}else{s.selected=s.selected.filter(key=>!set.has(key));s.order=s.order.filter(key=>!set.has(key));if(set.has(s.active))s.active=s.order[0]||'';}notify();},clear:()=>{const s=ensureState();s.selected=[];s.order=[];s.active='';notify();},accept:()=>{const s=ensureState();if(!s.selected.length){alert('برای ادامه دست‌کم یک حساب تفصیلی را انتخاب کنید.');return;}s.active=s.order[0];closeAcctModal();notify();CURRENT_BANK_PICKER_CALLBACK?.();}};
+ host.querySelector('#bankCutoffOpenPicker')?.addEventListener('click',()=>{SELECTED_BY_LEVEL=ACCOUNT_LEVELS.map(()=>null);openAcctModal(0,'bank-cutoff');});
+ host.querySelectorAll('[data-bc-sheet]').forEach(button=>button.addEventListener('click',()=>{const s=ensureState();if(!s.selected.includes(button.dataset.bcSheet))return;s.active=button.dataset.bcSheet;notify();render(host);}));
+ host.querySelector('[data-bc-print]')?.addEventListener('click',()=>window.print());
+ host.querySelectorAll('[data-bc-conclusion]').forEach(input=>input.addEventListener('input',event=>{const key=event.currentTarget.dataset.bcConclusion,a=stateFor(key);a.conclusion=event.currentTarget.value;const article=host.querySelector(`[data-bc-paper-account="${CSS.escape(key)}"]`);article?.querySelectorAll('.bc-issue-print').forEach(print=>print.textContent=event.currentTarget.value||'—');notify();}));
+}
+
+function open(host,context){
+ ensureStyle();guardProjectSource();guardPeriodSource();const s=ensureState();if(!FULL_ROWS?.length){host.innerHTML='<section id="bankCutoffWorkspace"><div class="bc-error">ابتدا فایل سال جاری را در مشخصات همین پرونده بارگذاری و تأیید کنید.</div></section>';return;}
+ if(!s.sourceFile)s.sourceFile=String(auditCurrentImportFile?.name||CP_LAB_META?.file?.name||'');
+ if(s.period&&!s.period.confirmed){const defaults=periodDefaults();for(const key of ['start','end','nextStart','nextEnd'])if(!s.period[key])s.period[key]=defaults[key];}
+ render(host);}
+function accountResetMatches(key){const a=stateFor(key);a.matches={current:{},next:{},bankNotes:{}};}
+function snapshot(){try{return JSON.parse(JSON.stringify(ensureState(),(key,value)=>key==='file'||key==='wb'?undefined:value));}catch(error){throw new Error('داده‌های کاربرگ انقطاع زمانی قابل ذخیره نیستند: '+error.message);}}
+function restore(saved){if(!saved||saved.version!==VERSION)return false;try{const current=currentSourceKey();if(saved.sourceKey&&current&&saved.sourceKey!==current)return false;const encoded=JSON.stringify(saved);if(encoded.length>100*1024*1024)return false;const copy=JSON.parse(encoded);if(!Array.isArray(copy.selected)||!Array.isArray(copy.order)||!copy.accounts||typeof copy.accounts!=='object'||Array.isArray(copy.accounts))return false;for(const key of [...copy.selected,...copy.order]){if(typeof key!=='string')return false;const path=JSON.parse(key);if(!Array.isArray(path)||!path.length||path.length>8||path.some(x=>typeof x!=='string'||x.length>1000))return false;}const accounts=Object.create(null);for(const [key,value] of Object.entries(copy.accounts)){if(typeof key!=='string'||key.length>100000||!value||typeof value!=='object'||Array.isArray(value))return false;if(value.statement&&(!Array.isArray(value.statement.data)||!Array.isArray(value.statement.headers)||!Array.isArray(value.statement.sheets)))return false;if(value.statement&&(value.statement.data.length>2000000||value.statement.headers.length>2000))return false;accounts[key]=value;}copy.accounts=accounts;BANK_CUTOFF_STATE=copy;ensureState();notify();return true;}catch(_){BANK_CUTOFF_STATE=freshState();return false;}}
+window.addEventListener('audit-import-confirmed',()=>{guardProjectSource();const pending=window.__HESABRASI_PENDING_BANK_CUTOFF__;if(pending){restore(pending);window.__HESABRASI_PENDING_BANK_CUTOFF__=null;}});
+window.addEventListener('audit-shared-years-changed',()=>{const s=ensureState(),tree=buildAccountTree();for(const key of s.order){const account=stateFor(key);account.bookNext=[];account.bookNextInitialized=false;}autoSelectAllForAccounts(tree);if(CURRENT_BANK_PICKER_CALLBACK)CURRENT_BANK_PICKER_CALLBACK();});
+window.HesabrasiBankCutoff=Object.freeze({open,snapshot,restore,parseStatement,groupVouchers,buildAccountTree,candidatesFor,rowStatus,bankBalanceCheck,VERSION});
+if(window.__HESABRASI_PENDING_BANK_CUTOFF__){restore(window.__HESABRASI_PENDING_BANK_CUTOFF__);window.__HESABRASI_PENDING_BANK_CUTOFF__=null;}
+window.HesabrasiWorkpaperRegistry.registerWorkpaper({id:MODULE_ID,title:TITLE,categoryId:'general',code:'BANK-CUTOFF',description:'استخراج و تطبیق گردش‌های بانکی پیرامون پایان سال؛ تأیید حسابرس لازم است.',open});
+})();
+
 </script>
 </body>
 </html>
