@@ -7320,7 +7320,7 @@ function sampleRenderOnScreenPages(viewEl){
  const canvas=viewEl.querySelector('[data-sheet-canvas]');if(!canvas)return;
  // Pagination must measure the embedded Lotus font, not a temporary fallback.
  if(document.fonts&&!document.fonts.check('12px workpaper-lotus')){
-  canvas.dataset.paginated='0';const badge=viewEl.querySelector('[data-page-badge]');if(badge)badge.textContent='در حال آماده‌سازی فونت کاربرگ…';
+  canvas.dataset.paginated='0';const badge=viewEl.querySelector('[data-page-badge]');if(badge){badge.style.display='';badge.textContent='در حال آماده‌سازی فونت کاربرگ…';}
   if(!canvas._sampleFontPending){canvas._sampleFontPending=true;document.fonts.load('12px workpaper-lotus').then(faces=>{if(!faces.length||!document.fonts.check('12px workpaper-lotus'))throw new Error('Lotus font unavailable');canvas._sampleFontPending=false;if(canvas.isConnected&&!viewEl.classList.contains('hide'))sampleRenderOnScreenPages(viewEl);}).catch(()=>{canvas._sampleFontPending=false;if(canvas.isConnected&&badge)badge.textContent='فونت کاربرگ آماده نشد؛ چاپ متوقف است.';});}
   return;
  }
@@ -7330,7 +7330,7 @@ function sampleRenderOnScreenPages(viewEl){
  if(canvas.dataset.paginated==='1'){
   const count=canvas.querySelectorAll('.sample-print-page').length;
   const badge=viewEl.querySelector('[data-page-badge]');
-  if(badge&&count)badge.textContent=`صفحه‌بندی خودکار: ${faNum(count)} صفحه (${lay.orientation==='landscape'?'افقی':'عمودی'}${lay.density==='compact'?' · فشرده':''})`;
+  if(badge){badge.textContent='';badge.style.display='none';}
   return;
  }
  // Stage 6 is often built before it becomes visible. Measuring in a hidden
@@ -7344,10 +7344,10 @@ function sampleRenderOnScreenPages(viewEl){
   canvas.replaceChildren(...measure.childNodes);canvas.dataset.paginated='1';samplePositionEvidence(canvas);
   requestAnimationFrame(()=>{if(canvas.isConnected)samplePositionEvidence(canvas);});
   const badge=viewEl.querySelector('[data-page-badge]');
-  if(badge)badge.textContent=`صفحه‌بندی خودکار: ${faNum(pages.length||1)} صفحه (${lay.orientation==='landscape'?'افقی':'عمودی'}${lay.density==='compact'?' · فشرده':''})`;
+  if(badge){badge.textContent='';badge.style.display='none';}
  }catch(e){
   canvas.dataset.paginated='0';
-  const badge=viewEl.querySelector('[data-page-badge]');if(badge)badge.textContent='خطا در صفحه‌بندی؛ چاپ متوقف است: '+(e.message||'لطفاً کاربرگ را دوباره باز کنید.');
+  const badge=viewEl.querySelector('[data-page-badge]');if(badge){badge.style.display='';badge.textContent='خطا در صفحه‌بندی؛ چاپ متوقف است: '+(e.message||'لطفاً کاربرگ را دوباره باز کنید.');}
  }finally{measure.remove();}
 }
 // Live interactive column drag-to-resize on preview headers + automatic re-pagination on release

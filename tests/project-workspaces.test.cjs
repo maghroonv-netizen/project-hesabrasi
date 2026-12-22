@@ -54,6 +54,11 @@ test('print previews omit the manual row-height settings panel while retaining c
   assert.match(html, /data-col-resize=/, 'manual column resizing remains available in the worksheet preview');
 });
 
+test('sampling preview hides the automatic-pagination status after pages are prepared', () => {
+  assert.doesNotMatch(html, /صفحه‌بندی خودکار:/);
+  assert.match(html, /badge\.textContent='';badge\.style\.display='none'/);
+});
+
 test('the standalone app opens a login gate first, then a real dashboard with no intake form', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
