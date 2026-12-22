@@ -3643,7 +3643,7 @@ const CFG_HELP = {
   ctrl:'تعداد ستون‌های «کنترل‌های حسابرسی» در انتهای جدول. جهت چاپ عمودی یا افقی از کنار دکمهٔ چاپ انتخاب می‌شود؛ عرض ستون‌ها متناسب با جهت انتخابی است. (۱ تا ۱۵)'
 };
 function printHint(){
-  return '<p class="hint no-print" style="margin:0 0 10px;">خروجی به‌صورت پیش‌فرض در حالت <b>افقی (Landscape)</b> تنظیم شده است. در همین پیش‌نمایش می‌توانید <b>مرز بین عناوین ستون‌ها را در بالای جدول با ماوس بکشید</b> تا عرض ستون‌ها بهینه شود و اسناد بیشتری در هر صفحه جا بگیرند. برای حذف رویداد ناخواسته، × کنار شماره ردیف را بزنید؛ فقط همان ردیف حذف می‌شود، حتی اگر شماره سند تکراری باشد. فایل اصلی اکسل تغییر نمی‌کند.</p>';
+  return "";
 }
 function sheetHTML(w, sel, excludedRows=[]){
   const layout=samplePrintLayout(w),c=SHEET_CFG,n=Math.max(1,Math.min(15,Math.round(Number(c.ctrl)||10))),cpCtx=cpWorksheetContext(),SPAN=8+n;

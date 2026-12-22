@@ -4080,14 +4080,13 @@ const CFG_HELP = {
   ctrl:'تعداد ستون‌های «کنترل‌های حسابرسی» در انتهای جدول. جهت چاپ عمودی یا افقی از کنار دکمه چاپ انتخاب می‌شود؛ عرض ستون‌ها متناسب با جهت انتخابی است. (۱ تا ۱۵)'
 };
 function printHint(){
-  return '<p class="hint no-print" style="margin:0 0 10px;">خروجی به‌صورت پیش‌فرض در حالت <b>افقی (Landscape)</b> تنظیم شده است. در همین پیش‌نمایش می‌توانید <b>مرز بین عناوین ستون‌ها را در بالای جدول با ماوس بکشید</b> تا عرض ستون‌ها بهینه شود و اسناد بیشتری در هر صفحه جا بگیرند. برای حذف رویداد ناخواسته، × کنار شماره ردیف را بزنید؛ فقط همان ردیف حذف می‌شود، حتی اگر شماره سند تکراری باشد. فایل اصلی اکسل تغییر نمی‌کند.</p>';
+  return "";
 }
 // Shared, session-only row sizing controls. The owner is the current sheet,
 // never a module-wide default shared between account tabs.
 function rowSizeVars(owner){const h=owner?.rowHeights||{};return `${h.title?`--user-title-row:${h.title}mm;`:''}${h.total?`--user-total-row:${h.total}mm;`:''}`;}
 function rowSizePanel(owner,summaryRows=false,section=''){
- const h=owner.rowHeights||{},name=({contra:'خلاف ماهیت',normal:'موافق ماهیت',unknown:'ماهیت نامشخص'})[section];
- return `<div class="row-size-panel no-print" data-row-size-panel ${section?'data-sr-size-section="'+section+'"':''}><b>ارتفاع ردیف‌های ${name?'کاربرگ '+name:'این کاربرگ'} (میلی‌متر)</b><label>عنوان و شرح <input data-row-size="title" inputmode="decimal" value="${h.title??''}" placeholder="خودکار"></label><label>جمع <input data-row-size="total" inputmode="decimal" value="${h.total??''}" placeholder="خودکار"></label>${summaryRows?`<label>همه ردیف‌های خلاصه <input data-row-size="summary" inputmode="decimal" value="${h.summary??''}" placeholder="خودکار"></label>`:''}<button type="button" class="btn" data-row-size-apply>اعمال</button><button type="button" class="btn" data-row-size-reset>بازنشانی</button>${summaryRows?'<button type="button" class="btn" data-sr-summary-size-reset>بازنشانی ردیف‌های خلاصه</button><span>برای تنظیم مستقل هر ردیف خلاصه، مرز پایین آن را بکشید یا کلیدهای بالا و پایین را بزنید.</span>':''}<span data-row-size-status role="status"></span></div>`;
+ return '';
 }
 function bindRowSizePanel(panel,owner,rerender,onChange){
  if(!panel)return;

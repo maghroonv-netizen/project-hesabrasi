@@ -48,6 +48,12 @@ test('the root entry opens the user-supplied final application with the new visu
   assert.doesNotMatch(html, /name="password"|data-password-toggle/);
 });
 
+test('print previews omit the manual row-height settings panel while retaining column resize handles', () => {
+  assert.ok(html.includes("function rowSizePanel(owner,summaryRows=false,section=''){\n return '';\n}"), 'row-height panel renderer no longer returns UI');
+  assert.doesNotMatch(html, /class="row-size-panel/);
+  assert.match(html, /data-col-resize=/, 'manual column resizing remains available in the worksheet preview');
+});
+
 test('the standalone app opens a login gate first, then a real dashboard with no intake form', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
