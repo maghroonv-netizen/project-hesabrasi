@@ -32,6 +32,48 @@ function boot() {
   return { dom, window: dom.window, errors };
 }
 
+test('fractional ledger amounts remain exact in calculations, are not blocked, and round only for display', () => {
+  const sources = ['audit-google-auto-redesigned.html', 'audit-google-auto.html', 'hesabrasi-desktop-redesigned.html', 'hesabrasi-desktop.html']
+    .map(file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  for (const source of sources) {
+    assert.doesNotMatch(source, /محاسبات کاربرگ تحلیل برای مبالغ اعشاری هنوز تکمیل نشده است/);
+    assert.doesNotMatch(source, /Number\.isSafeInteger\(n0|Number\.isSafeInteger\(debit|Number\.isSafeInteger\(balance|Number\.isSafeInteger\(item\.amount/);
+    assert.ok(source.includes('function auditDecimalSumRows('), 'every shipped app version has exact decimal aggregation helpers');
+    assert.ok(source.includes("const referenceExtra=m.orientation==='landscape'?7:5;"));
+  }
+  const { window: w, errors } = boot();
+  w.eval(`
+    window.__decimalInput=auditDecimalParse('10.03');
+    window.__decimalTotal=auditDecimalRawString(auditDecimalAdd(auditDecimalRequired('10.03'),auditDecimalRequired('0.07')));
+    window.__decimalDisplay=auditDecimalIntegerDisplay(auditDecimalRequired('10.03'));
+    window.__analysisDisplay=fa(10.03);
+    window.__fractionBlocked=auditFractionAffected('analysis');
+    ACCOUNT_LEVELS=[{label:'معین',code:'کد حساب معین',title:'عنوان حساب معین'}];
+    FULL_ROWS=ACCOUNT_ROWS=[
+      {'کد حساب معین':'100','عنوان حساب معین':'حساب نمونه','شماره سند':'V-1','تاریخ':'۱۴۰۴/۰۱/۰۱','شرح سند':'سند آزمایشی','نوع سند':'روزانه','شرح ردیف':'ثبت بدهکار','بدهکار':'10.03','بستانکار':'0'},
+      {'کد حساب معین':'100','عنوان حساب معین':'حساب نمونه','شماره سند':'V-1','تاریخ':'۱۴۰۴/۰۱/۰۱','شرح سند':'سند آزمایشی','نوع سند':'روزانه','شرح ردیف':'ثبت بستانکار','بدهکار':'0','بستانکار':'10.03'}
+    ];
+    window.__decimalAnalysis=anaAnalyze({levelIdx:0,code:'100',title:'حساب نمونه'});
+    window.__balancedVoucherIssues=anaIssues({rows:FULL_ROWS,عنوان:'حساب نمونه'});
+    window.__fractionalYearResult=anaYValidate('{\"items\":[{\"row\":1,\"amount\":0.03}],\"explanation\":\"شاهد\"}',{ledger:[['افتتاحیه','1','0','1'],['گردش','0','0.05','0.95']],startExact:auditDecimalRequired('1')});
+    window.__fractionalYearText=anaYText({startExact:auditDecimalRequired('1'),end:0.95},window.__fractionalYearResult);
+  `);
+  assert.deepEqual(errors, []);
+  assert.equal(w.__decimalInput.ok, true);
+  assert.equal(w.__decimalInput.value, 1003n);
+  assert.equal(w.__decimalInput.scale, 2);
+  assert.equal(w.__decimalTotal, '10.10', 'decimal aggregation is exact before presentation');
+  assert.equal(w.__decimalDisplay, '۱۰', '10.03 is displayed as the rounded integer 10');
+  assert.equal(w.__analysisDisplay, '۱۰', 'analysis output also displays rounded whole amounts');
+  assert.equal(w.__fractionBlocked, false, 'fractions alone do not block the analysis workflow');
+  assert.equal(w.__decimalAnalysis.debit, 10.03);
+  assert.equal(w.__balancedVoucherIssues.length, 0, 'balanced decimal vouchers are not diagnosed as mismatches');
+  assert.equal(w.__fractionalYearResult.total.value, 3n);
+  assert.equal(w.__fractionalYearResult.total.scale, 2);
+  assert.match(w.__fractionalYearText, /۰ ریال/);
+  w.close();
+});
+
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
   assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-dashboard-years-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');

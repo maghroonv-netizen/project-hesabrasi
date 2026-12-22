@@ -3212,7 +3212,31 @@ function parseAmount(v){
   const n = parseFloat(s);
   return isNaN(n) ? 0 : n;
 }
-function fmt(n){ return Math.round(n).toLocaleString('fa-IR'); }
+// Exact decimal helpers shared with the redesigned workbooks; calculations keep
+// their original scale and only the display helper rounds to whole rials.
+const AUDIT_DECIMAL_POWERS=[1n];
+function auditDecimalPow(n){while(AUDIT_DECIMAL_POWERS.length<=n)AUDIT_DECIMAL_POWERS.push(AUDIT_DECIMAL_POWERS.at(-1)*10n);return AUDIT_DECIMAL_POWERS[n];}
+function auditDecimalParse(v){
+ if(v===null||v===undefined||v==='')return {ok:true,value:0n,scale:0};
+ if(typeof v==='bigint')return {ok:true,value:v,scale:0};
+ if(typeof v==='boolean'||typeof v==='number'&&!Number.isFinite(v))return {ok:false,code:'INVALID'};
+ let s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u200c\u200e\u200f\u00a0\s,٬'’_]/g,'').replace(/٫/g,'.');
+ if(s===''||s==='-'||s==='—'||s==='–')return {ok:true,value:0n,scale:0};
+ let negative=false;if(/^\(.*\)$/.test(s)){negative=true;s=s.slice(1,-1);}if(s.startsWith('-')){negative=!negative;s=s.slice(1);}else if(s.endsWith('-')){negative=!negative;s=s.slice(0,-1);}if(s.startsWith('+'))s=s.slice(1);
+ const m=s.match(/^(\d+)(?:\.(\d+))?$/);if(!m)return {ok:false,code:'INVALID'};
+ const fraction=(m[2]||'').replace(/0+$/,'');if(fraction.length>100||m[1].length>1000)return {ok:false,code:'PRECISION'};
+ let value=BigInt(m[1]+fraction);if(negative)value=-value;return {ok:true,value,scale:fraction.length};
+}
+function auditDecimalRequired(value){const amount=value&&typeof value==='object'&&typeof value.value==='bigint'&&Number.isInteger(value.scale)?{ok:true,...value}:auditDecimalParse(value);if(!amount.ok)throw Error('مبلغ نامعتبر است؛ محاسبه متوقف شد.');return {value:amount.value,scale:amount.scale};}
+function auditDecimalAdd(a,b){const scale=Math.max(a.scale,b.scale);return {value:a.value*auditDecimalPow(scale-a.scale)+b.value*auditDecimalPow(scale-b.scale),scale};}
+function auditDecimalSubtract(a,b){return auditDecimalAdd(a,{value:-b.value,scale:b.scale});}
+function auditDecimalCompare(a,b){const d=auditDecimalSubtract(a,b);return d.value<0n?-1:d.value>0n?1:0;}
+function auditDecimalEqual(a,b){return auditDecimalCompare(a,b)===0;}
+function auditDecimalRawString(amount){const a=auditDecimalRequired(amount),negative=a.value<0n,abs=negative?-a.value:a.value,unit=auditDecimalPow(a.scale);return (negative?'-':'')+(abs/unit).toString()+(a.scale?'.'+(abs%unit).toString().padStart(a.scale,'0'):'');}
+function auditDecimalSumRows(rows,field){return rows.reduce((sum,row)=>auditDecimalAdd(sum,auditDecimalRequired(row[field])),{value:0n,scale:0});}
+function auditDecimalRoundedInteger(a){const unit=auditDecimalPow(a.scale),negative=a.value<0n,abs=negative?-a.value:a.value,rounded=abs/unit+((abs%unit)*2n>=unit?1n:0n);return negative?-rounded:rounded;}
+function auditDecimalIntegerDisplay(a){return auditDecimalRoundedInteger(a).toLocaleString('fa-IR');}
+function fmt(n){return n&&typeof n==='object'&&typeof n.value==='bigint'&&Number.isInteger(n.scale)?auditDecimalIntegerDisplay(n):Math.round(n).toLocaleString('fa-IR');}
 
 let ACCOUNT_LEVELS = [];
 let SELECTED_BY_LEVEL = [];
@@ -4167,8 +4191,15 @@ const ANA_SECTIONS=[
 // ---------- ابزار عدد ----------
 const n0=v=>parseAmount(v);
 const r2=x=>Math.round(x*100)/100;
-const fa=n=>Number(n).toLocaleString('fa-IR');
-const absF=n=>fa(Math.abs(n));
+const anaPreciseSum=(rows,field)=>auditDecimalSumRows(rows,field);
+const anaPreciseNet=(rows)=>auditDecimalSubtract(anaPreciseSum(rows,'بدهکار'),anaPreciseSum(rows,'بستانکار'));
+const anaPreciseNumber=value=>Number(auditDecimalRawString(auditDecimalRequired(value)));
+const anaPreciseSign=value=>auditDecimalCompare(auditDecimalRequired(value),{value:0n,scale:0});
+const anaPreciseMax=(a,b)=>auditDecimalCompare(auditDecimalRequired(a),auditDecimalRequired(b))>=0?auditDecimalRequired(a):auditDecimalRequired(b);
+const anaPreciseAbs=value=>{const x=auditDecimalRequired(value);return {value:x.value<0n?-x.value:x.value,scale:x.scale};};
+
+const fa=n=>auditDecimalIntegerDisplay(auditDecimalRequired(n));
+const absF=n=>n&&typeof n==='object'&&typeof n.value==='bigint'&&Number.isInteger(n.scale)?auditDecimalIntegerDisplay(anaPreciseAbs(n)):fa(Math.abs(Number(n)||0));
 function pctChange(now,before){
   if(before===0 || before===null || before===undefined) return null;
   return r2((now-before)/Math.abs(before)*100);
@@ -4224,14 +4255,14 @@ function anaAnalyze(w){
   const next = ANA.nextLoaded ? ANA.nextRows.filter(belongs) : [];
 
   const rowsOpen = anaOpeningRows(rows, lvl, code);
-  const openingBalance = anaOpeningBalance(rows);
+  const openingExact=anaPreciseNet(rows.filter(anaIsOpening));
+  const openingBalance=anaPreciseNumber(openingExact);
   // اسناد افتتاحیه از گردش دوره جدا می‌شوند؛ تنها تشخیص قطعی مبناست.
   const movementRows = rows.filter(r=>
     !anaIsOpening(r));
-  const debit  = movementRows.reduce((s,r)=>s+n0(r['بدهکار']),0);
-  const credit = movementRows.reduce((s,r)=>s+n0(r['بستانکار']),0);
-  const movementNet = debit-credit;
-  const net = openingBalance + movementNet; // مانده پایان = مانده اول + خالص گردش
+  const debitExact=anaPreciseSum(movementRows,'بدهکار'),creditExact=anaPreciseSum(movementRows,'بستانکار');
+  const movementNetExact=auditDecimalSubtract(debitExact,creditExact),netExact=auditDecimalAdd(openingExact,movementNetExact),turnExact=auditDecimalAdd(debitExact,creditExact);
+  const debit=anaPreciseNumber(debitExact),credit=anaPreciseNumber(creditExact),movementNet=anaPreciseNumber(movementNetExact),net=anaPreciseNumber(netExact);
 
   // اسناد یکتای این حساب
   const docs=[]; const seen=new Set();
@@ -4244,16 +4275,15 @@ function anaAnalyze(w){
   }
   // اقلام قابل توجه — آستانه صرفاً «نمایشی» است و «اهمیت» حسابرسی نیست.
   // نسبت ۱۰٪ گردش، به‌اضافه‌ی بزرگ‌ترین اقلام، تا هیچ قلمی صرفاً به‌خاطر کوچکی داده حذف نشود.
-  const turn = debit+credit;
-  const thresh = turn>0 ? turn*0.10 : 0;
-  const items = movementRows.map(r=>({
-    date:String(r['تاریخ']||'').trim(),
-    doc:String(r['شماره سند']||'').trim(),
-    desc:String(r['شرح ردیف']||'').trim(),
-    dr:n0(r['بدهکار']), cr:n0(r['بستانکار']),
+  const turn=anaPreciseNumber(turnExact);
+  const thresh=turnExact.value>0n?{value:turnExact.value,scale:turnExact.scale+1}:{value:0n,scale:0};
+  const items=movementRows.map(r=>({
+    date:String(r['تاریخ']||'').trim(),doc:String(r['شماره سند']||'').trim(),desc:String(r['شرح ردیف']||'').trim(),
+    dr:n0(r['بدهکار']),cr:n0(r['بستانکار']),drExact:auditDecimalRequired(r['بدهکار']),crExact:auditDecimalRequired(r['بستانکار']),
     mat:String(r['شرح سند']||'').trim()
-  })).filter(x=>Math.max(x.dr,x.cr)>=thresh)
-    .sort((a,b)=>Math.max(b.dr,b.cr)-Math.max(a.dr,a.cr));
+  })).filter(x=>auditDecimalCompare(anaPreciseMax(x.drExact,x.crExact),thresh)>=0)
+    .sort((a,b)=>auditDecimalCompare(anaPreciseMax(b.drExact,b.crExact),anaPreciseMax(a.drExact,a.crExact)))
+    .map(({drExact,crExact,...item})=>item);
 
   // تجمیع محلی ردیف‌های هر سند برای دسته‌بندی؛ مبلغ‌ها فقط از داده‌ی اصلی‌اند.
   const docMap = new Map();
@@ -4262,13 +4292,13 @@ function anaAnalyze(w){
     const ref=number || `بدون‌شماره-${idx+1}`;
     const key=number ? `doc:${number}` : `row:${idx}`;
     if(!docMap.has(key)) docMap.set(key,{ref,date:String(r['تاریخ']||'').trim(),
-      description:String(r['شرح سند']||'').trim(),debit:0,credit:0,lines:[],rowCount:0});
+      description:String(r['شرح سند']||'').trim(),debitExact:{value:0n,scale:0},creditExact:{value:0n,scale:0},lines:[],rowCount:0});
     const d=docMap.get(key);
-    d.debit+=n0(r['بدهکار']); d.credit+=n0(r['بستانکار']); d.rowCount++;
+    d.debitExact=auditDecimalAdd(d.debitExact,auditDecimalRequired(r['بدهکار']));d.creditExact=auditDecimalAdd(d.creditExact,auditDecimalRequired(r['بستانکار']));d.rowCount++;
     const line=String(r['شرح ردیف']||'').trim();
     if(line && !d.lines.includes(line)) d.lines.push(line);
   });
-  const analysisDocs=[...docMap.values()];
+  const analysisDocs=[...docMap.values()].map(d=>({...d,debit:anaPreciseNumber(d.debitExact),credit:anaPreciseNumber(d.creditExact),debitExact:undefined,creditExact:undefined}));
 
   // سال بعد: ردیابی هر قلم بااهمیت با تطبیق چندفیلدی مبتنی بر شرح اسناد، تاریخ و شماره سند (بدون وابستگی به طرف حساب)
   const follow = items.map(item=>{
@@ -4312,10 +4342,9 @@ function anaAnalyze(w){
   let prior=null;
   if(ANA.priorRows){
     const pr = ANA.priorRows.filter(r=>String(r['کد حساب '+lvl]||'').trim()===code);
-    const pDr=pr.reduce((s,r)=>s+n0(r['بدهکار']),0);
-    const pCr=pr.reduce((s,r)=>s+n0(r['بستانکار']),0);
-    prior={rows:pr, debit:pDr, credit:pCr, net:pDr-pCr,
-           chg:pctChange(net, pDr-pCr), has:pr.length>0};
+    const pDrExact=anaPreciseSum(pr,'بدهکار'),pCrExact=anaPreciseSum(pr,'بستانکار'),pNetExact=auditDecimalSubtract(pDrExact,pCrExact);
+    const pDr=anaPreciseNumber(pDrExact),pCr=anaPreciseNumber(pCrExact),pNet=anaPreciseNumber(pNetExact);
+    prior={rows:pr,debit:pDr,credit:pCr,net:pNet,chg:pctChange(net,pNet),has:pr.length>0};
   }
 
   return {
@@ -4339,7 +4368,7 @@ function anaOpeningRows(rows, lvl, code){
 }
 function anaOpeningBalance(rows){
   const op=rows.filter(r=>anaIsOpening(r));
-  return op.reduce((s,r)=>s+n0(r['بدهکار'])-n0(r['بستانکار']),0);
+  return anaPreciseNumber(anaPreciseNet(op));
 }
 function acctTitleOf(w){
   return w.title || w.pathLabel;
@@ -4569,17 +4598,17 @@ function anaIssues(A){
   const docIds=[...new Set(A.rows.map(r=>String(r['شماره سند']||'').trim()).filter(Boolean))];
   for(const d of docIds){
     const all=ACCOUNT_ROWS.filter(x=>String(x['شماره سند']||'').trim()===d);
-    const dr=all.reduce((t,x)=>t+n0(x['بدهکار']),0);
-    const cr=all.reduce((t,x)=>t+n0(x['بستانکار']),0);
-    if(Math.abs(dr-cr) < 1) continue;
+    const dr=anaPreciseSum(all,'بدهکار');
+    const cr=anaPreciseSum(all,'بستانکار');
+    if(auditDecimalEqual(dr,cr)) continue;
     // اگر سند فقط یک سطر دارد، نامتوازنی آن نتیجه‌ی ناقصی داده است نه مغایرت واقعی
     if(all.length < 2) continue;
     const desc=String((all[0]||{})['شرح سند']||'').trim();
     out.push({
       present:`سند شماره ${d} با شرح «${desc}» در مجموع سطرهای موجود آن، به‌صورت ${absF(dr)} ریال بدهکار و ${absF(cr)} ریال بستانکار ثبت شده و تراز نیست. این سند در مانده حساب «${A.عنوان}» اثر دارد.`,
       expected:'جمع بدهکار و جمع بستانکار هر سند باید برابر باشد.',
-      gap:`اختلاف ${absF(Math.abs(dr-cr))} ریال ${dr>cr?'بدهکار':'بستانکار'} است.`,
-      amount:`${absF(Math.abs(dr-cr))} ریال`,
+      gap:`اختلاف ${absF(anaPreciseAbs(auditDecimalSubtract(dr,cr)))} ریال ${auditDecimalCompare(dr,cr)>0?'بدهکار':'بستانکار'} است.`,
+      amount:`${absF(anaPreciseAbs(auditDecimalSubtract(dr,cr)))} ریال`,
       cause:'علت از اطلاعات گردش حساب قابل تعیین نیست؛ بررسی سند اصلاحی، سند حذف‌شده یا نقص بارگذاری داده ضروری است.',
       impact:'تا رفع مغایرت، صحت مانده این حساب قابل تأیید نیست.',
       status:'نیازمند بررسی و اصلاح'
@@ -6291,7 +6320,7 @@ function reportControlsHTML(o){
   const s=reportState(o);return `<div class="report-controls"><div><b>آنالیز حساب — طبقه‌بندی هوشمند اسناد بر پایهٔ شرح اسناد</b><small>طبقه‌بندی اسناد صرفاً بر اساس تحلیل دقیق «شرح سند» و «شرح ردیف» همین حساب انجام می‌شود (بدون نیاز یا وابستگی به طرف‌حساب). افتتاحیه از تنظیم برنامه و تمام جمع‌های ریالی کاملاً محلی محاسبه می‌شوند.</small></div><button type="button" id="reportRun" ${s.busy?'disabled':''}>${s.busy?esc(s.stage):s.prepared?'تهیهٔ دوباره آنالیز':'تهیه آنالیز حساب'}</button>${s.prepared?`<p class="report-success">خلاصه آماده شد؛ ${reportNumber(s.data.groups.filter(g=>!g.opening).length)} ردیف جاری. ${s.coverage&&s.coverage.missingIds.length?reportNumber(s.coverage.missingIds.length)+' ردیف دسته‌بندی‌نشده با مبالغ کامل حفظ شده است.':''}</p>`:''}${s.error?`<p role="alert">${esc(s.error)}</p>`:''}${s.coverage?`<p>پوشش ردیف‌های جاری: ${reportNumber(s.coverage.covered)} از ${reportNumber(s.coverage.expected)}.</p>`:''}${s.error&&s.classificationRaw?`<details class="report-diagnostics"><summary>پاسخ خام گروه‌بندی — نمایش محلی و تأییدنشده</summary><pre class="report-raw-response">${esc(s.classificationRaw)}</pre></details>`:''}${reportValidationHTML(s.data)}</div>`;
 }
 
-function reportNumber(n){return n===null||n===undefined?'—':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:6});}
+function reportNumber(n){if(n===null||n===undefined)return '—';try{return auditDecimalIntegerDisplay(auditDecimalRequired(n));}catch{return String(n);}}
 function auditVoucherTable(data,ids){
  const digits=x=>String(x??'').replace(/[۰-۹٠-٩]/g,c=>{const n='۰۱۲۳۴۵۶۷۸۹'.indexOf(c);return n<0?'٠١٢٣٤٥٦٧٨٩'.indexOf(c):n;});
  // Accounting voucher number first, then date; original order resolves ties.
@@ -6900,14 +6929,14 @@ function sampleBasePrintMetrics(){
  // Width 268mm (Landscape) / 192mm (Portrait) fits BOTH A4 (297x210) and US Letter (279.4x215.9) without browser downscaling,
  // while height 180mm / 258mm leaves a punch-safe 16mm top margin (پانچ از بالا) + 14mm bottom footer margin on every page.
  return orientation==='landscape'
-  ?{orientation,density,n,paperWidth:297,paperHeight:210,width:268,height:180,table:261,baseCols:[6.5,10.5,16.5,43,101.5,8,21.5,21.5],baseControls:32,minControl:4.0}
-  :{orientation,density,n,paperWidth:210,paperHeight:297,width:192,height:258,table:185,baseCols:[5.8,9.5,16,30,45.2,7.5,20,20],baseControls:31,minControl:4.0};
+  ?{orientation,density,n,paperWidth:297,paperHeight:210,width:268,height:180,table:261,baseCols:[6.5,10.5,16.5,43,102,7.5,21.5,21.5],baseControls:32,minControl:4.0}
+  :{orientation,density,n,paperWidth:210,paperHeight:297,width:192,height:258,table:185,baseCols:[5.8,9.5,16,30,45.7,7,20,20],baseControls:31,minControl:4.0};
 }
 function sampleDefaultColumnVector(m){
  // Keep all ledger columns at a fixed, balanced width, independent of account text.
  // The handwritten reference column receives extra room by design.
  const targetControls=+(m.n*m.minControl).toFixed(3),available=m.table-targetControls;
- const referenceExtra=m.orientation==='landscape'?8:6;
+ const referenceExtra=m.orientation==='landscape'?7:5;
  const reference=+(available/8+referenceExtra).toFixed(3);
  const ordinary=+((available-reference)/7).toFixed(3);
  const cols=Array(8).fill(ordinary);cols[5]=reference;
@@ -15519,7 +15548,7 @@ function sync(){if(MW.source!==ACCOUNT_ROWS){MW.source=ACCOUNT_ROWS;MW.navScroll
 }
 function workpaperAccounts(){return MW.model.accounts;}
 function header(title,ref){const c=SHEET_CFG,view=MW.view||'accounts',code=view==='accounts'||view==='asset-analysis'?MW.active:'',key=sheetKey(view,code);if(!(MW.headerMeta instanceof Map))MW.headerMeta=new Map();if(!MW.headerMeta.has(key)){MW.headerMeta.set(key,{company:String(c.company||''),year:String(c.year||''),date:String(c.date||''),prep:String(c.prep||''),rev:String(c.rev||'')});window.HesabrasiWorkspace?.saveSoon?.();}const meta=MW.headerMeta.get(key)||c;return `<div class="mw-head"><div class="mw-ref"></div><div class="mw-meta"><div><b>نام واحد مورد رسیدگی :</b> ${e(meta.company||'')}</div><div><b>موضوع :</b> ${e(title)}</div><div><b>سال مالی مورد رسیدگی :</b> ${e(meta.year||'')}</div></div><div class="mw-sign"><div><b>تاریخ تهیه :</b> ${e(meta.date||'')}</div><div><b>تهیه‌کننده :</b> ${e(meta.prep||'')}</div><div><b>بررسی‌کننده :</b> ${e(meta.rev||'')}</div></div></div>`;}
-function tableHead(compact){return `<colgroup>${compact?'<col style="width:23%">':'<col style="width:7%"><col style="width:16%">'}<col style="width:8%"><col style="width:10.5%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:7.2%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:7.2%"><col style="width:7.4%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:7.6%"></colgroup><thead><tr>${compact?'<th rowspan="2">شرح</th>':'<th rowspan="2">کد معین</th><th rowspan="2">عنوان معین</th>'}<th rowspan="2">عطف</th><th rowspan="2">مانده طبق دفاتر</th><th colspan="2">تعدیلات و اصلاحات</th><th rowspan="2">مانده پس از تعدیلات</th><th colspan="2">تغییرات در طبقه‌بندی</th><th rowspan="2">مانده نهایی</th><th rowspan="2">ارقام مقایسه‌ای</th><th colspan="2">تغییر طبقه‌بندی / تجدید ارائه</th><th rowspan="2">ارقام مقایسه‌ای نهایی</th></tr><tr><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th></tr></thead>`;}
+function tableHead(compact){return `<colgroup>${compact?'<col style="width:23.5%">':'<col style="width:7%"><col style="width:16.5%">'}<col style="width:7.5%\"><col style="width:10.5%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:7.2%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:7.2%"><col style="width:7.4%"><col style="width:4.9%"><col style="width:4.9%"><col style="width:7.6%"></colgroup><thead><tr>${compact?'<th rowspan="2">شرح</th>':'<th rowspan="2">کد معین</th><th rowspan="2">عنوان معین</th>'}<th rowspan="2">عطف</th><th rowspan="2">مانده طبق دفاتر</th><th colspan="2">تعدیلات و اصلاحات</th><th rowspan="2">مانده پس از تعدیلات</th><th colspan="2">تغییرات در طبقه‌بندی</th><th rowspan="2">مانده نهایی</th><th rowspan="2">ارقام مقایسه‌ای</th><th colspan="2">تغییر طبقه‌بندی / تجدید ارائه</th><th rowspan="2">ارقام مقایسه‌ای نهایی</th></tr><tr><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th></tr></thead>`;}
 const emptyCells=()=>'<td></td>'.repeat(10);
 function row(label,amount,klass='',accountCode='',dest=''){const total=klass.includes('mw-total'),compact=MW.view!=='accounts';const controls=dest?`<span class="mw-row-actions"><button type="button" data-mw-topic-choose="${e(dest)}" title="انتخاب حساب‌ها" aria-label="انتخاب حساب‌ها برای ${e(label)}">＋</button><button type="button" data-mw-topic-remove="${e(dest)}" title="حذف سرفصل" aria-label="حذف سرفصل ${e(label)}">×</button></span>`:'';return `<tr class="${klass}" data-mw-amount="${amount==null?'':amount}">${total?`<td class="mw-description" colspan="${compact?2:3}">${e(label)}</td>`:`${compact?'':`<td class="mw-code"><span class="mw-number-text">${e(fa(accountCode))}</span></td>`}<td class="mw-description ${dest?'mw-editable-topic':''}">${e(label)}${controls}</td><td class="mw-reference"></td>`}<td class="mw-number"><span class="mw-number-text">${money(amount)}</span></td>${emptyCells()}</tr>`;}
 function summaryData(){const byDest=new Map();workpaperAccounts().forEach(a=>a.children.forEach(c=>{const dest=MW.links.get(c.id);if(!dest)return;if(!byDest.has(dest))byDest.set(dest,[]);byDest.get(dest).push({a,c});}));return byDest;}
