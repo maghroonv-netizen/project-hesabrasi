@@ -39,6 +39,21 @@ test('bank cut-off workpaper registers independently and extracts exact account-
  const saved=api.snapshot();assert.equal(saved.version,1);assert.equal(JSON.stringify(saved).includes('"wb"'),false);assert.equal(api.restore(saved),true);assert.equal(api.snapshot().period.end,'1404/12/29');
  assert.deepEqual(errors,[]);dom.window.close();
 });
+test('switching selected bank accounts changes the active preview without rebuilding the page',async()=>{
+ const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));w.eval(fixture);
+ const api=w.HesabrasiBankCutoff,host=w.document.createElement('div');w.document.body.append(host);api.open(host,{});
+ w.eval("ACCOUNT_ROWS.push({...ACCOUNT_ROWS[1],'کد حساب تفصیلی':'02','عنوان حساب تفصیلی':'پس‌انداز','شماره سند':'S-1'});FULL_ROWS=ACCOUNT_ROWS");
+ const tree=api.buildAccountTree(),nodes=[...tree.nodes.values()].filter(n=>n.pathCodes?.length===3);assert.equal(nodes.length,2);
+ const state=api.snapshot();state.selected=nodes.map(n=>n.key);state.order=nodes.map(n=>n.key);state.active=nodes[0].key;assert.equal(api.restore(state),true);api.open(host,{});
+ const preview=host.querySelector('.bc-live-preview'),tabs=host.querySelectorAll('[data-bc-sheet]');assert.equal(tabs.length,2);assert.equal(host.querySelector('.bc-paper-account.active').dataset.bcPaperAccount,nodes[0].key);
+ tabs[1].click();
+ assert.equal(host.querySelector('.bc-live-preview'),preview,'tab switching preserves the preview DOM and scroll/zoom context');
+ assert.equal(host.querySelector('.bc-paper-account.active').dataset.bcPaperAccount,nodes[1].key);
+ assert.equal(host.querySelector('.bc-account-warnings.active').dataset.bcWarnings,nodes[1].key);
+ assert.equal(tabs[0].getAttribute('aria-selected'),'false');assert.equal(tabs[1].getAttribute('aria-selected'),'true');assert.equal(api.snapshot().active,nodes[1].key);
+ assert.deepEqual(errors,[]);dom.window.close();
+});
+
 test('bank statement parsing preserves cents and does not promote amount-only candidates to confirmed matches',async()=>{
  const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));w.eval(fixture);
  const account={statement:{confirmed:true,mapping:{date:0,description:1,debit:2,credit:3,amount:-1,direction:-1,reference:4,cheque:-1,balance:5},data:[
