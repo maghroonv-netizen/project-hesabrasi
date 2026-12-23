@@ -89,8 +89,8 @@ test('bank cutoff typeface and table typography match the sampling workpaper',()
  assert.ok(html.includes(`font:11px/1.42 ${family}`),'bank sheet uses the sampling template base font and line height');
  assert.ok(html.includes(`.bc-template-outer *{font-family:${family}!important`),'the nested headings and cells cannot fall back to a different global font');
  assert.match(html,/\.bc-template-info\{[^}]*font-size:9\.2pt;font-weight:700;line-height:13\.2pt/);assert.match(html,/\.bc-template-header\{[^}]*font-size:9\.2pt;line-height:13\.2pt;font-weight:700/);
- assert.match(html,/\.bc-template-inner table\{[^}]*font-size:10\.7px;line-height:1\.36/);
- assert.match(html,/\.bc-template-inner th\{[^}]*background:#fff2cc;color:#1f2937;font-size:10\.7px;line-height:1\.25;border-bottom:1\.3px solid #1f2937;border-left:1px solid #475569;font-weight:700/);
+ assert.match(html,/\.bc-template-inner table\{[^}]*font-size:11\.5px;line-height:1\.25/);
+ assert.match(html,/\.bc-template-inner th\{[^}]*background:#fff2cc!important;color:#1f2937;font-size:11\.5px;line-height:1\.2;border-bottom:1\.3px solid #1f2937;border-left:1px solid #475569;font-weight:700/);assert.match(html,/\.bc-template-inner tbody td\{background:#fff!important;border-bottom:1px solid #475569/);
 });
 
 test('bank preview matches the sampling sheet grid while preserving the responsive A4 print area',()=>{
@@ -98,24 +98,23 @@ test('bank preview matches the sampling sheet grid while preserving the responsi
  assert.match(html,/\.bc-template-outer\{position:relative;box-sizing:border-box;width:100%;height:auto;margin:0;border:1\.8px solid #9e0000;border-radius:15px;padding:4px/);
  assert.match(html,/page\.style\.zoom=String\(scale\)/,'preview scales in layout instead of transforming and blurring the entire sheet');
  assert.match(html,/\.bc-template-inner\{box-sizing:border-box;width:100%;height:auto;min-height:0;overflow:visible;border:1\.2px solid #64748b;border-radius:12px;padding:5px/);
- assert.match(html,/\.bc-template-inner tbody td\{border-bottom:1px solid #475569;border-left:1px solid #475569/,'table grids use the same gray-blue lines as the sampling workpaper');
+ assert.match(html,/\.bc-template-inner tbody td\{background:#fff!important;border-bottom:1px solid #475569;border-left:1px solid #475569/,'ordinary cells are white with gray-blue grid lines');
  assert.match(html,/\.bc-template-inner table\{box-sizing:border-box;width:100%;max-width:100%;margin:0;border-collapse:separate;border-spacing:0/);
  assert.match(html,/\.bc-template-inner \.bc-data\.bc-alt td\{background:#fffcf2/,'alternating cells use the sample sheet cream fill');
  assert.match(html,/\.bc-template-inner\{box-sizing:border-box;width:100%;height:auto;min-height:0;overflow:visible/);
- assert.match(html,/\.bc-template-page\{break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;position:relative;width:var\(--bc-print-width,277mm\)!important;height:auto!important;margin:0 auto!important;left:var\(--bc-print-shift,0mm\);overflow:visible!important;zoom:var\(--bc-print-zoom,1\)!important/,'printed worksheet fits available page height and stays intact');assert.match(html,/190\*96\/25\.4/,'printing measures against the 190mm A4 landscape content height');
+ assert.match(html,/\.bc-template-page\{break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;position:relative;width:277mm!important;height:auto!important;margin:0 auto!important;overflow:visible!important;zoom:1!important/,'each printed sheet stays full-width and intact');assert.match(html,/\.bc-paper-screen \.bc-paper-account\{display:none!important;visibility:hidden!important/,'non-active account previews are excluded from the PDF');assert.match(html,/\.bc-paper-screen \.bc-paper-account\.active\{display:block!important;visibility:visible!important/,'only the account preview selected by the user is printed');assert.match(html,/\.bc-template-inner td,\.bc-template-inner th\{height:5mm!important;padding:1px 3px!important;font-size:11\.5px!important;line-height:1\.12!important;background-color:#fff!important/,'print compresses cell spacing, not the sheet width, and preserves legible type');
  const widths=[...html.matchAll(/<col style="width:([\d.]+)%">/g)].slice(-10).map(m=>Number(m[1]));
  assert.deepEqual(widths,[5,7,9,22,10.5,10.5,8,11,11,6],'the ten columns use the exact sample-template proportions');assert.equal(widths.reduce((sum,x)=>sum+x,0),100,'the table column widths fill the available printable width exactly');assert.match(html,/\.bc-template-inner thead\{display:table-header-group\}/,'table headings repeat across printed pages');assert.match(html,/\.bc-template-inner tr\{break-inside:avoid;page-break-inside:avoid\}/,'printed rows are kept intact');assert.ok(html.includes("rule.textContent='@page{size:A4 landscape;margin:10mm}'"),'the print action uses landscape A4 with a 10mm margin without affecting other modules');
 });
 
-test('print fitting keeps the institution with its worksheet and scales each page only as much as needed',async()=>{
+test('PDF print action keeps the institute with the sheet and does not print the other account tabs',async()=>{
  const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));w.eval(fixture);
  const api=w.HesabrasiBankCutoff,host=w.document.createElement('div');w.document.body.append(host);api.open(host,{});
  host.querySelector('#bankCutoffOpenPicker').click();const modal=w.document.querySelector('#acctModal');modal.querySelector('#modalTable .wsCheck').click();modal.querySelector('#bankModalAccept').click();
- const page=host.querySelector('.bc-paper-account.active .bc-template-page');assert.ok(page);assert.ok(page.contains(page.querySelector('.bc-template-institute')));
- Object.defineProperty(page,'getBoundingClientRect',{value:()=>({height:900})});page.style.zoom='.5';host.querySelector('[data-bc-print]').click();
- const expected=(190*96/25.4)/(900/.5),zoom=Number(page.style.getPropertyValue('--bc-print-zoom')),width=parseFloat(page.style.getPropertyValue('--bc-print-width'));
- assert.ok(Math.abs(zoom-expected)<1e-9,'the preview zoom is removed before fitting against print height');assert.ok(Math.abs(width*zoom-277)<1e-6,'the fitted page retains the full landscape print width');
- w.dispatchEvent(new w.Event('afterprint'));assert.equal(page.style.getPropertyValue('--bc-print-zoom'),'','temporary print scaling is restored afterward');assert.deepEqual(errors,[]);dom.window.close();
+ const paper=host.querySelector('.bc-paper-account.active'),page=paper?.querySelector('.bc-template-page');assert.ok(page);assert.ok(page.contains(page.querySelector('.bc-template-institute')),'the institution line belongs to this sheet');const institute=page.querySelector('.bc-template-institute');assert.equal(institute.closest('.bc-template-outer'),page.querySelector('.bc-template-outer'),'the institution stays inside the outer frame');assert.equal(institute.closest('.bc-template-inner'),null,'the institution remains below the inner workpaper frame');assert.equal(host.querySelectorAll('.bc-paper-account').length,1);
+ page.style.zoom='.5';host.querySelector('[data-bc-print]').click();assert.equal(page.style.zoom,'.5','the print path does not inherit or rewrite the responsive preview zoom');
+ assert.ok([...w.document.head.querySelectorAll('style')].some(style=>style.textContent.includes('@page{size:A4 landscape;margin:10mm}')));
+ w.dispatchEvent(new w.Event('afterprint'));assert.deepEqual(errors,[]);dom.window.close();
 });
 
 test('selecting a bank account auto-finds five next-year events by the chosen detail codes and skips the opening voucher',async()=>{
