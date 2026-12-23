@@ -80,26 +80,27 @@ test('project capture persists bank-cutoff data and its changes use the existing
 
 test('bank picker starts in a single workspace and the final print sheet uses the attached A4 template details',()=>{
  assert.match(html,/bankCutoffOpenPicker/);assert.match(html,/openAcctModal\(0,'bank-cutoff'\)/);assert.match(html,/CURRENT_MODAL_MODE==='bank-cutoff'/);assert.match(html,/bankModalSelectAll/);assert.match(html,/bc-paper-screen/);assert.match(html,/bc-paper-account \$\{/);
- for(const required of ['#9e0000','#475569','#334155','#fff2cc','#fbe3a0','#fffcf2','#fff5f5','#005a9e','#8a2a0a','bc-template-header','bc-template-frame','thead{display:table-header-group','انتهای دوره','ابتدای دوره بعد'])assert.ok(html.includes(required),`missing template characteristic: ${required}`);
+ for(const required of ['#9e0000','#475569','#334155','#64748b','#fff2cc','#fbe3a0','#fffcf2','#005a9e','#0b4f8a','#8a2b0b','bc-template-header','bc-template-frame','thead{display:table-header-group','انتهای دوره','ابتدای دوره بعد'])assert.ok(html.includes(required),`missing template characteristic: ${required}`);
  assert.ok(html.includes('class=\"bc-account-warnings no-print'));assert.ok(html.includes('#bankCutoffWorkspace .bc-account-warnings{display:none!important}'),'external warnings are suppressed when printing the sheet');
 });
 
 test('bank cutoff typeface and table typography match the sampling workpaper',()=>{
- const family='"Vazirmatn","HesabrasiVazir",Tahoma,sans-serif';
- assert.ok(html.includes(`font:8pt/1.6 ${family}`),'bank template uses the same base family and sizing as the sampling sheet');
+ const family='"B Nazanin","BNazanin","Nazanin","HesabrasiVazir",Tahoma,sans-serif';
+ assert.ok(html.includes(`font:11px/1.42 ${family}`),'bank sheet uses the sampling template base font and line height');
  assert.ok(html.includes(`.bc-template-outer *{font-family:${family}!important`),'the nested headings and cells cannot fall back to a different global font');
- assert.match(html,/\.bc-template-info\{[^}]*font-size:9pt;font-weight:700;line-height:1\.6/);
- assert.match(html,/\.bc-template-inner table\{[^}]*font-size:8pt;line-height:1\.6/);
- assert.match(html,/\.bc-template-inner th\{[^}]*background:#fff2cc;font-weight:700/);
+ assert.match(html,/\.bc-template-info\{[^}]*font-size:9\.2pt;font-weight:700;line-height:13\.2pt/);assert.match(html,/\.bc-template-header\{[^}]*font-size:9\.2pt;line-height:13\.2pt;font-weight:700/);
+ assert.match(html,/\.bc-template-inner table\{[^}]*font-size:10\.7px;line-height:1\.36/);
+ assert.match(html,/\.bc-template-inner th\{[^}]*background:#fff2cc;color:#1f2937;font-size:10\.7px;line-height:1\.25;border-bottom:1\.3px solid #1f2937;border-left:1px solid #475569;font-weight:700/);
 });
 
-test('bank preview keeps a crisp, fully bordered A4 sheet inside the responsive frame and print area',()=>{
+test('bank preview matches the sampling sheet grid while preserving the responsive A4 print area',()=>{
  assert.match(html,/\.bc-template-page\{position:relative;box-sizing:border-box;width:277mm;margin:0 auto 8px;background:#fff;overflow:visible/);
- assert.match(html,/\.bc-template-outer\{position:relative;box-sizing:border-box;width:100%;height:auto;margin:0;border:1pt solid #9e0000/);
+ assert.match(html,/\.bc-template-outer\{position:relative;box-sizing:border-box;width:100%;height:auto;margin:0;border:1\.8px solid #9e0000;border-radius:15px;padding:4px/);
  assert.match(html,/page\.style\.zoom=String\(scale\)/,'preview scales in layout instead of transforming and blurring the entire sheet');
- assert.match(html,/\.bc-template-inner td,\.bc-template-inner th\{box-sizing:border-box;border:\.6pt solid #334155;height:6mm/);
- assert.match(html,/bc-template-inner tr>\*:first-child\{border-right:0/,'table edges match the sample frame without double borders');
- assert.match(html,/\.bc-template-inner table\{box-sizing:border-box;width:100%;max-width:100%;margin:0;border-collapse:collapse;border-spacing:0/);
+ assert.match(html,/\.bc-template-inner\{box-sizing:border-box;width:100%;height:auto;min-height:0;overflow:visible;border:1\.2px solid #64748b;border-radius:12px;padding:5px/);
+ assert.match(html,/\.bc-template-inner tbody td\{border-bottom:1px solid #475569;border-left:1px solid #475569/,'table grids use the same gray-blue lines as the sampling workpaper');
+ assert.match(html,/\.bc-template-inner table\{box-sizing:border-box;width:100%;max-width:100%;margin:0;border-collapse:separate;border-spacing:0/);
+ assert.match(html,/\.bc-template-inner \.bc-data\.bc-alt td\{background:#fffcf2/,'alternating cells use the sample sheet cream fill');
  assert.match(html,/\.bc-template-inner\{box-sizing:border-box;width:100%;height:auto;min-height:0;overflow:visible/);
  assert.match(html,/\.bc-template-page\{break-after:page;page-break-after:always;width:277mm!important;height:auto!important;margin:0 auto!important;overflow:visible!important/,'printed landscape sheet has no fixed height or clipping');
  const widths=[...html.matchAll(/<col style="width:([\d.]+)%">/g)].slice(-10).map(m=>Number(m[1]));
