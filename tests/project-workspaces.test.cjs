@@ -348,6 +348,14 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   assert.equal(w.document.querySelector('#mwMapFinish').disabled, false, 'the app still requires and accepts explicit mapping confirmation');
   w.document.querySelector('#mwMapFinish').click();
   await wait(100);
+  const linkedBeforeSourceRefresh=w.HesabrasiMainWorkpaper.getSnapshot();
+  assert.equal(linkedBeforeSourceRefresh.mappingDone,true,'confirmed account links complete the mapping stage');
+  assert.ok(linkedBeforeSourceRefresh.accounts.every(account=>account.destination),'every account destination is recorded after confirmation');
+  assert.ok([...Array(w.localStorage.length)].some((_,index)=>w.localStorage.key(index)?.startsWith('hesabrasi.main-workpaper.account-links.v1:')),'the confirmed mappings are stored locally for this case');
+  w.eval('ACCOUNT_ROWS=ACCOUNT_ROWS.slice()');
+  const linkedAfterSourceRefresh=w.HesabrasiMainWorkpaper.getSnapshot();
+  assert.equal(linkedAfterSourceRefresh.mappingDone,true,'switching to a new ledger-row array for the same case restores the completed mapping');
+  assert.deepEqual(linkedAfterSourceRefresh.accounts.map(account=>[account.code,account.destination]),linkedBeforeSourceRefresh.accounts.map(account=>[account.code,account.destination]),'the user does not have to reconnect accounts after moving between workflow stages');
   w.document.querySelector('.audit-product-nav [data-product-view="dashboard"]').click();
   await wait(30);
   const status=w.document.querySelector('.audit-case-status');
