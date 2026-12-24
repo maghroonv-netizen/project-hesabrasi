@@ -376,6 +376,9 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   await wait(100);
   const sheetPreview=w.document.querySelector('#mainWorkpaperModule #mwPreview'),sheetNav=w.document.querySelector('#mainWorkpaperModule .mw-nav-wrap');
   assert.ok(sheetPreview&&sheetNav,'the main-workpaper selector is mounted with the rendered preview');
+  assert.equal(w.document.querySelector('.mw-layout-settings'),null,'the manual sizing settings panel has been removed');
+  assert.ok(sheetPreview.querySelector('.mw-row-resize'),'users can still adjust row heights directly with the worksheet row handles');
+  assert.ok(sheetPreview.querySelector('.mw-column-handle'),'users can still adjust column widths directly with the worksheet column handles');
   assert.ok(sheetPreview.compareDocumentPosition(sheetNav)&w.Node.DOCUMENT_POSITION_FOLLOWING,'the horizontal selector is placed immediately after the preview');
   const horizontalNav=sheetNav.querySelector('.mw-nav');
   assert.equal(horizontalNav.getAttribute('aria-label'),'انتخاب کاربرگ؛ نوار افقی قابل پیمایش');
