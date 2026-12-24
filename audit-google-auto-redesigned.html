@@ -19493,6 +19493,7 @@ function renderContent(){sync();const h=document.getElementById('mainWorkpaperMo
  ${MW.model.issues.length?`<div class="err">${fa(MW.model.issues.length)} مشکل ورودی؛ مانده حساب دارای مبلغ نامعتبر خالی می‌ماند. ${e(MW.model.issues.slice(0,4).join('؛ '))}</div>`:''}
 </div><span id="mwPaginationWarning" class="err" role="status"></span><div class="mw-nav-wrap" dir="rtl"><button type="button" class="mw-nav-arrow" data-mw-scroll="right" aria-label="پیمایش کاربرگ‌ها به راست" title="پیمایش به راست">›</button><nav class="mw-nav" aria-label="انتخاب کاربرگ؛ نوار افقی قابل پیمایش" tabindex="0">${visibleSheets.map(x=>sheetTab(x,false)).join('')}</nav><button type="button" class="mw-nav-arrow" data-mw-scroll="left" aria-label="پیمایش کاربرگ‌ها به چپ" title="پیمایش به چپ">‹</button></div>${hiddenSheets.length?`<div class="mw-hidden-wrap" dir="rtl"><span class="mw-hidden-title">حذف‌شده</span><button type="button" class="mw-nav-arrow" data-mw-hidden-scroll="right" aria-label="پیمایش شیت‌های حذف‌شده به راست">›</button><nav class="mw-hidden-nav" aria-label="کاربرگ‌های حذف‌شده" tabindex="0">${hiddenSheets.map(x=>sheetTab(x,true)).join('')}</nav><button type="button" class="mw-nav-arrow" data-mw-hidden-scroll="left" aria-label="پیمایش شیت‌های حذف‌شده به چپ">‹</button></div>`:''}<div id="mwSheetMenu" class="mw-sheet-menu" role="menu" hidden><button type="button" role="menuitem" data-mw-sheet-action></button></div>
  `:'<div class="card">هیچ حساب کل معتبری در فایل پیدا نشد.</div>'}`;
+ const sheetPreview=h.querySelector('#mwPreview'),sheetNav=h.querySelector('.mw-nav-wrap'),hiddenSheetNav=h.querySelector('.mw-hidden-wrap');if(sheetPreview&&sheetNav)sheetPreview.after(sheetNav);if(sheetNav&&hiddenSheetNav)sheetNav.after(hiddenSheetNav);
  h.insertAdjacentHTML('afterbegin',priorFileWidget());bindPriorFile(h);
  h.querySelector('.mw-layout-settings')?.addEventListener('toggle',event=>{MW.layoutSettingsOpen=event.currentTarget.open;});h.querySelectorAll('[name=mwPriorMode]').forEach(input=>input.onchange=()=>{if(!input.checked)return;const form=h.querySelector('#mwClassForm'),draft=form&&(MW.classEdit!==null||form.elements.source.value||form.elements.destination.value||form.elements.description.value||form.elements.transferMode.value!=='balance'||form.elements.period.value!=='current'),ec=h.querySelector('[data-mw-eps="current"]'),ep=h.querySelector('[data-mw-eps="prior"]'),epsDraft=ec&&(ec.value!==MW.eps.current||ep.value!==MW.eps.prior);if((draft||epsDraft)&&!confirm('اطلاعات واردشده هنوز ثبت نشده است. روش مقایسه‌ای تغییر کند و اطلاعات ثبت‌نشده کنار گذاشته شود؟')){h.querySelector(`[name=mwPriorMode][value="${MW.priorMode}"]`).checked=true;return;}MW.priorMode=input.value;render();});h.querySelector('#mwPriorOpen')?.addEventListener('click',openManualPriorDialog);const review=h.querySelector('#mwMapReview');if(review)review.onclick=()=>{const form=h.querySelector('#mwClassForm'),hasClassDraft=form&&(MW.classEdit!==null||form.elements.source.value||form.elements.destination.value||form.elements.description.value||form.elements.transferMode.value!=='balance'||form.elements.period.value!=='current'),epsCurrent=h.querySelector('[data-mw-eps="current"]'),epsPrior=h.querySelector('[data-mw-eps="prior"]'),hasEpsDraft=epsCurrent&&(epsCurrent.value!==MW.eps.current||epsPrior.value!==MW.eps.prior);if((hasClassDraft||hasEpsDraft)&&!confirm('اطلاعات واردشده هنوز ثبت نشده است. بدون ثبت به مرحله اتصال برگردید؟'))return;MW.mappingDone=false;MW.mappingQuery='';MW.mappingView='all';MW.mappingPage=0;render();};
  const classOpen=h.querySelector('#mwClassOpen');if(classOpen)classOpen.onclick=()=>{if(!mappingStatus().ready)return;MW.detailId='';MW.assetGl='';MW.view='classification';render();};
@@ -20037,32 +20038,14 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
     const files=host.querySelector('[data-shell-upload]');files?.classList.toggle('is-active',caseWorkspaceView==='files');
     const backButton=$('globalBackBtn');if(backButton){backButton.hidden=activeViewKey==='view:dashboard'||(!activeViewKey&&CUR_MODULE==='home');if(activeViewKey==='view:files'&&ENTRY.phase==='upload'){backButton.disabled=false;backButton.title='بازگشت به داشبورد';backButton.setAttribute('aria-label','بازگشت به داشبورد');}}
   }
-  const workpaperTreeOpen=new Map([['statements',true],['accounts',false],['fixed',false],['other',false]]);
-  let workpaperTreeQuery='';
   function enhanceMainWorkpaper(){
-    const host=$('mainWorkpaperModule');if(!host||host.querySelector('.audit-mw-layout'))return;
+    const host=$('mainWorkpaperModule');if(!host)return;
     const navWrap=host.querySelector('.mw-nav-wrap');if(!navWrap)return;
     const nav=navWrap.querySelector('.mw-nav');if(!nav)return;
-    const hiddenWrap=host.querySelector('.mw-hidden-wrap');
-    const pairs=[...nav.querySelectorAll(':scope > .mw-sheet-pair')];if(!pairs.length)return;
-    const statements=[],accounts=[],fixed=[],other=[];
-    for(const pair of pairs){const button=pair.querySelector('[data-mw-view]'),view=button?.dataset.mwView||'',code=button?.dataset.mwActive||'';if(/^A-7[0-3]$/.test(view))statements.push(pair);else if(view==='accounts')accounts.push(pair);else if(view==='asset-analysis')fixed.push(pair);else other.push(pair);pair.dataset.auditTreePair='';}
-    const saved=[...host.children],layout=document.createElement('div');layout.className='audit-mw-layout';
-    const side=document.createElement('aside');side.className='audit-mw-tree';side.setAttribute('aria-label','درخت کاربرگ‌های اصلی');
-    side.innerHTML='<div class="audit-mw-tree-head"><b>کاربرگ‌های اصلی</b><small>سرفصل‌های واقعی و حساب‌های دفتر</small></div><label class="audit-mw-search-label">جست‌وجو<input type="search" data-audit-mw-search placeholder="عنوان یا کد کاربرگ"></label><div class="audit-mw-tree-groups"></div>';
-    const groups=side.querySelector('.audit-mw-tree-groups');
-    const addGroup=(key,title,list,defaultOpen)=>{if(!list.length)return;const details=document.createElement('details');details.className='audit-mw-tree-section';details.dataset.auditTreeSection=key;details.open=workpaperTreeOpen.has(key)?workpaperTreeOpen.get(key):defaultOpen;const summary=document.createElement('summary');summary.textContent=`${title} (${list.length})`;const body=document.createElement('div');body.className='audit-mw-tree-children';list.forEach(pair=>{pair.dataset.auditTreePair='1';body.appendChild(pair);});details.append(summary,body);details.addEventListener('toggle',()=>workpaperTreeOpen.set(key,details.open));groups.appendChild(details);};
-    addGroup('statements','صورت‌های مالی A-70 تا A-73',statements,true);addGroup('accounts','کاربرگ حساب‌های کل',accounts,accounts.some(pair=>pair.querySelector('[aria-current="page"]')));addGroup('fixed','تحلیل دارایی ثابت',fixed,fixed.some(pair=>pair.querySelector('[aria-current="page"]')));addGroup('other','سایر کاربرگ‌های موجود',other,other.some(pair=>pair.querySelector('[aria-current="page"]')));
-    side.querySelector('[data-audit-mw-search]').value=workpaperTreeQuery;
-    const normalizeTreeSearch=value=>String(value).toLocaleLowerCase().replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
-    side.querySelector('[data-audit-mw-search]').oninput=event=>{workpaperTreeQuery=event.target.value.trim().toLocaleLowerCase();const q=normalizeTreeSearch(workpaperTreeQuery);side.querySelectorAll('[data-audit-tree-pair]').forEach(pair=>{const match=!q||normalizeTreeSearch(pair.textContent).includes(q);pair.hidden=!match;if(q&&match)pair.closest('details')?.setAttribute('open','');});side.querySelectorAll('.audit-mw-tree-section').forEach(section=>{if(q)section.open=[...section.querySelectorAll('[data-audit-tree-pair]')].some(pair=>!pair.hidden);});};
-    const previousSearch=workpaperTreeQuery;if(previousSearch)side.querySelector('[data-audit-mw-search]').dispatchEvent(new Event('input',{bubbles:true}));
-    const content=document.createElement('div');content.className='audit-mw-content';
-    layout.append(side,content);host.replaceChildren(layout);
-    for(const child of saved){if(child===navWrap||child===hiddenWrap)side.appendChild(child);else content.appendChild(child);}
-    navWrap.classList.add('audit-mw-tree-nav');nav.classList.add('audit-mw-tree-list');nav.setAttribute('aria-label','کاربرگ‌های موجود در پرونده');
-    navWrap.querySelectorAll('.mw-nav-arrow').forEach(button=>button.hidden=true);
-    const empty=side.querySelector('.audit-mw-tree-empty');if(!pairs.length){const note=document.createElement('p');note.className='audit-mw-tree-empty';note.textContent='کاربرگ واقعی برای نمایش پیدا نشد.';side.appendChild(note);}
+    navWrap.classList.remove('audit-mw-tree-nav');
+    nav.classList.remove('audit-mw-tree-list');
+    nav.setAttribute('aria-label','انتخاب کاربرگ؛ نوار افقی قابل پیمایش');
+    navWrap.querySelectorAll('.mw-nav-arrow').forEach(button=>button.hidden=false);
   }
   function observeWorkpaper(){
     const host=$('mainWorkpaperModule');if(!host||host.__auditTreeObserver)return;

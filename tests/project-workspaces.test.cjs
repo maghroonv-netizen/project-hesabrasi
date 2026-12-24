@@ -374,15 +374,15 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab=>tab.dataset.auditTab==='mainWorkpaper')?.querySelector('[data-audit-open-tab]')?.click();
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the active module can be restored after visiting Excel upload');
   await wait(100);
-  const tree = w.document.querySelector('.audit-mw-tree');
-  assert.ok(tree, 'the searchable workpaper tree is mounted after the real module workflow');
-  assert.ok(tree.textContent.includes('صورت‌های مالی A-70 تا A-73'));
-  assert.ok(tree.querySelector('[data-audit-mw-search]'));
-  const search = tree.querySelector('[data-audit-mw-search]');
-  search.value = '110';
-  search.dispatchEvent(new w.Event('input', { bubbles: true }));
-  assert.ok([...tree.querySelectorAll('[data-audit-tree-pair]')].some(pair => !pair.hidden && pair.textContent.includes('موجودی نقد')),
-    'the tree filters the actual existing general-ledger workpapers using Latin digits');
+  const sheetPreview=w.document.querySelector('#mainWorkpaperModule #mwPreview'),sheetNav=w.document.querySelector('#mainWorkpaperModule .mw-nav-wrap');
+  assert.ok(sheetPreview&&sheetNav,'the main-workpaper selector is mounted with the rendered preview');
+  assert.ok(sheetPreview.compareDocumentPosition(sheetNav)&w.Node.DOCUMENT_POSITION_FOLLOWING,'the horizontal selector is placed immediately after the preview');
+  const horizontalNav=sheetNav.querySelector('.mw-nav');
+  assert.equal(horizontalNav.getAttribute('aria-label'),'انتخاب کاربرگ؛ نوار افقی قابل پیمایش');
+  assert.ok(horizontalNav.querySelectorAll('[data-mw-view]').length>=6,'financial statements and ledger workpapers appear as selectable rail items');
+  assert.equal(sheetNav.querySelector('[data-mw-scroll="left"]').hidden,false,'the left scroll control remains visible');
+  assert.equal(sheetNav.querySelector('[data-mw-scroll="right"]').hidden,false,'the right scroll control remains visible');
+  assert.equal(w.document.querySelector('.audit-mw-tree'),null,'workpaper selection is no longer moved into a separate vertical tree');
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
