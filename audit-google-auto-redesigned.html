@@ -1794,20 +1794,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sample-print-controls{display:inline-flex;align-items:center;gap:7px;font-size:13px}
 .sample-print-controls select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px}
 .sample-page-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:bold;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink);border:1px solid var(--line)}
-.sample-preview-pagination{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px auto 18px;padding:10px 12px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 2px 8px #102b2910}
+.sample-preview-pagination{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px auto 18px;padding:8px 10px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 2px 8px #102b2910}.sample-preview-pagination[hidden],.sample-account-rail[hidden]{display:none!important}
 .sample-preview-pagination button{min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .sample-preview-pagination button:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
 .sample-preview-pagination button:disabled{opacity:.45;cursor:not-allowed}
 .sample-preview-page-status{min-width:112px;text-align:center;font-weight:800;color:var(--ink)}
-.sample-account-rail{display:flex;align-items:stretch;gap:5px;margin:10px 0 2px;padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.sample-account-rail{display:flex;align-items:center;gap:4px;height:40px;min-height:40px;box-sizing:border-box;margin:7px 0 2px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .sample-account-tabs-window{flex:1 1 auto;min-width:0;overflow:hidden}
-.sample-account-rail .tabs{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overscroll-behavior-inline:contain;padding:1px 2px 4px;scrollbar-width:thin;direction:rtl;-webkit-overflow-scrolling:touch}
-.sample-account-rail .tabs button{flex:0 0 auto;max-width:min(230px,68vw);min-height:34px;padding:5px 12px;white-space:nowrap}
-.sample-account-scroll{flex:0 0 34px;min-width:34px;min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--accent);font:700 22px/1 sans-serif;cursor:pointer}
+.sample-account-rail .tabs{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;overflow-x:auto;overscroll-behavior-inline:contain;margin:0;padding:0 1px;scrollbar-width:thin;direction:rtl;-webkit-overflow-scrolling:touch}
+.sample-account-tab{display:flex;align-items:center;gap:2px;flex:0 0 auto;height:30px}.sample-account-rail .tabs button[data-tab]{flex:0 0 auto;max-width:min(210px,66vw);min-height:28px;padding:3px 9px;border-radius:7px;font-size:.78rem;white-space:nowrap}.sample-account-rail .tabs button[data-account-remove]{flex:0 0 23px;width:23px;min-width:23px;min-height:23px;height:23px;padding:0;border-radius:50%;color:var(--bad);font:700 15px/1 sans-serif}
+.sample-account-scroll{display:grid;place-items:center;flex:0 0 27px;width:27px;min-width:27px;height:27px;min-height:27px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);font:700 17px/1 sans-serif;cursor:pointer}
 .sample-account-scroll:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
 .sample-column-reset-btn{min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}
 .sample-column-reset-btn:hover{border-color:var(--accent);color:var(--accent)}
-@media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:0;padding:4px}.sample-account-scroll{flex-basis:30px;min-width:30px;min-height:32px}.sample-account-rail .tabs button{max-width:min(190px,62vw)}}
+@media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:0;padding:3px 4px}.sample-account-scroll{flex-basis:25px;width:25px;min-width:25px;height:25px;min-height:25px}.sample-account-rail .tabs button[data-tab]{max-width:min(170px,58vw)}}
 .sampling-template .col-resize-handle{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:8px;height:18px;cursor:col-resize;z-index:6;touch-action:none;user-select:none}
 .sampling-template .col-resize-handle::after{content:"";position:absolute;left:3px;top:2px;bottom:2px;width:1px;border-radius:2px;background:#0070c060;transition:background .12s,width .12s}
 .sampling-template .col-resize-handle:hover::after,.sampling-template .col-resize-handle.is-active::after{left:2.5px;width:2px;background:#0070c0}
@@ -3785,22 +3785,6 @@ function removeWorksheetAccount(idx){
   if(m&&m.classList.contains('open'))renderModalTable();
 }
 
-function renderWorksheetAccountsChips(){
-  const host = document.getElementById('wsAccountsArea');
-  if(!host) return;
-  if(!WORKSHEET_ACCOUNTS.length){
-    host.replaceChildren();
-    return;
-  }
-  host.innerHTML = `<div class="sample-selected-chip-row">`+
-    WORKSHEET_ACCOUNTS.map((w,i)=>
-      `<span class="restore-chip">${w.pathLabel}<button class="restore-btn ws-remove-btn" data-idx="${i}" style="background:var(--bad);">حذف</button></span>`
-    ).join('') + `</div>`;
-  host.querySelectorAll('.ws-remove-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>removeWorksheetAccount(Number(btn.dataset.idx)));
-  });
-}
-
 function comboAgg(levelIdx){
   let filtered = ACCOUNT_ROWS;
   for(let i=0;i<levelIdx;i++){
@@ -4460,7 +4444,6 @@ function renderOutputStep(){
       <div class="sample-workbench-copy"><span class="sample-workbench-kicker">فضای کار نمونه‌گیری</span><h1>حساب‌ها و پیش‌نمایش نمونه</h1><p>حساب‌ها را همین‌جا اضافه یا حذف کنید؛ تنظیمات و پیش‌نمایش کاربرگ نیز در همین مرحله به‌روز می‌شود.</p></div>
       <div id="levelsHost" class="sample-picker-launch"><button type="button" class="confirm" id="sampleOpenPicker">${hasAccounts?'افزودن حساب':'انتخاب حساب'}</button></div>
     </header>
-    <div id="wsAccountsArea" class="sample-selected-accounts"></div>
     <section class="sample-output-settings" id="sampleOutputSettings">
     <h2>تنظیم و اعمال نمونه‌گیری</h2>
     <div class="setrow sample-settings-row">
@@ -4476,13 +4459,13 @@ function renderOutputStep(){
       <div id="staleBox"></div>
       ${hasAccounts?'':sampleEmptyPreviewHTML()}
       <div id="sheetViews"></div>
-      <div class="sample-account-rail no-print" id="sampleAccountRail" ${hasAccounts?'':'hidden'}><button type="button" class="sample-account-scroll" data-account-scroll="right" aria-label="دیدن حساب‌های سمت راست" title="پیمایش به راست">›</button><div class="sample-account-tabs-window"><div class="tabs" id="sheetTabs" aria-label="حساب‌های نمونه"></div></div><button type="button" class="sample-account-scroll" data-account-scroll="left" aria-label="دیدن حساب‌های سمت چپ" title="پیمایش به چپ">‹</button></div>
+      <div class="sample-account-rail no-print" id="sampleAccountRail" ${hasAccounts?'':'hidden'}><button type="button" class="sample-account-scroll" data-account-scroll="right" aria-label="پیمایش فهرست حساب‌ها به راست" title="حساب‌های سمت راست">›</button><div class="sample-account-tabs-window"><div class="tabs" id="sheetTabs" aria-label="حساب‌های انتخاب‌شده"></div></div><button type="button" class="sample-account-scroll" data-account-scroll="left" aria-label="پیمایش فهرست حساب‌ها به چپ" title="حساب‌های سمت چپ">‹</button></div>
+      <nav class="sample-preview-pagination no-print" id="samplePreviewPagination" data-sample-pagination="0" aria-label="پیمایش صفحه‌های کاربرگ" ${hasAccounts?'':'hidden'}><button type="button" data-preview-page="first" title="رفتن به اولین صفحه" disabled>« اولین</button><button type="button" data-preview-page="prev" title="رفتن به صفحه قبل" disabled>صفحه قبل</button><span class="sample-preview-page-status" data-preview-page-status>در حال آماده‌سازی…</span><button type="button" data-preview-page="next" title="رفتن به صفحه بعد" disabled>صفحه بعد</button><button type="button" data-preview-page="last" title="رفتن به آخرین صفحه" disabled>آخرین »</button></nav>
     </div></section>
   </div>
   <div class="modal-overlay sample-ledger-overlay" id="sampleLedgerModal" role="dialog" aria-modal="true" aria-labelledby="sampleLedgerTitle">
     <div class="modal-box sample-ledger-modal"><div class="modal-head"><b id="sampleLedgerTitle">انتخاب دستی اسناد از گردش حساب</b><button type="button" class="modal-close app-dialog-close" id="sampleLedgerClose" aria-label="بستن">×</button></div><div class="sample-ledger-body" id="sampleLedgerBody"></div></div>
   </div>`;
-  renderWorksheetAccountsChips();
   area.querySelector('#sampleOpenPicker').addEventListener('click',()=>{SELECTED_BY_LEVEL=ACCOUNT_LEVELS.map(()=>null);openAcctModal(0);});
   area.querySelectorAll('[data-account-scroll]').forEach(button=>button.addEventListener('click',()=>{const tabs=area.querySelector('#sheetTabs');if(!tabs)return;const rail=tabs.parentElement,dir=button.dataset.accountScroll,items=[...tabs.querySelectorAll('[data-tab]')],rr=rail.getBoundingClientRect();const target=dir==='right'?items.find(item=>item.getBoundingClientRect().right>rr.right+1):[...items].reverse().find(item=>item.getBoundingClientRect().left<rr.left-1);if(target?.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});else tabs.scrollBy({left:(dir==='right'?1:-1)*Math.max(120,tabs.clientWidth*.75),behavior:'smooth'});}));
   const settings=area.querySelector('#sampleOutputSettings');
@@ -4536,11 +4519,12 @@ function drawSheets(preserveScroll){
 
   if(ACTIVE_SHEET>=SHEET_OUT.length) ACTIVE_SHEET=0;
   SHEET_OUT.forEach(item=>{item.previewPages=null;item.previewPageIndex=0;item.previewPageCount=0;item.previewPageTruncated=false;});
-  const tabs=document.getElementById('sheetTabs');
-  if(!tabs) return;
+  const tabs=document.getElementById('sheetTabs'),views=document.getElementById('sheetViews'),pageNav=document.getElementById('samplePreviewPagination');
+  if(!tabs||!views||!pageNav)return;
+  if(!SHEET_OUT.length){tabs.replaceChildren();views.replaceChildren();pageNav.hidden=true;return;}
   tabs.innerHTML=SHEET_OUT.map((x,k)=>
-    `<button class="${k===ACTIVE_SHEET?'active':''}" data-tab="${k}" title="${x.w.pathLabel}">${accLabel(x.w)}</button>`).join('');
-  document.getElementById('sheetViews').innerHTML=SHEET_OUT.map((x,k)=>
+    `<span class="sample-account-tab"><button type="button" class="${k===ACTIVE_SHEET?'active':''}" data-tab="${k}" title="${esc(x.w.pathLabel)}">${esc(accLabel(x.w))}</button><button type="button" data-account-remove="${k}" aria-label="حذف حساب ${esc(accLabel(x.w))}" title="حذف حساب">×</button></span>`).join('');
+  views.innerHTML=SHEET_OUT.map((x,k)=>
     `<div class="sheetwrap ${k===ACTIVE_SHEET?'':'hide'}" data-view="${k}" data-raw-preview="${x.rawPreview?'1':'0'}">
       <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}${x.w?._manualCols?.[SHEET_CFG.orientation]?`<button type="button" class="sample-column-reset-btn" data-sample-columns-reset="${k}" title="بازگشت عرض ستون‌ها به تنظیم خودکار بر اساس محتوا">بازگشت به پیش‌فرض</button>`:''}</div>
       ${x.rawPreview?`<div class="raw-preview-banner no-print">${x.rawRows?.length>SAMPLE_RAW_PREVIEW_LIMIT?`برای روان ماندن برنامه، پیش‌نمایش خام تا حدود ${faNum(SAMPLE_RAW_PREVIEW_PAGE_LIMIT)} صفحه (حداکثر ${faNum(SAMPLE_RAW_PREVIEW_LIMIT)} رویداد نخست) نشان داده می‌شود؛ جامعه کامل هنگام اعمال نمونه‌گیری استفاده خواهد شد.`:'همه رویدادهای جاری حساب نمایش داده شده‌اند؛ هنوز نمونه‌گیری اعمال نشده است.'}</div>`:''}
@@ -4549,18 +4533,12 @@ function drawSheets(preserveScroll){
       ${samplePopulationHTML(x)}
       ${x.rawPreview?'':printHint()}
       <div class="scrollx" data-sheet-canvas="${k}">${k===ACTIVE_SHEET?sheetHTML(x.w,x.sel,x.excludedRows):''}</div>
-      <nav class="sample-preview-pagination no-print" data-sample-pagination="${k}" aria-label="پیمایش صفحه‌های کاربرگ">
-        <button type="button" data-preview-page="first" title="رفتن به اولین صفحه" disabled>« اولین</button>
-        <button type="button" data-preview-page="prev" title="رفتن به صفحه قبل" disabled>صفحه قبل</button>
-        <span class="sample-preview-page-status" data-preview-page-status>در حال آماده‌سازی…</span>
-        <button type="button" data-preview-page="next" title="رفتن به صفحه بعد" disabled>صفحه بعد</button>
-        <button type="button" data-preview-page="last" title="رفتن به آخرین صفحه" disabled>آخرین »</button>
-      </nav>
     </div>`).join('');
   document.querySelectorAll('.sheetwrap').forEach(v=>{const item=SHEET_OUT[Number(v.dataset.view)];if(item)bindRowSizePanel(v.querySelector('[data-row-size-panel]'),item.w,()=>drawSheets(true));});
   document.querySelectorAll('select[data-sample-orientation]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.orientation=el.value;drawSheets(true);}));
   document.querySelectorAll('select[data-sample-density]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.density=el.value;drawSheets(true);}));
   document.querySelectorAll('[data-sample-columns-reset]').forEach(button=>button.addEventListener('click',()=>sampleResetWorksheetColumns(Number(button.dataset.sampleColumnsReset))));
+  tabs.querySelectorAll('[data-account-remove]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();removeWorksheetAccount(Number(button.dataset.accountRemove));}));
   document.querySelectorAll('[data-preview-page]').forEach(button=>button.addEventListener('click',()=>{
     const view=Number(button.closest('[data-sample-pagination]')?.dataset.samplePagination),item=SHEET_OUT[view],pages=item?.previewPages||[];if(!item||!pages.length)return;
     const current=Math.max(0,Math.min(pages.length-1,Number(item.previewPageIndex)||0));
@@ -4586,6 +4564,7 @@ function drawSheets(preserveScroll){
         else{shrinkDesc(v);sampleFitNumbers(v);sampleUniformRows(v.querySelector('.sampling-template'));}
       }
     });
+    sampleUpdatePreviewPager(document.querySelector('.sheetwrap:not(.hide)'),SHEET_OUT[ACTIVE_SHEET]);
   }));
   document.querySelectorAll('.sheetwrap .print-btn').forEach(b=>b.addEventListener('click',()=>printSheet(b.closest('.sheetwrap'))));
   document.querySelectorAll('[data-open-sample-ledger]').forEach(button=>button.addEventListener('click',()=>{
@@ -8553,7 +8532,8 @@ function sampleTemplatePreparePrint(host,opts){
  return pages;
 }
 function sampleUpdatePreviewPager(viewEl,item){
- const nav=viewEl?.querySelector('.sample-preview-pagination');if(!nav)return;
+ const nav=document.getElementById('samplePreviewPagination');if(!nav||!viewEl)return;
+ nav.dataset.samplePagination=String(viewEl.dataset.view??ACTIVE_SHEET);
  const pages=item?.previewPages||[],current=Math.max(0,Math.min(pages.length-1,Number(item?.previewPageIndex)||0)),status=nav.querySelector('[data-preview-page-status]');
  if(status)status.textContent=pages.length?`صفحه ${faNum(current+1)} از ${faNum(pages.length)}`:'در حال آماده‌سازی صفحه نخست…';
  nav.querySelectorAll('[data-preview-page]').forEach(button=>{

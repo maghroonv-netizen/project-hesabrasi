@@ -551,7 +551,7 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.ok(!w.eval("MODULE_STEPS.sample.some(step=>step.n==='5')"));
   assert.equal(w.document.querySelectorAll('#levelsHost .level-box').length, 0, 'sampling no longer presents fixed account-level boxes');
   assert.equal(w.document.querySelector('#levelsHost').children.length, 1, 'before opening the picker, sampling shows only the account-selection button in its action area');
-  assert.equal(w.document.querySelector('#wsAccountsArea').textContent.trim(), '');
+  assert.equal(w.document.querySelector('#wsAccountsArea'), null, 'selected accounts are not duplicated above the preview');
   assert.ok(w.document.querySelector('#outputArea .sample-workbench-card'), 'account selection and preview are combined in one sampling workbench');
   assert.equal(w.document.querySelector('#outputArea .sample-empty-state'), null, 'the former blank/empty screen is removed');
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'sampling settings remain visible before an account is selected');
