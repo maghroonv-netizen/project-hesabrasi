@@ -3858,10 +3858,10 @@ function openAcctModal(levelIdx,mode='sample'){
   document.getElementById('modalTitle').textContent = 'تراز حساب‌ها — برای ورود به زیرحساب دابل‌کلیک کنید';
   document.getElementById('bankModalSelectAll').hidden=mode!=='bank-cutoff';document.getElementById('bankModalClearAll').hidden=mode!=='bank-cutoff';document.getElementById('bankModalFooter').hidden=mode!=='bank-cutoff';
   renderModalTable();
-  document.getElementById('acctModal').classList.add('open');
+  const modal=document.getElementById('acctModal');modal.hidden=false;modal.setAttribute('aria-hidden','false');modal.classList.add('open');
 }
 function closeAcctModal(){
-  document.getElementById('acctModal').classList.remove('open');
+  const modal=document.getElementById('acctModal');if(!modal)return;modal.classList.remove('open');modal.hidden=true;modal.setAttribute('aria-hidden','true');
 }
 
 // مانده پایان سال = مانده ابتدای سال + گردش بدهکار − گردش بستانکار
