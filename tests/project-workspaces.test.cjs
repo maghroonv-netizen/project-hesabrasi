@@ -502,6 +502,9 @@ test('manual sampling selection chooses a whole voucher and sample columns fit t
   for(const vector of [widths.short,widths.long])assert.ok(Math.abs(vector.reduce((a,b)=>a+b,0)-widths.m.table)<0.01,'automatic widths fit the printable table exactly');
   assert.match(html,/data-col-resize=/);
   assert.doesNotMatch(html,/col-resize-guide|col-resize-tooltip|sampleColumnToolsHTML/);
+  assert.match(html,/data-sample-columns-reset=/,'a dedicated reset-width button is available when manual sizing is active');
+  const resetResult=w.eval(`(()=>{SHEET_OUT=[{w:{_manualCols:{landscape:[10]}}}];SHEET_CFG.orientation='landscape';let redraws=0;drawSheets=()=>redraws++;sampleResetWorksheetColumns(0);return {manual:SHEET_OUT[0].w._manualCols,redraws};})()`);
+  assert.deepEqual(JSON.parse(JSON.stringify(resetResult)),{manual:{},redraws:1},'reset removes the manual override and restores automatic sizing');
   assert.match(html,/گردش حساب و انتخاب دستی اسناد/);
 });
 

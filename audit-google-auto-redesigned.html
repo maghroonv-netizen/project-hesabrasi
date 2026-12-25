@@ -1799,11 +1799,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sample-preview-pagination button:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
 .sample-preview-pagination button:disabled{opacity:.45;cursor:not-allowed}
 .sample-preview-page-status{min-width:112px;text-align:center;font-weight:800;color:var(--ink)}
-.sample-account-rail{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.sample-account-rail-label{display:block;margin-bottom:9px;font-weight:800;color:var(--ink)}
-.sample-account-rail .tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 7px}
-.sample-account-rail .tabs button{flex:0 0 auto;max-width:min(260px,75vw);white-space:nowrap}
-@media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:-4px;padding:10px}}
+.sample-account-rail{display:flex;align-items:stretch;gap:5px;margin:10px 0 2px;padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.sample-account-tabs-window{flex:1 1 auto;min-width:0;overflow:hidden}
+.sample-account-rail .tabs{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overscroll-behavior-inline:contain;padding:1px 2px 4px;scrollbar-width:thin;direction:rtl;-webkit-overflow-scrolling:touch}
+.sample-account-rail .tabs button{flex:0 0 auto;max-width:min(230px,68vw);min-height:34px;padding:5px 12px;white-space:nowrap}
+.sample-account-scroll{flex:0 0 34px;min-width:34px;min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--accent);font:700 22px/1 sans-serif;cursor:pointer}
+.sample-account-scroll:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.sample-column-reset-btn{min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}
+.sample-column-reset-btn:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:0;padding:4px}.sample-account-scroll{flex-basis:30px;min-width:30px;min-height:32px}.sample-account-rail .tabs button{max-width:min(190px,62vw)}}
 .sampling-template .col-resize-handle{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:8px;height:18px;cursor:col-resize;z-index:6;touch-action:none;user-select:none}
 .sampling-template .col-resize-handle::after{content:"";position:absolute;left:3px;top:2px;bottom:2px;width:1px;border-radius:2px;background:#0070c060;transition:background .12s,width .12s}
 .sampling-template .col-resize-handle:hover::after,.sampling-template .col-resize-handle.is-active::after{left:2.5px;width:2px;background:#0070c0}
@@ -2029,16 +2033,16 @@ body.meta-stage-active .wrap{display:none!important;}
 .sample-picker-launch,.account-tree-launch{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:12px 0;padding:12px 0;border-block:1px solid var(--line);}
 #sampleOpenPicker,#anaOpenAccountPicker{min-height:42px;}
 /* Unified sampling workbench: choose accounts and review samples in one continuous step. */
-.sample-workbench-card{overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));box-shadow:0 14px 36px #102a3510}
-.sample-workbench-head{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:-2px 0 16px;padding:4px 0 18px;border-bottom:1px solid var(--line)}
+.sample-workbench-card{overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));box-shadow:0 5px 16px #102a350a}
+.sample-workbench-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px 0 10px;padding:2px 0 10px;border-bottom:1px solid var(--line)}
 .sample-workbench-copy{min-width:0}.sample-workbench-kicker{display:inline-block;margin-bottom:3px;color:var(--accent);font-size:.82rem;font-weight:800;letter-spacing:.02em}
-.sample-workbench-copy h1{margin:0;font-size:clamp(1.35rem,2.2vw,1.85rem);line-height:1.35}.sample-workbench-copy p{max-width:720px;margin:6px 0 0;color:var(--muted);font-size:.92rem;line-height:1.8}
-.sample-workbench-head .sample-picker-launch{flex:none;margin:0;padding:0;border:0}.sample-workbench-head #sampleOpenPicker{min-height:46px;padding:9px 20px;white-space:nowrap;box-shadow:0 5px 15px color-mix(in srgb,var(--accent) 20%,transparent)}
-.sample-selected-accounts:empty{display:none}.sample-selected-accounts>div{margin:0 0 16px!important;padding:0 0 14px!important;border-top:0!important;border-bottom:1px solid var(--line)}.sample-selected-accounts b{display:block;margin-bottom:7px;color:var(--ink);font-size:.95rem}
-.sample-selected-accounts .restore-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:3px 5px 3px 0;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.86rem}
+.sample-workbench-copy h1{margin:0;font-size:clamp(1.12rem,1.8vw,1.45rem);line-height:1.35}.sample-workbench-copy p{max-width:680px;margin:3px 0 0;color:var(--muted);font-size:.82rem;line-height:1.6}
+.sample-workbench-head .sample-picker-launch{flex:none;margin:0;padding:0;border:0}.sample-workbench-head #sampleOpenPicker{min-height:38px;padding:6px 14px;white-space:nowrap;box-shadow:none}
+.sample-selected-accounts:empty{display:none}.sample-selected-accounts>div{margin:0 0 8px!important;padding:0 0 8px!important;border-top:0!important;border-bottom:1px solid var(--line)}.sample-selected-chip-row{display:flex;flex-wrap:wrap;gap:4px}
+.sample-selected-accounts .restore-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:0;padding:3px 7px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.78rem}
 .sample-selected-accounts .restore-btn{min-height:27px;padding:2px 8px!important;border-radius:999px!important;font-size:.78rem}
-.sample-output-settings{padding:2px 0 0}.sample-output-settings>h2,.sample-preview-heading h2{margin:0 0 12px;font-size:1.12rem}.sample-output-settings .sample-settings-row{padding:14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 75%,var(--bg))}
-.sample-preview-section{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.sample-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.sample-preview-heading h2{margin-bottom:2px}.sample-preview-heading .sub{margin:0;color:var(--muted)}.sample-live-badge{flex:none;padding:5px 10px;border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--ok-bg) 72%,var(--panel));color:var(--ok);font-size:.8rem;font-weight:700}
+.sample-output-settings{padding:0}.sample-output-settings>h2,.sample-preview-heading h2{margin:0 0 7px;font-size:1rem}.sample-output-settings .sample-settings-row{padding:9px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 75%,var(--bg))}
+.sample-preview-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sample-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.sample-preview-heading h2{margin:0}.sample-preview-heading .sub{margin:0;color:var(--muted)}.sample-live-badge{flex:none;padding:3px 8px;border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--ok-bg) 72%,var(--panel));color:var(--ok);font-size:.8rem;font-weight:700}
 .sample-no-account-preview{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 3%,var(--panel))}.sample-demo-caption{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px;color:var(--muted);font-size:.86rem}.sample-demo-caption b{color:var(--ink);font-size:.94rem}.sample-demo-paper-scroll{max-width:100%;max-height:420px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:9px;background:#e8edeb}.sample-no-account-preview .sheet{margin:0 auto 10px!important;box-shadow:0 3px 12px #10252618!important}@media(max-width:680px){.sample-no-account-preview{padding:8px}.sample-demo-paper-scroll{max-height:340px;padding:7px}.sample-demo-caption{display:grid;gap:3px}}.sample-empty-state{display:flex;align-items:center;gap:16px;min-height:104px;padding:18px;border:1px dashed color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--panel))}.sample-empty-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);font-size:28px;line-height:1}.sample-empty-state strong{font-size:1rem}.sample-empty-state p{margin:3px 0 0;color:var(--muted);line-height:1.75}
 @media(max-width:680px){.sample-workbench-card{padding:16px!important}.sample-workbench-head{align-items:stretch;flex-direction:column;gap:12px}.sample-workbench-head .sample-picker-launch{align-items:stretch}.sample-workbench-head #sampleOpenPicker{width:100%}.sample-preview-heading{align-items:flex-start}.sample-live-badge{font-size:.72rem}.sample-empty-state{align-items:flex-start;padding:14px}.sample-settings-row{padding:10px!important}}
 .ana-picker-path{padding:8px 20px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);}
@@ -2104,14 +2108,14 @@ body.meta-stage-active .wrap{display:none!important;}
 }
 /* ===== FLAT-LAYOUT-END ===== */
 /* تنظیمات نمونه‌گیری فشرده کنار پیش‌نمایش */
-.sample-settings-row{align-items:end;margin:10px 0 0;}
-.sample-settings-row .fld{flex:1 1 190px;min-width:150px;}
-.sample-output-settings.card{padding:16px 20px;}
-.sample-output-settings .btnrow{margin-top:12px;padding-top:10px;}
+.sample-settings-row{align-items:end;gap:8px;margin:6px 0 0;}
+.sample-settings-row .fld{flex:1 1 155px;min-width:125px;}
+.sample-output-settings.card{padding:10px 12px;}
+.sample-output-settings .btnrow{margin-top:7px;padding-top:5px;}
 .sheet-sampling-edit{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);}
 .sheet-sampling-edit label{display:flex;align-items:center;gap:8px;flex:0 1 310px;font-size:.82rem;font-weight:600;}
 .sheet-sampling-edit input{max-width:170px;min-width:100px;}
-@media(max-width:700px){.sample-output-settings.card{padding:14px;}.sheet-sampling-edit label{flex:1 1 100%;justify-content:space-between;}.sheet-sampling-edit input{max-width:55%;}}
+@media(max-width:700px){.sample-output-settings.card{padding:9px;}.sheet-sampling-edit label{flex:1 1 100%;justify-content:space-between;}.sheet-sampling-edit input{max-width:55%;}}
 .raw-preview-banner{padding:9px 12px;margin:0 0 10px;border-inline-start:3px solid var(--accent);background:var(--bg);color:var(--muted);font-size:.82rem;}
 .raw-preview-tag{padding:6px 10px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-size:.8rem;font-weight:700;}
 .sample-output-error{margin:0 0 10px;}
@@ -2459,9 +2463,7 @@ body.meta-stage-active .wrap{display:none!important;}
 .audit-busy-spinner{display:block;width:46px;height:46px;margin:0 auto 11px;border:4px solid #d9e9e6;border-top-color:#18796e;border-inline-start-color:#18796e;border-radius:50%;animation:audit-busy-spin .78s linear infinite}
 .audit-busy-progress-wrap{margin-top:17px}.audit-busy-progress-wrap[hidden]{display:none}
 .audit-busy-progress-track{position:relative;height:13px;overflow:hidden;border-radius:99px;background:#e5efed;border:1px solid #d3e3e0}
-.audit-busy-progress-track:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#48a897,#126d64);opacity:.28;transform:scaleX(.03);transform-origin:right;animation:audit-busy-estimated var(--audit-busy-estimate,2.2s) linear forwards}
 .audit-busy-progress-fill{position:relative;z-index:1;height:100%;width:0;margin-inline-start:auto;border-radius:inherit;background:linear-gradient(90deg,#48a897,#126d64);transition:width .24s ease}
-.audit-busy-overlay.is-done .audit-busy-progress-track:before{animation:none;transform:scaleX(1)}
 .audit-busy-progress-line{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:#3b625d;font-size:.78rem}
 .audit-busy-overlay.is-done .audit-busy-spinner{animation:none;border-color:#2a8a70}
 .audit-busy-overlay.is-done .audit-busy-spinner:after{content:'✓';display:grid;place-items:center;height:100%;font-size:25px;color:#23755f}
@@ -2470,7 +2472,6 @@ body.meta-stage-active .wrap{display:none!important;}
 :root[data-theme="dark"] .audit-busy-detail,:root[data-theme="dark"] .audit-busy-progress-line{color:#b7d1cb}
 :root[data-theme="dark"] .audit-busy-progress-track{background:#253b36;border-color:#47625c}
 @keyframes audit-busy-spin{to{transform:rotate(360deg)}}
-@keyframes audit-busy-estimated{to{transform:scaleX(.9)}}
 @media(prefers-reduced-motion:reduce){.audit-busy-overlay,.audit-busy-progress-fill{transition:none}.audit-busy-spinner{animation-duration:2s}}
 </style>
 </head>
@@ -2619,7 +2620,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 </script>
 
 <script>
-let AUDIT_BUSY_SEQ=0,AUDIT_BUSY_TIMER=0,AUDIT_BUSY_DELAY_TIMER=0,AUDIT_BUSY_STARTED=0,AUDIT_BUSY_ESTIMATE=0,AUDIT_BUSY_PROGRESS=0,AUDIT_BUSY_TOKEN=0,AUDIT_BUSY_PENDING=null,AUDIT_BUSY_DETAIL='';
+let AUDIT_BUSY_SEQ=0,AUDIT_BUSY_DELAY_TIMER=0,AUDIT_BUSY_PROGRESS=0,AUDIT_BUSY_TOKEN=0,AUDIT_BUSY_PENDING=null,AUDIT_BUSY_DETAIL='';
 function auditBusyText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function auditBusyNode(){
   let overlay=document.getElementById('auditBusyOverlay');
@@ -2627,36 +2628,35 @@ function auditBusyNode(){
   return overlay;
 }
 function auditBusyRenderProgress(percent,detail){
-  const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
   const p=Math.max(0,Math.min(100,Number(percent)||0));AUDIT_BUSY_PROGRESS=p;
-  const fill=overlay.querySelector('.audit-busy-progress-fill'),pct=overlay.querySelector('[data-busy-percent]'),left=overlay.querySelector('[data-busy-left]'),copy=overlay.querySelector('.audit-busy-detail'),track=overlay.querySelector('.audit-busy-progress-track');
-  if(fill)fill.style.width=AUDIT_BUSY_PROGRESS+'%';if(track){track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(AUDIT_BUSY_PROGRESS)));}if(pct)pct.textContent=Math.round(AUDIT_BUSY_PROGRESS).toLocaleString('fa-IR')+'٪';if(detail&&copy)copy.textContent=detail;
-  if(left){const remain=Math.max(0,AUDIT_BUSY_ESTIMATE-(performance.now()-AUDIT_BUSY_STARTED));left.textContent=AUDIT_BUSY_PROGRESS>=99?'پایان':'حدود '+Math.ceil(remain/1000).toLocaleString('fa-IR')+' ثانیه باقی‌مانده';}
+  const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
+  const fill=overlay.querySelector('.audit-busy-progress-fill'),pct=overlay.querySelector('[data-busy-percent]'),copy=overlay.querySelector('.audit-busy-detail'),track=overlay.querySelector('.audit-busy-progress-track');
+  if(fill)fill.style.width=p+'%';if(track){track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(p)));}if(pct)pct.textContent=Math.round(p).toLocaleString('fa-IR')+'٪';if(detail&&copy)copy.textContent=detail;
 }
 function auditBusyShow(token){
   const pending=AUDIT_BUSY_PENDING;if(!pending||pending.token!==token||token!==AUDIT_BUSY_TOKEN)return;
-  clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;clearInterval(AUDIT_BUSY_TIMER);AUDIT_BUSY_TIMER=0;
+  clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;
   const {label,options}=pending,overlay=auditBusyNode();
-  overlay.hidden=false;overlay.classList.remove('is-done','has-estimated-progress');overlay.classList.toggle('has-estimated-progress',!!options.progress);overlay.style.setProperty('--audit-busy-estimate',AUDIT_BUSY_ESTIMATE+'ms');overlay.dataset.token=String(token);
-  overlay.innerHTML=`<div class="audit-busy-card"><span class="audit-busy-spinner" aria-hidden="true"></span><b class="audit-busy-title">${auditBusyText(label||'در حال انجام عملیات')}</b><small class="audit-busy-detail">${auditBusyText(AUDIT_BUSY_DETAIL||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.')}</small><div class="audit-busy-progress-wrap" ${options.progress?'':'hidden'}><div class="audit-busy-progress-track"><div class="audit-busy-progress-fill"></div></div><div class="audit-busy-progress-line"><span data-busy-percent>۳٪</span><span data-busy-left>برآورد تقریبی</span></div><small class="audit-busy-progress-note">درصد و زمان باقی‌مانده تقریبی است.</small></div></div>`;
+  overlay.hidden=false;overlay.classList.remove('is-done');overlay.dataset.token=String(token);
+  overlay.innerHTML=`<div class="audit-busy-card"><span class="audit-busy-spinner" aria-hidden="true"></span><b class="audit-busy-title">${auditBusyText(label||'در حال انجام عملیات')}</b><small class="audit-busy-detail">${auditBusyText(AUDIT_BUSY_DETAIL||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.')}</small><div class="audit-busy-progress-wrap" ${options.progress?'':'hidden'}><div class="audit-busy-progress-track"><div class="audit-busy-progress-fill"></div></div><div class="audit-busy-progress-line"><span data-busy-percent>۰٪</span><span>بر اساس داده‌های تکمیل‌شده</span></div></div></div>`;
   requestAnimationFrame(()=>{if(AUDIT_BUSY_TOKEN===token&&!overlay.hidden)overlay.classList.add('is-visible');});
-  if(options.progress){auditBusyRenderProgress(AUDIT_BUSY_PROGRESS,AUDIT_BUSY_DETAIL);AUDIT_BUSY_TIMER=setInterval(()=>{if(AUDIT_BUSY_TOKEN!==token)return;const elapsed=performance.now()-AUDIT_BUSY_STARTED;const projected=Math.min(90,Math.max(AUDIT_BUSY_PROGRESS,3+elapsed/AUDIT_BUSY_ESTIMATE*87));auditBusyRenderProgress(projected);},180);}
+  if(options.progress)auditBusyRenderProgress(AUDIT_BUSY_PROGRESS,AUDIT_BUSY_DETAIL);
 }
 function auditBusyStart(label,options={}){
-  const token=++AUDIT_BUSY_SEQ;AUDIT_BUSY_TOKEN=token;clearInterval(AUDIT_BUSY_TIMER);clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_TIMER=0;AUDIT_BUSY_PROGRESS=options.progress?3:0;AUDIT_BUSY_STARTED=performance.now();AUDIT_BUSY_ESTIMATE=Math.max(900,Number(options.estimateMs)||2200);AUDIT_BUSY_DETAIL=options.detail||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.';
+  const token=++AUDIT_BUSY_SEQ;AUDIT_BUSY_TOKEN=token;clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_PROGRESS=0;AUDIT_BUSY_DETAIL=options.detail||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.';
   const overlay=auditBusyNode(),wasVisible=!overlay.hidden&&overlay.classList.contains('is-visible');
-  overlay.classList.remove('is-done','has-estimated-progress');overlay.innerHTML='';
+  overlay.classList.remove('is-done');overlay.innerHTML='';
   AUDIT_BUSY_PENDING={token,label,options};
   if(wasVisible)auditBusyShow(token);
   else{overlay.classList.remove('is-visible');overlay.hidden=true;AUDIT_BUSY_DELAY_TIMER=setTimeout(()=>auditBusyShow(token),2000);}
   return token;
 }
-function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;if(detail)AUDIT_BUSY_DETAIL=detail;auditBusyRenderProgress(percent,detail);}
+function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;if(detail)AUDIT_BUSY_DETAIL=detail;if(AUDIT_BUSY_PENDING?.options?.progress)auditBusyRenderProgress(percent,detail);else{const copy=document.querySelector('#auditBusyOverlay:not([hidden]) .audit-busy-detail');if(copy&&detail)copy.textContent=detail;}}
 function auditBusyFinish(token,options={}){
-  if(token!==AUDIT_BUSY_TOKEN)return;clearInterval(AUDIT_BUSY_TIMER);clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_TIMER=0;AUDIT_BUSY_DELAY_TIMER=0;AUDIT_BUSY_PENDING=null;
+  if(token!==AUDIT_BUSY_TOKEN)return;const hadRealProgress=!!AUDIT_BUSY_PENDING?.options?.progress;clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;AUDIT_BUSY_PENDING=null;
   const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
   if(options.error){const copy=overlay.querySelector('.audit-busy-detail');if(copy)copy.textContent=options.error;}
-  else{overlay.classList.add('is-done');auditBusyRenderProgress(100,'کار با موفقیت انجام شد.');}
+  else{overlay.classList.add('is-done');if(hadRealProgress)auditBusyRenderProgress(100,'کار با موفقیت انجام شد.');else{const copy=overlay.querySelector('.audit-busy-detail');if(copy)copy.textContent='کار با موفقیت انجام شد.';}}
   const hideDelay=Number.isFinite(options.hideDelay)?Math.max(0,options.hideDelay):options.error?900:380;
   setTimeout(()=>{if(AUDIT_BUSY_TOKEN!==token)return;overlay.classList.remove('is-visible');overlay.hidden=true;overlay.innerHTML='';},hideDelay);
 }
@@ -2841,8 +2841,7 @@ function stepIndex(n){ const L=curSteps(); const i=L.findIndex(s=>s.n===String(n
 let AUDIT_GOTO_BUSY=false;
 function gotoModule(mid, step){
   if(mid!=='home'&&FULL_ROWS.length>1500&&!AUDIT_GOTO_BUSY&&typeof auditBusyRun==='function'){
-    const estimateMs=Math.min(30000,Math.max(1400,1000+FULL_ROWS.length*.018));
-    return auditBusyRun('آماده‌سازی فضای کار',async progress=>{AUDIT_GOTO_BUSY=true;try{progress(8,'در حال آماده‌سازی بخش انتخاب‌شده…');await auditBusyYield();progress(48,'در حال بارگذاری محاسبات و داده‌های پرونده…');gotoModule(mid,step);progress(95,'فضای کار آماده شد.');}finally{AUDIT_GOTO_BUSY=false;}},{progress:true,estimateMs,detail:'محاسبات روی پرونده بزرگ ممکن است کمی زمان ببرد.'}).catch(error=>window.alert(error.message||'بازکردن فضای کار انجام نشد.'));
+    return auditBusyRun('آماده‌سازی فضای کار',async progress=>{AUDIT_GOTO_BUSY=true;try{progress(8,'در حال آماده‌سازی بخش انتخاب‌شده…');await auditBusyYield();progress(48,'در حال بارگذاری محاسبات و داده‌های پرونده…');gotoModule(mid,step);progress(95,'فضای کار آماده شد.');}finally{AUDIT_GOTO_BUSY=false;}},{progress:false,detail:'در حال آماده‌سازی؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'بازکردن فضای کار انجام نشد.'));
   }
   if(mid==='home'){ CUR_MODULE='home'; if(FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';renderModuleHome(); paint(); return; }
   if(ENTRY.phase==='upload'&&FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';
@@ -2857,8 +2856,7 @@ function gotoModule(mid, step){
 let AUDIT_GOTO_STEP_BUSY=false;
 function gotoStep(n){
   if(FULL_ROWS.length>1500&&!AUDIT_GOTO_STEP_BUSY&&typeof auditBusyRun==='function'){
-    const estimateMs=Math.min(30000,Math.max(1200,850+FULL_ROWS.length*.012));
-    return auditBusyRun('آماده‌سازی مرحله انتخاب‌شده',async progress=>{AUDIT_GOTO_STEP_BUSY=true;try{progress(8,'در حال آماده‌سازی داده‌های مرحله…');await auditBusyYield();gotoStep(n);progress(94,'مرحله آماده شد.');}finally{AUDIT_GOTO_STEP_BUSY=false;}},{progress:true,estimateMs,detail:'برای پرونده‌های بزرگ، زمان باقی‌مانده تقریبی است.'}).catch(error=>window.alert(error.message||'بازکردن مرحله انجام نشد.'));
+    return auditBusyRun('آماده‌سازی مرحله انتخاب‌شده',async progress=>{AUDIT_GOTO_STEP_BUSY=true;try{progress(8,'در حال آماده‌سازی داده‌های مرحله…');await auditBusyYield();gotoStep(n);progress(94,'مرحله آماده شد.');}finally{AUDIT_GOTO_STEP_BUSY=false;}},{progress:false,detail:'در حال آماده‌سازی مرحله؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'بازکردن مرحله انجام نشد.'));
   }
   n=String(n);
   // اگر روی صفحه‌ی خانه هستیم و مرحله‌ای عددی خواسته شد، ماژول ۱ فعال می‌شود
@@ -3058,24 +3056,8 @@ function similarity(a,b){
   return score;
 }
 
-function showProgress(pct, label){
-  let bar = document.getElementById('progressBar');
-  if(!bar){
-    const host=(CUR_MODULE==='home' && document.getElementById('homeDrop'))
-      ? document.getElementById('homeDrop') : loadArea;
-    host.insertAdjacentHTML('beforeend', `<div class="card" id="progressCard">
-      <div class="progress-label" id="progressLabel"></div>
-      <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
-    </div>`);
-    bar = document.getElementById('progressBar');
-  }
-  bar.style.width = pct+'%';
-  document.getElementById('progressLabel').textContent = label+' — '+pct.toLocaleString('fa-IR')+'٪';
-}
-function hideProgress(){
-  const card = document.getElementById('progressCard');
-  if(card) card.remove();
-}
+function showProgress(){ /* Generic waiting is handled by the delayed shared spinner, not a local progress chart. */ }
+function hideProgress(){ const card=document.getElementById('progressCard');if(card)card.remove(); }
 
 let auditCurrentImportFile=null;
 function handleFile(file){
@@ -3100,8 +3082,8 @@ function handleFile(file){
   // بارگذاری همیشه به‌عنوان آماده‌سازی داده انجام می‌شود؛ نه ورود خودکار به ماژول نمونه‌گیری.
   CUR_MODULE='home'; CUR_STEP='1'; ENTRY.phase='upload';
   renderModuleHome(); paint();
-  const ticket=++AUDIT_IMPORT_SERIAL,busyEstimate=Math.min(60000,Math.max(2500,1800+(Number(file.size)||0)/18000));
-  const busyToken=auditBusyStart('در حال خواندن و آماده‌سازی فایل اکسل',{progress:true,estimateMs:busyEstimate,detail:'فایل روی همین دستگاه پردازش می‌شود؛ لطفاً پنجره را باز نگه دارید.'});
+  const ticket=++AUDIT_IMPORT_SERIAL;
+  const busyToken=auditBusyStart('در حال خواندن و آماده‌سازی فایل اکسل',{progress:false,detail:'فایل روی همین دستگاه پردازش می‌شود؛ لطفاً پنجره را باز نگه دارید.'});
   showProgress(2, 'در حال خواندن فایل از روی دیسک شما');
   auditReadWorkbookFile(file,(percent,label)=>{if(ticket===AUDIT_IMPORT_SERIAL){showProgress(percent,label);auditBusyUpdate(busyToken,Math.min(62,percent*.66),label);}}).then(wb=>{
     if(ticket!==AUDIT_IMPORT_SERIAL)return;
@@ -3189,8 +3171,8 @@ function showSheetPicker(wb){
 }
 
 function loadSheet(wb, sheetName,busyToken){
-  const sheetHint=wb?.Sheets?.[sheetName],ref=String(sheetHint?.['!fullref']||sheetHint?.['!ref']||''),rowMatch=ref.match(/:\$?[A-Z]+\$?(\d+)$/i),rowEstimate=rowMatch?Number(rowMatch[1]):0;
-  const token=busyToken||auditBusyStart('در حال آماده‌سازی ردیف‌های برگه',{progress:true,estimateMs:Math.min(60000,Math.max(1800,1000+rowEstimate*.035)),detail:'پس از استخراج، نمایش داده‌ها آماده می‌شود.'});
+
+  const token=busyToken||auditBusyStart('در حال آماده‌سازی ردیف‌های برگه',{progress:false,detail:'در حال استخراج ردیف‌ها؛ لطفاً صبر کنید.'});
   showProgress(95, 'در حال آماده‌سازی سطرهای داده');auditBusyUpdate(token,Math.max(10,AUDIT_BUSY_PROGRESS<65?10:68),'در حال آماده‌سازی سطرهای داده…');
   setTimeout(async ()=>{
     try{
@@ -3213,7 +3195,7 @@ function loadSheet(wb, sheetName,busyToken){
         });
         sheet = singleWb.Sheets[sheetName];
       }
-      const extracted = await auditExtractSheetRows(sheet, pct => {showProgress(pct, 'در حال آماده‌سازی کم‌مصرف سطرهای اکسل');auditBusyUpdate(token,68+Math.max(0,Math.min(4,pct-95))*5.2,'در حال استخراج ردیف‌ها و درصد پیشرفت تقریبی…');});
+      const extracted = await auditExtractSheetRows(sheet, pct => {showProgress(pct, 'در حال آماده‌سازی کم‌مصرف سطرهای اکسل');auditBusyUpdate(token,0,'در حال استخراج و آماده‌سازی ردیف‌ها…');});
       auditBusyUpdate(token,88,'استخراج انجام شد؛ در حال آماده‌سازی نمایش پرونده…');
       if(wb && wb.Sheets) delete wb.Sheets[sheetName];
       sheet = null;
@@ -3786,8 +3768,7 @@ function removeWorksheetAccount(idx){
   const removed=SHEET_OUT.filter(x=>x.i===idx||x.w===WORKSHEET_ACCOUNTS[idx]);
   if(removed.length&&!window.confirm('این حساب از فهرست نمونه‌گیری و کاربرگ ساخته‌شده آن از حافظه جلسه حذف شود؟ انتخاب‌های دستی مربوط نیز پاک می‌شوند؛ فایل اکسل و کاربرگ‌های دیگر حفظ می‌شوند.'))return;
   if(ACCOUNT_ROWS.length>1500&&!AUDIT_REMOVE_WORKSHEET_BUSY&&typeof auditBusyRun==='function'){
-    const estimateMs=Math.min(30000,Math.max(1300,800+ACCOUNT_ROWS.length*.02));
-    return auditBusyRun('به‌روزرسانی فهرست کاربرگ‌ها',async progress=>{AUDIT_REMOVE_WORKSHEET_BUSY=true;try{progress(12,'در حال بازسازی پیش‌نمایش‌های باقی‌مانده…');await auditBusyYield();removeWorksheetAccount(idx);progress(96,'فهرست کاربرگ‌ها به‌روز شد.');}finally{AUDIT_REMOVE_WORKSHEET_BUSY=false;}},{progress:true,estimateMs,detail:'اطلاعات حساب‌ها و فایل اصلی حفظ می‌شود.'}).catch(error=>console.error('Worksheet removal failed',error));
+    return auditBusyRun('به‌روزرسانی فهرست کاربرگ‌ها',async progress=>{AUDIT_REMOVE_WORKSHEET_BUSY=true;try{progress(12,'در حال بازسازی پیش‌نمایش‌های باقی‌مانده…');await auditBusyYield();removeWorksheetAccount(idx);progress(96,'فهرست کاربرگ‌ها به‌روز شد.');}finally{AUDIT_REMOVE_WORKSHEET_BUSY=false;}},{progress:false,detail:'در حال به‌روزرسانی فهرست؛ لطفاً صبر کنید.'}).catch(error=>console.error('Worksheet removal failed',error));
   }
   const allAccountRows=rowsForWorksheetAccount(WORKSHEET_ACCOUNTS[idx]);
   SAMP_TARGET=document.querySelector('#sampleOutputSettings .samp-val')?.value??SAMP_TARGET;
@@ -3811,8 +3792,7 @@ function renderWorksheetAccountsChips(){
     host.replaceChildren();
     return;
   }
-  host.innerHTML = `<div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">`+
-    `<b>${faNum(WORKSHEET_ACCOUNTS.length)} حساب انتخاب شده — برای هرکدام یک پیش‌نمایش جدا باز می‌شود:</b><br>` +
+  host.innerHTML = `<div class="sample-selected-chip-row">`+
     WORKSHEET_ACCOUNTS.map((w,i)=>
       `<span class="restore-chip">${w.pathLabel}<button class="restore-btn ws-remove-btn" data-idx="${i}" style="background:var(--bad);">حذف</button></span>`
     ).join('') + `</div>`;
@@ -3843,11 +3823,11 @@ function comboAgg(levelIdx){
 }
 
 let CURRENT_MODAL_PAGE=0,AUDIT_ACCT_PICKER_BUSY=false;
-const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_LIMIT=200,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
+// The previous 200-row cap displayed roughly eleven pages; retain its observed ~18 events/page ratio for a 30-page raw-preview budget.
+const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_PAGE_LIMIT=30,SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE=18,SAMPLE_RAW_PREVIEW_LIMIT=SAMPLE_RAW_PREVIEW_PAGE_LIMIT*SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
 function openAcctModal(levelIdx,mode='sample'){
   if(ACCOUNT_ROWS.length>1500&&!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
-    const estimateMs=Math.min(30000,Math.max(1400,900+ACCOUNT_ROWS.length*.025));
-    return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:true,estimateMs,detail:'ممکن است برای حساب‌های پرحجم کمی زمان ببرد.'}).catch(error=>console.error('Account picker preparation failed',error));
+    return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:false,detail:'در حال آماده‌سازی فهرست حساب‌ها؛ لطفاً صبر کنید.'}).catch(error=>console.error('Account picker preparation failed',error));
   }
   CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
   CURRENT_MODAL_LEVEL = levelIdx;
@@ -3981,11 +3961,10 @@ function renderModalTable(){
       }
       const preparePreview=()=>{ensureRawPreviews();renderOutputStep();checkStale();renderStepper();};
       if(ACCOUNT_ROWS.length<=1500){preparePreview();return;}
-      const previewEstimate=Math.min(30000,Math.max(1400,900+ACCOUNT_ROWS.length*.025));
-      void auditBusyRun('ساخت پیش‌نمایش حساب انتخاب‌شده',async progress=>{
+            void auditBusyRun('ساخت پیش‌نمایش حساب انتخاب‌شده',async progress=>{
         progress(10,'حفظ جامعه کامل و آماده‌سازی پیش‌نمایش محدود…');await auditBusyYield();ensureRawPreviews();
         progress(62,'آماده‌سازی صفحه‌ها و اطلاعات کاربرگ…');renderOutputStep();checkStale();renderStepper();progress(96,'پیش‌نمایش آماده شد.');
-      },{progress:true,estimateMs:previewEstimate,detail:'حساب‌های بزرگ ممکن است کمی بیشتر زمان ببرند.'}).catch(error=>window.alert(error.message||'ساخت پیش‌نمایش انجام نشد.'));
+      },{progress:false,detail:'در حال ساخت پیش‌نمایش حساب؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'ساخت پیش‌نمایش انجام نشد.'));
     });
   });
 }
@@ -4493,11 +4472,11 @@ function renderOutputStep(){
     </div>
     <div class="btnrow"><button type="button" class="confirm" id="applyAllSamplesBtn" ${hasAccounts?'':'disabled'}>اعمال و بازسازی همه کاربرگ‌ها</button></div>
     <div class="sample-preview-section">
-      <div class="sample-preview-heading"><div><h2>پیش‌نمایش کاربرگ‌ها</h2><p class="sub">${hasAccounts?faNum(SHEET_OUT.length)+' حساب انتخاب شده؛ پیش‌نمایش خام پس از اعمال تنظیمات به نمونه نهایی تبدیل می‌شود.':'پس از انتخاب حساب، کاربرگ نمونه در همین بخش ساخته و نمایش داده می‌شود.'}</p></div><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
+      <div class="sample-preview-heading"><div><h2>پیش‌نمایش</h2></div><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
       <div id="staleBox"></div>
       ${hasAccounts?'':sampleEmptyPreviewHTML()}
       <div id="sheetViews"></div>
-      <div class="sample-account-rail no-print" id="sampleAccountRail" ${hasAccounts?'':'hidden'}><b class="sample-account-rail-label">حساب‌های انتخاب‌شده — برای جابه‌جایی بین پیش‌نمایش‌ها نام حساب را انتخاب کنید</b><div class="tabs" id="sheetTabs"></div></div>
+      <div class="sample-account-rail no-print" id="sampleAccountRail" ${hasAccounts?'':'hidden'}><button type="button" class="sample-account-scroll" data-account-scroll="right" aria-label="دیدن حساب‌های سمت راست" title="پیمایش به راست">›</button><div class="sample-account-tabs-window"><div class="tabs" id="sheetTabs" aria-label="حساب‌های نمونه"></div></div><button type="button" class="sample-account-scroll" data-account-scroll="left" aria-label="دیدن حساب‌های سمت چپ" title="پیمایش به چپ">‹</button></div>
     </div></section>
   </div>
   <div class="modal-overlay sample-ledger-overlay" id="sampleLedgerModal" role="dialog" aria-modal="true" aria-labelledby="sampleLedgerTitle">
@@ -4505,6 +4484,7 @@ function renderOutputStep(){
   </div>`;
   renderWorksheetAccountsChips();
   area.querySelector('#sampleOpenPicker').addEventListener('click',()=>{SELECTED_BY_LEVEL=ACCOUNT_LEVELS.map(()=>null);openAcctModal(0);});
+  area.querySelectorAll('[data-account-scroll]').forEach(button=>button.addEventListener('click',()=>{const tabs=area.querySelector('#sheetTabs');if(!tabs)return;const rail=tabs.parentElement,dir=button.dataset.accountScroll,items=[...tabs.querySelectorAll('[data-tab]')],rr=rail.getBoundingClientRect();const target=dir==='right'?items.find(item=>item.getBoundingClientRect().right>rr.right+1):[...items].reverse().find(item=>item.getBoundingClientRect().left<rr.left-1);if(target?.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});else tabs.scrollBy({left:(dir==='right'?1:-1)*Math.max(120,tabs.clientWidth*.75),behavior:'smooth'});}));
   const settings=area.querySelector('#sampleOutputSettings');
   if(!settings)return;
   syncSamplingControls(settings);
@@ -4516,20 +4496,23 @@ function renderOutputStep(){
   area.querySelector('#sampleLedgerClose').addEventListener('click',()=>ledgerModal.classList.remove('open'));
   ledgerModal.addEventListener('click',event=>{if(event.target===ledgerModal)ledgerModal.classList.remove('open');});
   settings.querySelector('#applyAllSamplesBtn').addEventListener('click',()=>{
-    const rowCount=SHEET_OUT.reduce((sum,item)=>sum+(item.rawRows?.length||0),0),estimateMs=Math.min(60000,Math.max(1600,1200+rowCount*.04));
+    const rowCount=SHEET_OUT.reduce((sum,item)=>sum+(item.rawRows?.length||0),0);
     if(rowCount<=1500){SAMP_TARGET=settings.querySelector('.samp-val').value;let ok=0,fail=0;WORKSHEET_ACCOUNTS.forEach((_,i)=>runSampling(i,SAMP_CFG,SAMP_TARGET)?ok++:fail++);if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);renderOutputStep();return;}
     void auditBusyRun('نمونه‌گیری و ساخت کاربرگ‌ها',async progress=>{
-      SAMP_TARGET=settings.querySelector('.samp-val').value;let ok=0,fail=0;
-      progress(7,'در حال بررسی جامعه کامل حساب‌ها…');await auditBusyYield();
+      SAMP_TARGET=settings.querySelector('.samp-val').value;let ok=0,fail=0,completedRows=0;
+      progress(0,'پیشرفت پس از تکمیل پردازش هر حساب به‌روز می‌شود.');await auditBusyYield();
       for(let i=0;i<WORKSHEET_ACCOUNTS.length;i++){
-        progress(12+(i/Math.max(1,WORKSHEET_ACCOUNTS.length))*66,`در حال محاسبه نمونه حساب ${faNum(i+1)} از ${faNum(WORKSHEET_ACCOUNTS.length)}…`);
+        const item=SHEET_OUT[i],populationSize=item?.rawRows?.length||0;
         if(runSampling(i,SAMP_CFG,SAMP_TARGET))ok++;else fail++;
+        completedRows+=populationSize;
+        const percent=Math.min(90,Math.round(completedRows/Math.max(1,rowCount)*90));
+        progress(percent,`حساب ${faNum(i+1)} از ${faNum(WORKSHEET_ACCOUNTS.length)} پردازش شد؛ ${faNum(completedRows)} از ${faNum(rowCount)} ردیف جامعه بررسی شد.`);
         if(i+1<WORKSHEET_ACCOUNTS.length)await auditBusyYield(10);
       }
-      progress(82,'در حال ساخت و صفحه‌بندی پیش‌نمایش کاربرگ‌ها…');await auditBusyYield();
-      renderOutputStep();progress(97,'کاربرگ‌ها آماده شدند.');
+      progress(92,'محاسبات همه حساب‌ها انجام شد؛ پیش‌نمایش‌ها در حال ساخت‌اند.');await auditBusyYield();
+      renderOutputStep();progress(100,'همه کاربرگ‌ها آماده شدند.');
       if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);
-    },{progress:true,estimateMs,detail:'درصد پیشرفت و زمان باقی‌مانده تقریبی است؛ محاسبات روی کل داده‌های حساب انجام می‌شود.'}).catch(error=>window.alert(error.message||'ساخت کاربرگ‌ها انجام نشد.'));
+    },{progress:true,detail:'نمودار پس از تکمیل هر بخش واقعی از داده‌ها به‌روز می‌شود؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'ساخت کاربرگ‌ها انجام نشد.'));
   });
   checkStale();
   area.querySelectorAll('[data-cfg]').forEach(el=>el.addEventListener('input',()=>{
@@ -4552,15 +4535,15 @@ function drawSheets(preserveScroll){
 // <<<CP-WS-RENDER-END>>>
 
   if(ACTIVE_SHEET>=SHEET_OUT.length) ACTIVE_SHEET=0;
-  SHEET_OUT.forEach(item=>{item.previewPages=null;item.previewPageIndex=0;item.previewPageCount=0;});
+  SHEET_OUT.forEach(item=>{item.previewPages=null;item.previewPageIndex=0;item.previewPageCount=0;item.previewPageTruncated=false;});
   const tabs=document.getElementById('sheetTabs');
   if(!tabs) return;
   tabs.innerHTML=SHEET_OUT.map((x,k)=>
     `<button class="${k===ACTIVE_SHEET?'active':''}" data-tab="${k}" title="${x.w.pathLabel}">${accLabel(x.w)}</button>`).join('');
   document.getElementById('sheetViews').innerHTML=SHEET_OUT.map((x,k)=>
     `<div class="sheetwrap ${k===ACTIVE_SHEET?'':'hide'}" data-view="${k}" data-raw-preview="${x.rawPreview?'1':'0'}">
-      <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}</div>
-      ${x.rawPreview?`<div class="raw-preview-banner no-print">${x.rawRows?.length>SAMPLE_RAW_PREVIEW_LIMIT?`برای روان ماندن برنامه، فقط ${faNum(SAMPLE_RAW_PREVIEW_LIMIT)} رویداد نخست از ${faNum(x.rawRows.length)} رویداد در پیش‌نمایش نمایش داده می‌شود؛ جامعه کامل هنگام اعمال نمونه‌گیری استفاده خواهد شد.`:'همه رویدادهای جاری حساب نمایش داده شده‌اند؛ هنوز نمونه‌گیری اعمال نشده است.'}</div>`:''}
+      <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}${x.w?._manualCols?.[SHEET_CFG.orientation]?`<button type="button" class="sample-column-reset-btn" data-sample-columns-reset="${k}" title="بازگشت عرض ستون‌ها به تنظیم خودکار بر اساس محتوا">بازگشت به پیش‌فرض</button>`:''}</div>
+      ${x.rawPreview?`<div class="raw-preview-banner no-print">${x.rawRows?.length>SAMPLE_RAW_PREVIEW_LIMIT?`برای روان ماندن برنامه، پیش‌نمایش خام تا حدود ${faNum(SAMPLE_RAW_PREVIEW_PAGE_LIMIT)} صفحه (حداکثر ${faNum(SAMPLE_RAW_PREVIEW_LIMIT)} رویداد نخست) نشان داده می‌شود؛ جامعه کامل هنگام اعمال نمونه‌گیری استفاده خواهد شد.`:'همه رویدادهای جاری حساب نمایش داده شده‌اند؛ هنوز نمونه‌گیری اعمال نشده است.'}</div>`:''}
       ${x.error?`<div class="err sample-output-error no-print">${esc(x.error)}</div>`:''}
       ${rowSizePanel(x.w)}
       ${samplePopulationHTML(x)}
@@ -4577,6 +4560,7 @@ function drawSheets(preserveScroll){
   document.querySelectorAll('.sheetwrap').forEach(v=>{const item=SHEET_OUT[Number(v.dataset.view)];if(item)bindRowSizePanel(v.querySelector('[data-row-size-panel]'),item.w,()=>drawSheets(true));});
   document.querySelectorAll('select[data-sample-orientation]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.orientation=el.value;drawSheets(true);}));
   document.querySelectorAll('select[data-sample-density]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.density=el.value;drawSheets(true);}));
+  document.querySelectorAll('[data-sample-columns-reset]').forEach(button=>button.addEventListener('click',()=>sampleResetWorksheetColumns(Number(button.dataset.sampleColumnsReset))));
   document.querySelectorAll('[data-preview-page]').forEach(button=>button.addEventListener('click',()=>{
     const view=Number(button.closest('[data-sample-pagination]')?.dataset.samplePagination),item=SHEET_OUT[view],pages=item?.previewPages||[];if(!item||!pages.length)return;
     const current=Math.max(0,Math.min(pages.length-1,Number(item.previewPageIndex)||0));
@@ -4585,7 +4569,7 @@ function drawSheets(preserveScroll){
   }));
   tabs.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
     ACTIVE_SHEET=+b.dataset.tab;
-    tabs.querySelectorAll('[data-tab]').forEach(y=>y.classList.toggle('active', +y.dataset.tab===ACTIVE_SHEET));
+    tabs.querySelectorAll('[data-tab]').forEach(y=>y.classList.toggle('active', +y.dataset.tab===ACTIVE_SHEET));b.scrollIntoView?.({block:'nearest',inline:'nearest'});
     document.querySelectorAll('.sheetwrap').forEach(v=>{
       v.classList.toggle('hide', +v.dataset.view!==ACTIVE_SHEET);
       if(v.classList.contains('hide')){
@@ -8655,10 +8639,15 @@ function sampleRenderOnScreenPages(viewEl){
  try{
   const pages=sampleTemplatePreparePrint(measure,{screenMode:true,worksheet:ws});
   if(!pages.length)throw new Error('هیچ صفحه‌ای ساخته نشد.');
-  const item=SHEET_OUT[viewIdx],pageBoxes=pages.map(page=>page.parentElement).filter(Boolean);
-  pageBoxes.forEach(box=>box.remove());
+  const item=SHEET_OUT[viewIdx],generatedPageBoxes=pages.map(page=>page.parentElement).filter(Boolean);
+  generatedPageBoxes.forEach(box=>box.remove());
   if(!item)throw new Error('حساب پیش‌نمایش دیگر در دسترس نیست.');
+  const previewPageLimit=item.rawPreview?SAMPLE_RAW_PREVIEW_PAGE_LIMIT:Infinity;
+  item.previewPageTruncated=item.rawPreview&&generatedPageBoxes.length>previewPageLimit;
+  const pageBoxes=generatedPageBoxes.slice(0,previewPageLimit);
+  if(item.previewPageTruncated)pageBoxes.forEach((box,index)=>{const page=box.querySelector('.sample-print-page'),number=page?.querySelector('.sample-page-num');if(page){page.dataset.pageCount=String(pageBoxes.length);if(number)number.textContent=`صفحه ${faNum(index+1)} از ${faNum(pageBoxes.length)}`;}});
   item.previewPages=pageBoxes;item.previewPageCount=pageBoxes.length;item.previewPageIndex=0;
+  if(item.previewPageTruncated){const banner=viewEl.querySelector('.raw-preview-banner');if(banner)banner.textContent=`برای روان ماندن برنامه، نمایش پیش‌نمایش خام پس از ${faNum(SAMPLE_RAW_PREVIEW_PAGE_LIMIT)} صفحه متوقف شده است؛ جامعه کامل هنگام اعمال نمونه‌گیری استفاده خواهد شد.`;}
   canvas.dataset.paginated='1';sampleShowPreviewPage(viewIdx,0);
   const badge=viewEl.querySelector('[data-page-badge]');
   if(badge){badge.textContent='';badge.style.display='none';}
@@ -20214,9 +20203,9 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       @media(max-width:900px){#auditDesktopShell{grid-template-columns:218px minmax(0,1fr)}#auditShellContent{padding-inline:12px}.audit-shell-toolbar{gap:8px;padding-inline:10px}}
       @media(max-width:780px){#auditDesktopShell{grid-template-columns:minmax(0,1fr);grid-template-rows:119px minmax(0,1fr)}#auditShellHeader{grid-column:1;grid-row:1}.audit-mobile-nav-toggle{display:block;flex:none}#auditModuleNav{position:fixed;z-index:45;top:0;right:0;bottom:0;width:250px;max-width:86vw;min-height:100dvh;transform:translateX(105%);transition:transform .18s ease;box-shadow:-8px 0 25px rgba(24,52,55,.12)}#auditDesktopShell.audit-nav-open #auditModuleNav{transform:translateX(0)}#auditDesktopShell.audit-nav-open #auditNavBackdrop{display:block;position:fixed;z-index:44;inset:0;border:0;background:rgba(20,34,37,.22)}#auditShellMain{grid-column:1;grid-row:2}#auditStatusBar{gap:7px}#auditStatusBar>span:nth-child(3){display:none}.audit-shell-company{display:none}#auditHeaderTools{gap:3px!important}#auditHeaderTools :is(button,.btn){padding-inline:5px!important;font-size:8px!important}}
       @media(max-width:560px){#auditShellHeader{grid-template-rows:44px 36px 34px}#auditDesktopShell{grid-template-rows:114px minmax(0,1fr)}.audit-shell-toolbar{gap:5px;padding-inline:6px}.audit-shell-wordmark b{display:none}.audit-small-mark{width:25px;height:25px}.audit-doc-tab{max-width:160px}.audit-doc-tab-title{max-width:105px}.audit-global-tabs{padding-inline:5px}#auditStepNav .stepper{padding-inline:5px}#auditPageHeading{padding:7px 10px 5px}.audit-page-title-main h1{font-size:12px}#auditShellContent{padding:0 9px 15px}#auditShellContent #projectMeta{margin:8px auto 16px!important}#auditShellContent #projectMeta .meta-intro{padding:12px 14px}#auditShellContent #projectMeta .meta-intro-main{margin:12px 0 10px}#auditShellContent #projectMeta .meta-form{padding:14px}#auditShellContent #projectMeta .meta-fields{grid-template-columns:1fr}#auditShellContent #projectMeta .meta-company{grid-column:auto}#auditStatusBar{padding-inline:7px;gap:5px;font-size:7px}#auditHeaderTools #usageOpen,#auditHeaderTools #stepCount{display:none!important}}
-      .audit-mw-layout{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:13px;align-items:start;direction:rtl}.audit-mw-tree{position:sticky;top:5px;align-self:start;max-height:calc(100vh - 190px);min-width:0;overflow:auto;padding:10px;border:1px solid var(--desk-line);border-radius:6px;background:var(--panel,#fff);box-shadow:0 3px 12px rgba(24,52,55,.035)}.audit-mw-tree-head{display:flex;flex-direction:column;gap:2px;padding:1px 3px 8px;border-bottom:1px solid #edf1f1}.audit-mw-tree-head b{font-size:10px;color:var(--desk-ink)}.audit-mw-tree-head small{font-size:8px;color:var(--muted)}.audit-mw-search-label{display:block;margin:8px 0;color:var(--muted);font-size:8px;font-weight:700}.audit-mw-search-label input{box-sizing:border-box;width:100%;min-height:30px;margin-top:4px;padding:5px 7px;border:1px solid var(--desk-line);border-radius:4px;background:var(--bg,#fff);color:var(--ink);font:inherit;font-size:9px}.audit-mw-tree-section{margin-top:5px;border-top:1px solid #edf1f1}.audit-mw-tree-section>summary{position:relative;padding:8px 20px 5px 4px;color:#5f7276;font-size:8px;font-weight:800;cursor:pointer;list-style:none}.audit-mw-tree-section>summary::-webkit-details-marker{display:none}.audit-mw-tree-section>summary:before{content:'›';position:absolute;right:6px;top:4px;color:#19766d;font-size:14px;transition:transform .12s}.audit-mw-tree-section[open]>summary:before{transform:rotate(90deg)}.audit-mw-tree-children{padding-inline-start:4px}.audit-mw-tree-nav{margin:0;padding:0;border:0;background:transparent}.audit-mw-tree-list{display:flex;flex-direction:column;gap:2px;max-height:none;overflow:visible;padding:0}.audit-mw-tree-list .mw-sheet-pair{width:100%;display:flex;align-items:stretch;border:0;border-radius:4px;background:transparent}.audit-mw-tree-list .mw-nav-tab{flex:1;min-width:0;min-height:30px;padding:5px 7px;border:0;border-radius:4px;background:transparent;color:#4f6367;text-align:right;font-size:8px;line-height:1.5}.audit-mw-tree-list .mw-nav-tab.active,.audit-mw-tree-list .mw-sheet-pair:has(.mw-nav-tab.active){background:#e7f2f0;color:#176b62;font-weight:750}.audit-mw-tree-list .mw-sheet-more{flex:none;min-height:30px;width:25px;border:0;border-radius:4px;background:transparent;font-size:13px}.audit-mw-tree-list .mw-sheet-pair[hidden]{display:none!important}.audit-mw-tree .mw-hidden-wrap{margin-top:7px;padding-top:5px;border-top:1px solid var(--desk-line)}.audit-mw-tree .mw-hidden-title{font-size:8px}.audit-mw-content{min-width:0}.audit-mw-content>.mw-nav-wrap,.audit-mw-content>.mw-hidden-wrap{display:none!important}
+      .audit-mw-layout{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:13px;align-items:start;direction:rtl}.audit-mw-tree{position:sticky;top:5px;align-self:start;max-height:calc(100vh - 190px);min-width:0;overflow:auto;padding:10px;border:1px solid var(--desk-line);border-radius:6px;background:var(--panel,#fff);box-shadow:0 3px 12px rgba(24,52,55,.035)}.audit-mw-tree-head{display:flex;flex-direction:column;gap:2px;padding:1px 3px 8px;border-bottom:1px solid #edf1f1}.audit-mw-tree-head b{font-size:10px;color:var(--desk-ink)}.audit-mw-tree-head small{font-size:8px;color:var(--muted)}.audit-mw-search-label{display:block;margin:8px 0;color:var(--muted);font-size:8px;font-weight:700}.audit-mw-search-label input{box-sizing:border-box;width:100%;min-height:30px;margin-top:4px;padding:5px 7px;border:1px solid var(--desk-line);border-radius:4px;background:var(--bg,#fff);color:var(--ink);font:inherit;font-size:9px}.audit-mw-tree-section{margin-top:5px;border-top:1px solid #edf1f1}.audit-mw-tree-section>summary{position:relative;padding:8px 20px 5px 4px;color:#5f7276;font-size:8px;font-weight:800;cursor:pointer;list-style:none}.audit-mw-tree-section>summary::-webkit-details-marker{display:none}.audit-mw-tree-section>summary:before{content:'›';position:absolute;right:6px;top:4px;color:#19766d;font-size:14px;transition:transform .12s}.audit-mw-tree-section[open]>summary:before{transform:rotate(90deg)}.audit-mw-tree-children{padding-inline-start:4px}.audit-mw-tree-nav{margin:0;padding:0;border:0;background:transparent}.audit-mw-tree-list{display:flex;flex-direction:column;gap:2px;max-height:none;overflow:visible;padding:0}.audit-mw-tree-list .mw-sheet-pair{width:100%;display:flex;align-items:stretch;border:0;border-radius:4px;background:transparent}.audit-mw-tree-list .mw-nav-tab{flex:1;min-width:0;min-height:30px;padding:5px 7px;border:0;border-radius:4px;background:transparent;color:#4f6367;text-align:right;font-size:8px;line-height:1.5}.audit-mw-tree-list .mw-nav-tab.active,.audit-mw-tree-list .mw-sheet-pair:has(.mw-nav-tab.active){background:#e7f2f0;color:#176b62;font-weight:750}.audit-mw-tree-list .mw-sheet-more{flex:none;min-height:30px;width:25px;border:0;border-radius:4px;background:transparent;font-size:13px}.audit-mw-tree-list .mw-sheet-pair[hidden]{display:none!important}.audit-mw-tree .mw-hidden-wrap{margin-top:7px;padding-top:5px;border-top:1px solid var(--desk-line)}.audit-mw-tree .mw-hidden-title{font-size:8px}.audit-mw-content{min-width:0}.audit-mw-content>.mw-nav-wrap{display:flex!important}.audit-mw-content>.mw-hidden-wrap{display:none!important}
       @media(max-width:900px){.audit-mw-layout{grid-template-columns:1fr}.audit-mw-tree{position:static;max-height:280px}.audit-mw-tree-section>summary{padding-block:7px}.audit-mw-content{min-width:0}}
-      @media print{.audit-mw-layout{display:block!important}.audit-mw-tree{display:none!important}.audit-mw-content{display:block!important}.audit-mw-content>.mw-nav-wrap,.audit-mw-content>.mw-hidden-wrap{display:none!important}}
+      @media print{.audit-mw-layout{display:block!important}.audit-mw-tree{display:none!important}.audit-mw-content{display:block!important}.audit-mw-content>.mw-nav-wrap{display:flex!important}.audit-mw-content>.mw-hidden-wrap{display:none!important}}
       @media(prefers-reduced-motion:reduce){#auditModuleNav{transition:none}}
       :root[data-theme="dark"] #auditShellHeader,:root[data-theme="dark"] #auditModuleNav,:root[data-theme="dark"] #auditStatusBar{background:var(--panel,#202d2c);border-color:var(--line,#40504d)}:root[data-theme="dark"] .audit-nav-case,:root[data-theme="dark"] .audit-nav-manage{background:var(--surface-soft,#293936)}:root[data-theme="dark"] .audit-nav-section{border-color:var(--line,#40504d)}:root[data-theme="dark"] .audit-nav-home.is-active,:root[data-theme="dark"] .audit-nav-module.is-active,:root[data-theme="dark"] .audit-nav-subitems button.is-active{background:#29433f;color:#d1eee8}
       @media print{#auditShellHeader,#auditModuleNav,#auditPageHeading,#auditStatusBar,#auditNavBackdrop{display:none!important}#auditDesktopShell{position:static;inset:auto;display:block;height:auto;overflow:visible;background:#fff}#auditShellMain{display:block;overflow:visible;background:#fff}#auditShellContent{display:block;overflow:visible;padding:0}#auditShellContent>.wrap{display:block!important;width:auto;max-width:none;padding:0!important}body.audit-shell-active.meta-stage-active #auditShellContent>.wrap{display:none!important}}
