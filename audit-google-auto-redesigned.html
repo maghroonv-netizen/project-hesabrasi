@@ -2647,7 +2647,8 @@ function auditBusyStart(label,options={}){
   const overlay=auditBusyNode(),wasVisible=!overlay.hidden&&overlay.classList.contains('is-visible');
   overlay.classList.remove('is-done');overlay.innerHTML='';
   AUDIT_BUSY_PENDING={token,label,options};
-  if(wasVisible)auditBusyShow(token);
+  if(options.immediate){auditBusyShow(token);}
+  else if(wasVisible)auditBusyShow(token);
   else{overlay.classList.remove('is-visible');overlay.hidden=true;AUDIT_BUSY_DELAY_TIMER=setTimeout(()=>auditBusyShow(token),2000);}
   return token;
 }
@@ -2665,14 +2666,34 @@ async function auditBusyRun(label,task,options={}){
   const token=auditBusyStart(label,options);try{await auditBusyYield(options.paintDelay??60);const result=await task((percent,detail)=>auditBusyUpdate(token,percent,detail),token);auditBusyFinish(token);return result;}catch(error){auditBusyFinish(token,{error:'انجام عملیات با خطا روبه‌رو شد؛ '+(error?.message||'لطفاً دوباره تلاش کنید.')});throw error;}
 }
 window.auditBusyStart=auditBusyStart;window.auditBusyUpdate=auditBusyUpdate;window.auditBusyFinish=auditBusyFinish;window.auditBusyRun=auditBusyRun;
+async function auditReadWorkbookSlice(bytes,options,label='در حال خواندن برگه اکسل'){
+  const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN;
+  const token=ownsBusy?auditBusyStart(label,{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال خواندن و پردازش برگه اکسل است.'}):AUDIT_BUSY_TOKEN;
+  auditBusyShow(token);await auditBusyYield(0);
+  let failure=null;
+  try{return XLSX.read(bytes,options);}
+  catch(error){failure=error;throw error;}
+  finally{if(ownsBusy&&AUDIT_BUSY_PENDING?.token===token)auditBusyFinish(token,failure?{error:'خواندن برگه اکسل ناموفق بود؛ '+(failure?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900}:{hideDelay:220});}
+}
+if(typeof window.fetch==='function'&&!window.fetch._auditBusyBound){
+  const nativeFetch=window.fetch.bind(window);let activeFetches=0,fetchBusyToken=0,ownsFetchBusy=false;
+  const trackedFetch=function(...args){
+    if(activeFetches===0&&!AUDIT_BUSY_PENDING?.token){fetchBusyToken=auditBusyStart('در حال دریافت پاسخ',{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال دریافت و پردازش پاسخ است.'});ownsFetchBusy=true;}
+    activeFetches++;
+    let request;try{request=nativeFetch(...args);}catch(error){activeFetches--;if(!activeFetches&&ownsFetchBusy){auditBusyFinish(fetchBusyToken,{error:'دریافت پاسخ ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});ownsFetchBusy=false;}throw error;}
+    return Promise.resolve(request).finally(()=>{activeFetches=Math.max(0,activeFetches-1);if(!activeFetches&&ownsFetchBusy){auditBusyFinish(fetchBusyToken,{hideDelay:220});ownsFetchBusy=false;fetchBusyToken=0;}});
+  };
+  Object.defineProperty(trackedFetch,'_auditBusyBound',{value:true});window.fetch=trackedFetch;
+}
 function auditBindWorkbookBusy(target,key,label){
   if(!target||typeof target[key]!=='function'||target[key]._auditBusyBound)return;
   const original=target[key];
   const wrapped=function(...args){
     const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN;
-    const token=ownsBusy?auditBusyStart(label,{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال پردازش داده‌های اکسل است.'}):0;
-    try{const result=original.apply(this,args);if(token)setTimeout(()=>auditBusyFinish(token,{hideDelay:220}),0);return result;}
-    catch(error){if(token)setTimeout(()=>auditBusyFinish(token,{error:'پردازش اکسل ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900}),0);throw error;}
+    const token=ownsBusy?auditBusyStart(label,{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال پردازش داده‌های اکسل است.'}):AUDIT_BUSY_TOKEN;
+    if(token)auditBusyShow(token);
+    try{const result=original.apply(this,args);if(ownsBusy)setTimeout(()=>auditBusyFinish(token,{hideDelay:220}),0);return result;}
+    catch(error){if(ownsBusy)setTimeout(()=>auditBusyFinish(token,{error:'پردازش اکسل ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900}),0);throw error;}
   };
   Object.defineProperty(wrapped,'_auditBusyBound',{value:true});target[key]=wrapped;
 }
@@ -2853,7 +2874,7 @@ function stepIndex(n){ const L=curSteps(); const i=L.findIndex(s=>s.n===String(n
 let AUDIT_GOTO_BUSY=false;
 function gotoModule(mid, step){
   if(mid!=='home'&&FULL_ROWS.length>1500&&!AUDIT_GOTO_BUSY&&typeof auditBusyRun==='function'){
-    return auditBusyRun('آماده‌سازی فضای کار',async progress=>{AUDIT_GOTO_BUSY=true;try{progress(8,'در حال آماده‌سازی بخش انتخاب‌شده…');await auditBusyYield();progress(48,'در حال بارگذاری محاسبات و داده‌های پرونده…');gotoModule(mid,step);progress(95,'فضای کار آماده شد.');}finally{AUDIT_GOTO_BUSY=false;}},{progress:false,detail:'در حال آماده‌سازی؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'بازکردن فضای کار انجام نشد.'));
+    return auditBusyRun('آماده‌سازی فضای کار',async progress=>{AUDIT_GOTO_BUSY=true;try{progress(8,'در حال آماده‌سازی بخش انتخاب‌شده…');await auditBusyYield();progress(48,'در حال بارگذاری محاسبات و داده‌های پرونده…');gotoModule(mid,step);progress(95,'فضای کار آماده شد.');}finally{AUDIT_GOTO_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال آماده‌سازی بخش انتخاب‌شده است.'}).catch(error=>window.alert(error.message||'بازکردن فضای کار انجام نشد.'));
   }
   if(mid==='home'){ CUR_MODULE='home'; if(FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';renderModuleHome(); paint(); return; }
   if(ENTRY.phase==='upload'&&FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';
@@ -2868,7 +2889,7 @@ function gotoModule(mid, step){
 let AUDIT_GOTO_STEP_BUSY=false;
 function gotoStep(n){
   if(FULL_ROWS.length>1500&&!AUDIT_GOTO_STEP_BUSY&&typeof auditBusyRun==='function'){
-    return auditBusyRun('آماده‌سازی مرحله انتخاب‌شده',async progress=>{AUDIT_GOTO_STEP_BUSY=true;try{progress(8,'در حال آماده‌سازی داده‌های مرحله…');await auditBusyYield();gotoStep(n);progress(94,'مرحله آماده شد.');}finally{AUDIT_GOTO_STEP_BUSY=false;}},{progress:false,detail:'در حال آماده‌سازی مرحله؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'بازکردن مرحله انجام نشد.'));
+    return auditBusyRun('آماده‌سازی مرحله انتخاب‌شده',async progress=>{AUDIT_GOTO_STEP_BUSY=true;try{progress(8,'در حال آماده‌سازی داده‌های مرحله…');await auditBusyYield();gotoStep(n);progress(94,'مرحله آماده شد.');}finally{AUDIT_GOTO_STEP_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال آماده‌سازی مرحله است.'}).catch(error=>window.alert(error.message||'بازکردن مرحله انجام نشد.'));
   }
   n=String(n);
   // اگر روی صفحه‌ی خانه هستیم و مرحله‌ای عددی خواسته شد، ماژول ۱ فعال می‌شود
@@ -3095,7 +3116,7 @@ function handleFile(file){
   CUR_MODULE='home'; CUR_STEP='1'; ENTRY.phase='upload';
   renderModuleHome(); paint();
   const ticket=++AUDIT_IMPORT_SERIAL;
-  const busyToken=auditBusyStart('در حال خواندن و آماده‌سازی فایل اکسل',{progress:false,detail:'فایل روی همین دستگاه پردازش می‌شود؛ لطفاً پنجره را باز نگه دارید.'});
+  const busyToken=auditBusyStart('در حال خواندن و آماده‌سازی فایل اکسل',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال خواندن فایل اکسل اسناد است.'});
   showProgress(2, 'در حال خواندن فایل از روی دیسک شما');
   auditReadWorkbookFile(file,(percent,label)=>{if(ticket===AUDIT_IMPORT_SERIAL){showProgress(percent,label);auditBusyUpdate(busyToken,Math.min(62,percent*.66),label);}}).then(wb=>{
     if(ticket!==AUDIT_IMPORT_SERIAL)return;
@@ -3184,16 +3205,18 @@ function showSheetPicker(wb){
 
 function loadSheet(wb, sheetName,busyToken){
 
-  const token=busyToken||auditBusyStart('در حال آماده‌سازی ردیف‌های برگه',{progress:false,detail:'در حال استخراج ردیف‌ها؛ لطفاً صبر کنید.'});
+  const token=busyToken||auditBusyStart('در حال آماده‌سازی ردیف‌های برگه',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال استخراج ردیف‌های اکسل است.'});
+  if(busyToken)auditBusyShow(token);
   showProgress(95, 'در حال آماده‌سازی سطرهای داده');auditBusyUpdate(token,Math.max(10,AUDIT_BUSY_PROGRESS<65?10:68),'در حال آماده‌سازی سطرهای داده…');
   setTimeout(async ()=>{
     try{
+      await auditBusyYield(0);
       let sheet = wb && wb.Sheets && wb.Sheets[sheetName];
       if(wb && wb._rawBytes){
         const rawBytes = wb._rawBytes;
         wb._rawBytes = null;
         wb.Sheets = {};
-        const singleWb = XLSX.read(rawBytes, {
+        const singleWb = await auditReadWorkbookSlice(rawBytes, {
           type:'array',
           sheets:[sheetName],
           dense:true,
@@ -3204,7 +3227,7 @@ function loadSheet(wb, sheetName,busyToken){
           bookProps:false,
           bookFiles:false,
           sheetStubs:false
-        });
+        },'در حال خواندن برگه انتخاب‌شده');
         sheet = singleWb.Sheets[sheetName];
       }
       const extracted = await auditExtractSheetRows(sheet, pct => {showProgress(pct, 'در حال آماده‌سازی کم‌مصرف سطرهای اکسل');auditBusyUpdate(token,0,'در حال استخراج و آماده‌سازی ردیف‌ها…');});
@@ -3785,8 +3808,8 @@ function removeWorksheetAccount(idx){
   if(!Number.isInteger(idx)||idx<0||idx>=WORKSHEET_ACCOUNTS.length)return;
   const removed=SHEET_OUT.filter(x=>x.i===idx||x.w===WORKSHEET_ACCOUNTS[idx]);
   if(removed.length&&!window.confirm('این حساب از فهرست نمونه‌گیری و کاربرگ ساخته‌شده آن از حافظه جلسه حذف شود؟ انتخاب‌های دستی مربوط نیز پاک می‌شوند؛ فایل اکسل و کاربرگ‌های دیگر حفظ می‌شوند.'))return;
-  if(ACCOUNT_ROWS.length>1500&&!AUDIT_REMOVE_WORKSHEET_BUSY&&typeof auditBusyRun==='function'){
-    return auditBusyRun('به‌روزرسانی فهرست کاربرگ‌ها',async progress=>{AUDIT_REMOVE_WORKSHEET_BUSY=true;try{progress(12,'در حال بازسازی پیش‌نمایش‌های باقی‌مانده…');await auditBusyYield();removeWorksheetAccount(idx);progress(96,'فهرست کاربرگ‌ها به‌روز شد.');}finally{AUDIT_REMOVE_WORKSHEET_BUSY=false;}},{progress:false,detail:'در حال به‌روزرسانی فهرست؛ لطفاً صبر کنید.'}).catch(error=>console.error('Worksheet removal failed',error));
+  if(!AUDIT_REMOVE_WORKSHEET_BUSY&&typeof auditBusyRun==='function'){
+    return auditBusyRun('به‌روزرسانی فهرست کاربرگ‌ها',async progress=>{AUDIT_REMOVE_WORKSHEET_BUSY=true;try{progress(12,'در حال بازسازی پیش‌نمایش‌های باقی‌مانده…');await auditBusyYield();removeWorksheetAccount(idx);progress(96,'فهرست کاربرگ‌ها به‌روز شد.');}finally{AUDIT_REMOVE_WORKSHEET_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال به‌روزرسانی فهرست کاربرگ‌هاست.'}).catch(error=>console.error('Worksheet removal failed',error));
   }
   const allAccountRows=rowsForWorksheetAccount(WORKSHEET_ACCOUNTS[idx]);
   SAMP_TARGET=document.querySelector('#sampleOutputSettings .samp-val')?.value??SAMP_TARGET;
@@ -3828,8 +3851,8 @@ let CURRENT_MODAL_PAGE=0,AUDIT_ACCT_PICKER_BUSY=false;
 // The previous 200-row cap displayed roughly eleven pages; retain its observed ~18 events/page ratio for a 30-page raw-preview budget.
 const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_PAGE_LIMIT=30,SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE=18,SAMPLE_RAW_PREVIEW_LIMIT=SAMPLE_RAW_PREVIEW_PAGE_LIMIT*SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
 function openAcctModal(levelIdx,mode='sample'){
-  if(!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
-    return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:false,detail:'در حال آماده‌سازی فهرست حساب‌ها؛ لطفاً صبر کنید.'}).catch(error=>console.error('Account picker preparation failed',error));
+  if(Math.max(FULL_ROWS.length,ACCOUNT_ROWS.length)>1500&&!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
+    return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال آماده‌سازی فهرست حساب‌هاست.'}).catch(error=>console.error('Account picker preparation failed',error));
   }
   CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
   CURRENT_MODAL_LEVEL = levelIdx;
@@ -3965,7 +3988,7 @@ function renderModalTable(){
             void auditBusyRun('ساخت پیش‌نمایش حساب انتخاب‌شده',async progress=>{
         progress(10,'حفظ جامعه کامل و آماده‌سازی پیش‌نمایش محدود…');await auditBusyYield();ensureRawPreviews();
         progress(62,'آماده‌سازی صفحه‌ها و اطلاعات کاربرگ…');renderOutputStep();checkStale();renderStepper();progress(96,'پیش‌نمایش آماده شد.');
-      },{progress:false,detail:'در حال ساخت پیش‌نمایش حساب؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'ساخت پیش‌نمایش انجام نشد.'));
+      },{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال ساخت پیش‌نمایش حساب است.'}).catch(error=>window.alert(error.message||'ساخت پیش‌نمایش انجام نشد.'));
     });
   });
 }
@@ -4511,7 +4534,7 @@ function renderOutputStep(){
       progress(92,'محاسبات همه حساب‌ها انجام شد؛ پیش‌نمایش‌ها در حال ساخت‌اند.');await auditBusyYield();
       renderOutputStep();progress(100,'همه کاربرگ‌ها آماده شدند.');
       if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);
-    },{progress:rowCount>0,detail:'لطفاً منتظر بمانید؛ برنامه در حال انجام نمونه‌گیری و ساخت کاربرگ‌هاست.'}).catch(error=>window.alert(error.message||'ساخت کاربرگ‌ها انجام نشد.'));
+    },{progress:rowCount>0,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال انجام نمونه‌گیری و ساخت کاربرگ‌هاست.'}).catch(error=>window.alert(error.message||'ساخت کاربرگ‌ها انجام نشد.'));
   });
   checkStale();
   area.querySelectorAll('[data-cfg]').forEach(el=>el.addEventListener('input',()=>{
@@ -5241,7 +5264,7 @@ async function sharedYearLoad(role,file,reviewColumns=false){
 async function sharedYearOpenSheet(d,name){
  if(!d?.names.includes(name))return;const previousSheet=d.sheet,previousMap=d.mapping;d.status='reading';d.sheet=name;sharedYearRender();
  try{
-  const sheet=d.bytes?XLSX.read(d.bytes,{type:'array',sheets:[name],...AUDIT_XLSX_OPTS}).Sheets[name]:d.wb.Sheets[name],parsed=d.cache[name]||await auditExtractSheetRows(sheet);
+  const sheet=d.bytes?(await auditReadWorkbookSlice(d.bytes,{type:'array',sheets:[name],...AUDIT_XLSX_OPTS},'در حال آماده‌سازی برگه سالانه')).Sheets[name]:d.wb.Sheets[name],parsed=d.cache[name]||await auditExtractSheetRows(sheet);
   if(SHARED_YEARS.draft!==d||d.source!==FULL_ROWS||d.sheet!==name)return;
   if(!parsed.headers.length||!parsed.dataRows.length)throw Error('برگه فاقد ستون یا ردیف است.');
   d.cache[name]=parsed;d.headers=parsed.headers;d.rows=parsed.dataRows;d.mapping=anaNextMappingDefaults(parsed.headers);const defaultMapping={...d.mapping};d.guesses=bestGuesses(parsed.headers);
@@ -5262,7 +5285,9 @@ async function sharedYearOpenSheet(d,name){
 }
 async function sharedYearConfirm(d){
  if(!d||d.pending||SHARED_YEARS.draft!==d||d.source!==FULL_ROWS)return;
+ const busyToken=auditBusyStart('در حال بررسی و نگاشت فایل سالانه',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال بررسی ردیف‌ها و ستون‌های فایل است.'});
  try{
+  await auditBusyYield(0);
   anaNextFields();const fields=d.fieldOrder.filter(f=>!d.removed.has(f)),effective={...d.mapping};for(const field of d.removed)effective[field]=-1;
   const indices=fields.map(f=>anaNextResolvedIndex(effective,f));
   const missing=fields.filter((f,i)=>!OPTIONAL.has(f)&&(!Number.isInteger(indices[i])||indices[i]<0||indices[i]>=d.headers.length));
@@ -5291,8 +5316,8 @@ async function sharedYearConfirm(d){
    d.previousMapping?.sheet===d.sheet&&d.previousMapping.documentReview&&JSON.stringify(canonical(d.previousMapping.mapping))===JSON.stringify(canonical(effective))&&JSON.stringify(savedCustom)===JSON.stringify(custom)?{overrides:d.previousMapping.documentReview.openingOverrides||[],decisions:d.previousMapping.documentReview.closingDecisions||[],rejected:d.previousMapping.documentReview.closingRejected||[]}:null;
   d.prepared={name:d.name,file:d.file,sheet:d.sheet,headers:d.headers,mapping:effective,mappingSettings,rows,detectedYear:detected,decimalReview:d.decimalReview,roundDisplay:d.roundDisplay};d.overrides=new Map(priorReview?.overrides||[]);d.review=createClosingReview(rows);
   if(priorReview){d.review.decisions=new Map(priorReview.decisions);d.review.rejected=new Map(priorReview.rejected.map(([k,v])=>[k,new Set(v)]));}
-  d.reviewMappingSignature=signature;d.status='review';d.pending=false;d.error='';sharedYearRender();paint();
- }catch(e){if(SHARED_YEARS.draft===d){d.pending=false;d.status='mapping';d.error=e.message||'ثبت فایل ناموفق بود.';sharedYearRender();}}
+  d.reviewMappingSignature=signature;d.status='review';d.pending=false;d.error='';sharedYearRender();paint();auditBusyFinish(busyToken,{hideDelay:220});
+ }catch(e){if(SHARED_YEARS.draft===d){d.pending=false;d.status='mapping';d.error=e.message||'ثبت فایل ناموفق بود.';sharedYearRender();}auditBusyFinish(busyToken,{error:'نگاشت فایل سالانه ناموفق بود؛ '+(e?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});}
 }
 
 function sharedYearEditReview(role){
@@ -5328,7 +5353,7 @@ async function anaNextOpenSheet(draft,name){
  draft.status='reading-sheet';draft.sheet=name;draft.error='';renderAnalysisNext();
  try{
   let parsed=draft.cache[name];
-  if(!parsed){const sheet=draft.bytes?XLSX.read(draft.bytes,{type:'array',sheets:[name],...AUDIT_XLSX_OPTS}).Sheets[name]:draft.wb.Sheets[name];parsed=await auditExtractSheetRows(sheet);draft.cache[name]=parsed;}
+  if(!parsed){const sheet=draft.bytes?(await auditReadWorkbookSlice(draft.bytes,{type:'array',sheets:[name],...AUDIT_XLSX_OPTS},'در حال آماده‌سازی برگه سال بعد')).Sheets[name]:draft.wb.Sheets[name];parsed=await auditExtractSheetRows(sheet);draft.cache[name]=parsed;}
   if(ANA.nextDraft!==draft||draft.source!==FULL_ROWS||draft.sheet!==name)return;
   if(!parsed.headers.length||!parsed.dataRows.length)throw Error('در این برگه سرستون یا ردیف داده پیدا نشد.');
   draft.headers=parsed.headers;draft.rows=parsed.dataRows;draft.mapping=anaNextMappingDefaults(parsed.headers);draft.status='mapping';
@@ -6922,10 +6947,17 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
   if(busy()){feedback('یک درخواست AI هنوز در حال اجراست؛ پس از پایان آن تأیید ستون‌ها را بزنید.');return;}
   const missing=[...document.querySelectorAll('#mapRowsHost select[data-field]')].filter(select=>{const field=EXPECTED[Number(select.dataset.field)];return !OPTIONAL.has(field)&&(select.value===''||!Number.isInteger(Number(select.value))||Number(select.value)<0||Number(select.value)>=currentHeaders.length);}).map(select=>EXPECTED[Number(select.dataset.field)]);
   if(missing.length){const message='تعیین ستون‌های الزامی کامل نیست: '+missing.join('، ');const preview=document.getElementById('previewArea');if(preview)preview.textContent=message;feedback(message);return;}
-  // Check the actual selected amount columns only when mapping is confirmed.
+  // Balance checks can scan every imported row; paint the global wait screen first.
+  const balanceBusyToken=auditBusyStart('در حال بررسی و نگاشت اسناد',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال بررسی ردیف‌های اکسل است.'});
+  const balanceButton=button,balanceButtonLabel=button?.textContent||'';state.mappingPending=true;if(button)button.disabled=true;
+  await auditBusyYield(0);
   const amountIndex=name=>{const el=[...document.querySelectorAll('#mapRowsHost select[data-field]')].find(x=>EXPECTED[Number(x.dataset.field)]===name);return el&&el.value!==''?Number(el.value):-1;};
-  const check=auditLedgerBalance(currentRows,amountIndex('بدهکار'),amountIndex('بستانکار'),{docColumn:amountIndex('شماره سند'),rowNumbers:CP_LAB_META.excelRowNums,allowSmallDifference:true});
-  if(!check.ok){feedback(check.error);return;}
+  let check;
+  try{check=auditLedgerBalance(currentRows,amountIndex('بدهکار'),amountIndex('بستانکار'),{docColumn:amountIndex('شماره سند'),rowNumbers:CP_LAB_META.excelRowNums,allowSmallDifference:true});}
+  catch(error){state.mappingPending=false;if(balanceButton){balanceButton.disabled=false;balanceButton.textContent=balanceButtonLabel;}auditBusyFinish(balanceBusyToken,{error:'بررسی اسناد ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});feedback(error?.message||'بررسی اسناد ناموفق بود.');return;}
+  if(!check.ok){state.mappingPending=false;if(balanceButton){balanceButton.disabled=false;balanceButton.textContent=balanceButtonLabel;}auditBusyFinish(balanceBusyToken,{error:check.error,hideDelay:900});feedback(check.error);return;}
+  state.mappingPending=false;if(balanceButton){balanceButton.disabled=false;balanceButton.textContent=balanceButtonLabel;}
+  auditBusyFinish(balanceBusyToken,{hideDelay:0});
   const headers=currentHeaders,rows=currentRows;
   const mappingSettings={standard:[...document.querySelectorAll('#mapRowsHost select[data-field]')].map(el=>[Number(el.dataset.field),el.value]),removed:[...REMOVED_FIELDS],custom:[...document.querySelectorAll('#mapRowsHost select[data-custom]')].map(el=>({value:el.value,name:document.querySelector('.custom-name[data-id="'+el.dataset.custom+'"]')?.value||''}))};
   const columnHost=document.getElementById('colHost');if(columnHost)state.mappingNodes=[...columnHost.childNodes];
@@ -6933,7 +6965,7 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
    state.confirmed=false;ENTRY.phase='opening';CUR_MODULE='home';renderModuleHome();paint();return;
   }
   const roundChoice=true;
-  const mappingBusyToken=auditBusyStart('در حال پردازش نگاشت ستون‌ها',{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال اتصال ستون‌ها و آماده‌سازی اسناد است.'});let mappingBusyFinished=false;
+  const mappingBusyToken=auditBusyStart('در حال پردازش نگاشت ستون‌ها',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال اتصال ستون‌ها و آماده‌سازی اسناد است.'});let mappingBusyFinished=false;
   const finishMappingBusy=options=>{if(mappingBusyFinished)return;mappingBusyFinished=true;auditBusyFinish(mappingBusyToken,options||{hideDelay:220});};
   state.mappingPending=true;button.disabled=true;const oldLabel=button.textContent;button.textContent='در حال آماده‌سازی افتتاحیه…';const progress=feedback('ستون‌ها پذیرفته شدند؛ برنامه در حال آماده‌سازی داده‌هاست.','busy');
   try{
@@ -7214,7 +7246,8 @@ function auditParseWorkbook(buffer,name){
 }
 function auditReadWorkbookFile(file,onProgress=()=>{}){
   const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN;
-  const token=ownsBusy?auditBusyStart('در حال خواندن فایل اکسل',{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال خواندن و پردازش فایل است.'}):0;
+  const token=ownsBusy?auditBusyStart('در حال خواندن فایل اکسل',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال خواندن و پردازش فایل است.'}):0;
+  if(!ownsBusy) auditBusyShow(AUDIT_BUSY_TOKEN);
   let finishScheduled=false;
   const finish=(options)=>{if(!token||finishScheduled)return;finishScheduled=true;setTimeout(()=>auditBusyFinish(token,options||{hideDelay:220}),0);};
   return new Promise((resolve,reject)=>{
@@ -7225,7 +7258,9 @@ function auditReadWorkbookFile(file,onProgress=()=>{}){
     reader.onabort=()=>{const error=auditWorkbookFailure('ABORT','خواندن فایل لغو شد.');finish({error:error.message,hideDelay:900});reject(error);};
     reader.onload=e=>{
       onProgress(70,'در حال خواندن ساختار فایل');
-      setTimeout(()=>{try{const workbook=auditParseWorkbook(e.target.result,file.name);resolve(workbook);finish({hideDelay:220});}catch(error){const failure=auditWorkbookFailure(error?.auditWorkbookCode||'PARSE',auditWorkbookMessage(error));reject(failure);finish({error:failure.message,hideDelay:900});}},0);
+      const activeToken=token||AUDIT_BUSY_TOKEN;if(activeToken)auditBusyShow(activeToken);
+      const parse=()=>setTimeout(()=>{try{const workbook=auditParseWorkbook(e.target.result,file.name);resolve(workbook);finish({hideDelay:220});}catch(error){const failure=auditWorkbookFailure(error?.auditWorkbookCode||'PARSE',auditWorkbookMessage(error));reject(failure);finish({error:failure.message,hideDelay:900});}},0);
+      if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(activeToken)auditBusyShow(activeToken);parse();});else setTimeout(parse,20);
     };
     try{reader.readAsArrayBuffer(file);}catch(error){const failure=auditWorkbookFailure('FILE_READ','دسترسی مرورگر به فایل کامل نشد؛ فایل را روی دستگاه ذخیره و دوباره انتخاب کنید.');finish({error:failure.message,hideDelay:900});reject(failure);}
   });
@@ -15695,7 +15730,10 @@ function bindNav(host,onNext){
 }
 function busy(host,label,fn){
   host.insertAdjacentHTML('afterbegin',`<div class="card sr-busy" id="srBusy">${e_(label)}…</div>`);
-  setTimeout(()=>{ try{ fn(); }catch(err){ console.error(err); const b=$('srBusy'); if(b) b.outerHTML=`<div class="card"><div class="err">${e_(err.message||String(err))}</div></div>`; } },30);
+  const token=typeof auditBusyStart==='function'?auditBusyStart(label,{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال پردازش اطلاعات است.'}):0;
+  setTimeout(()=>{let result;try{result=fn();}catch(err){console.error(err);const b=$('srBusy');if(b)b.outerHTML=`<div class="card"><div class="err">${e_(err.message||String(err))}</div></div>`;if(token)auditBusyFinish(token,{error:'پردازش ناموفق بود؛ '+(err?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});return;}
+    Promise.resolve(result).then(()=>{if(token)auditBusyFinish(token);},err=>{console.error(err);const b=$('srBusy');if(b)b.outerHTML=`<div class="card"><div class="err">${e_(err.message||String(err))}</div></div>`;if(token)auditBusyFinish(token,{error:'پردازش ناموفق بود؛ '+(err?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});});
+  },30);
 }
 
 /* ------------------------------------------------------- خواندن فایل‌ها */
@@ -15801,16 +15839,19 @@ async function addFiles(list,periodRole){
   const file=list[0], host=$('srS1');
   const f={id:'f'+(++SR.seq),name:file.name,status:'reading',periodRole,hasOpening:false,openingDocs:new Set(),closingDocs:new Set()};
   SR.files.push(f); renderFiles();
+  let processingToken=0;
   try{
     const wb=await auditReadWorkbookFile(file);
+    processingToken=auditBusyStart('در حال آماده‌سازی فایل سالانه',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال استخراج و بررسی ردیف‌های فایل است.'});await auditBusyYield(0);
     f.sheetNames=wb.SheetNames.slice();
     if(wb._rawBytes){ f.rawBytes=wb._rawBytes; f.wb=null; } else f.wb=wb;
     let best=f.sheetNames[0];
     if(f.sheetNames.length>1){ let bs=-1; f.sheetNames.forEach(n=>{ const score=sheetScore(wb,n).score; if(score>bs){ bs=score; best=n; } }); }
     loadSheetInto(f,best); f.status='ok';
-  }catch(err){ f.status='error'; f.error=auditWorkbookMessage?auditWorkbookMessage(err):String(err&&err.message||err); }
+  }catch(err){ f.status='error'; f.error=auditWorkbookMessage?auditWorkbookMessage(err):String(err&&err.message||err);if(processingToken){auditBusyFinish(processingToken,{error:'آماده‌سازی فایل ناموفق بود؛ '+(err?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});processingToken=0;} }
   SR.mapped=false; invalidate('model');
   if(host&&CUR_STEP==='s1') renderFiles();
+  if(processingToken)auditBusyFinish(processingToken,{hideDelay:220});
 }
 
 function priorWpNumber(v,label){
@@ -15847,10 +15888,12 @@ function headerWithYearContext(rows,headerRow){
   return out;
 }
 async function addPriorWorkpaper(file){
+  let processingToken=0;
   try{
     const priorYear=srYearPlan()?.prior;
     if(priorYear==null) throw new Error('ابتدا سال مالی را در مشخصات پرونده وارد کنید؛ سال کاربرگ قبلی از آن به‌صورت خودکار تعیین می‌شود.');
     const wb=await auditReadWorkbookFile(file);
+    processingToken=auditBusyStart('در حال بررسی کاربرگ سال قبل',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال جست‌وجو و آماده‌سازی اطلاعات سال قبل است.'});await auditBusyYield(0);
     const names=wb.SheetNames||[]; let best=null, bestScore=-1;
     const temp={rawBytes:wb._rawBytes||null,wb:wb._rawBytes?null:wb};
     for(const name of names){
@@ -15920,8 +15963,8 @@ async function addPriorWorkpaper(file){
     if(!rows.length) throw new Error('پس از ردیف عنوان، ردیف حسابداری قابل استفاده‌ای پیدا نشد.');
     SR.priorWorkpaper={name:file.name,sheet:best.name,rows,headerRow:best.headerRow+1,fiscalYear:priorYear};
     SR.mapped=false; invalidate('model');
-    renderFiles();
-  }catch(err){ alert('خواندن کاربرگ سال قبل ناموفق بود: '+(err.message||String(err))); }
+    renderFiles();if(processingToken){auditBusyFinish(processingToken,{hideDelay:220});processingToken=0;}
+  }catch(err){if(processingToken)auditBusyFinish(processingToken,{error:'بررسی کاربرگ سال قبل ناموفق بود؛ '+(err?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});alert('خواندن کاربرگ سال قبل ناموفق بود: '+(err.message||String(err))); }
 }
 function addMainFile(){
   if(typeof FULL_ROWS==='undefined'||!FULL_ROWS.length) return false;
@@ -18332,12 +18375,26 @@ function vReady(n){if(n==='v1'||n==='v2')return !!(vSyncCurrent()&&V.files[0]?.s
 function vStage(){return CUR_STEP;}
 function vFileCard(i){const f=V.files[i];return `<article class="variance-file"><h3>${vFileLabel(i)} <span>(فایل مقایسه)</span></h3><p class="variance-year-detected">سال از ستون تاریخ: <b>${vYearLabel(V.years[i])}</b></p><p class="variance-unit-note">تمام مبالغ بر حسب ریال هستند.</p>${f?`<p class="variance-fname">${vx(f.name)} · ${f.status==='ok'?'فایل خوانده شد':vx(f.error||'خطا')}</p><label>برگه <select class="v-sheet" data-i="${i}">${(f.sheetNames||[]).map(n=>`<option ${n===f.sheet?'selected':''}>${vx(n)}</option>`).join('')}</select></label><button type="button" class="btn ghost v-remove" data-i="${i}">حذف و انتخاب دوباره</button>`:`<label class="variance-upload">انتخاب فایل اکسل سال قبل<input type="file" class="v-file" data-i="${i}" accept=".xlsx,.xls,.csv"></label>`}</article>`;}
 function vCurrentCard(){const f=V.files[1];return f?`<article class="variance-file variance-current-source"><h3>سال جاری <span>(از داده بارگذاری‌شده در ابتدای پرونده)</span></h3><p class="variance-fname">${vx(f.name)} · ${faNum(f.data.length)} ردیف نگاشت‌شده؛ بارگذاری دوباره لازم نیست.</p><p class="variance-year-detected">سال از ستون تاریخ: <b>${vYearLabel(V.years[1])}</b></p><p class="variance-unit-note">تمام مبالغ بر حسب ریال هستند.</p></article>`:`<article class="variance-file"><h3>داده سال جاری پیدا نشد</h3><p>ابتدا فایل سال جاری را در مرحله بارگذاری اولیه برنامه وارد و ستون‌های آن را تأیید کنید؛ در این ماژول دوباره بارگذاری نمی‌شود.</p></article>`;}
-function vRender1(){vSyncCurrent();const h=document.getElementById('varianceV1'),f=V.files[0];h.innerHTML=`<h1>اطلاعات فایل‌های مقایسه</h1><p class="sub">فایل‌های تأییدشده در ابتدای برنامه مبنای مقایسه‌اند.</p><div class="variance-files"><article class="variance-file"><h3>سال قبل</h3><p>${f?vx(f.name):'فایل سال قبل در ابتدای برنامه وارد نشده است.'}</p><p>سال تشخیص‌داده‌شده: ${vYearLabel(V.years[0])}</p></article>${vCurrentCard()}</div><div class="variance-note">مبالغ به ریال‌اند و سال مالی از تاریخ خوانده می‌شود.</div><div class="sr-nav"><button class="btn ghost" type="button" data-vhome>بازگشت به فهرست ماژول‌ها و فایل‌ها</button><button class="confirm" type="button" data-vnext ${f?'':'disabled'}>بررسی سال‌ها و انتخاب حساب ←</button></div>`;h.querySelector('[data-vhome]').onclick=()=>gotoModule('home');h.querySelector('[data-vnext]').onclick=()=>{if(!vYearsValid()){alert('سال مالی از تاریخ فایل‌ها به‌درستی شناسایی نشد؛ فایل‌ها را در ابتدای برنامه بررسی کنید.');return;}vBuildRows();gotoStep('v3');};}
-async function vLoad(i,file){const card=()=>vRender1();V.files[i]={name:file.name,status:'reading',mapped:false,unit:V.units[i]};card();try{const wb=await auditReadWorkbookFile(file),f=V.files[i];f.sheetNames=(wb.SheetNames||[]).slice();if(wb._rawBytes){f.rawBytes=wb._rawBytes;f.wb=null;}else f.wb=wb;if(!f.sheetNames.length)throw Error('فایلی که انتخاب شد برگه قابل خواندن ندارد.');let best=f.sheetNames[0],score=-1;for(const name of f.sheetNames){const raw=vReadRaw(f,name);const s=raw.headers.reduce((a,h)=>a+(/کد.*(کل|معین)|عنوان.*(کل|معین)|مبلغ|بدهکار|بستانکار/.test(vnorm(h))?1:0),0);if(s>score){score=s;best=name;}}vReadSheet(i,best);}catch(e){V.files[i].status='error';V.files[i].error=e.message||String(e);}card();}
+function vRender1(){vSyncCurrent();const h=document.getElementById('varianceV1'),f=V.files[0];h.innerHTML=`<h1>اطلاعات فایل‌های مقایسه</h1><p class="sub">فایل‌های تأییدشده در ابتدای برنامه مبنای مقایسه‌اند.</p><div class="variance-files"><article class="variance-file"><h3>سال قبل</h3><p>${f?vx(f.name):'فایل سال قبل در ابتدای برنامه وارد نشده است.'}</p><p>سال تشخیص‌داده‌شده: ${vYearLabel(V.years[0])}</p></article>${vCurrentCard()}</div><div class="variance-note">مبالغ به ریال‌اند و سال مالی از تاریخ خوانده می‌شود.</div><div class="sr-nav"><button class="btn ghost" type="button" data-vhome>بازگشت به فهرست ماژول‌ها و فایل‌ها</button><button class="confirm" type="button" data-vnext ${f?'':'disabled'}>بررسی سال‌ها و انتخاب حساب ←</button></div>`;h.querySelector('[data-vhome]').onclick=()=>gotoModule('home');h.querySelector('[data-vnext]').onclick=()=>{if(!vYearsValid()){alert('سال مالی از تاریخ فایل‌ها به‌درستی شناسایی نشد؛ فایل‌ها را در ابتدای برنامه بررسی کنید.');return;}void auditBusyRun('محاسبه اطلاعات مقایسه‌ای',async()=>{await auditBusyYield(0);vBuildRows();},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال محاسبه اطلاعات و آماده‌سازی انتخاب حساب است.'}).then(()=>gotoStep('v3')).catch(error=>alert(error.message||'محاسبه مقایسه انجام نشد.'));};}
+async function vLoad(i,file){
+ const card=()=>vRender1();V.files[i]={name:file.name,status:'reading',mapped:false,unit:V.units[i]};card();let processingToken=0;
+ try{
+  const wb=await auditReadWorkbookFile(file),f=V.files[i];processingToken=auditBusyStart('در حال آماده‌سازی فایل مقایسه',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال بررسی برگه‌ها و ردیف‌های فایل است.'});await auditBusyYield(0);
+  f.sheetNames=(wb.SheetNames||[]).slice();if(wb._rawBytes){f.rawBytes=wb._rawBytes;f.wb=null;}else f.wb=wb;if(!f.sheetNames.length)throw Error('فایلی که انتخاب شد برگه قابل خواندن ندارد.');
+  let best=f.sheetNames[0],score=-1;for(const name of f.sheetNames){const raw=vReadRaw(f,name);const s=raw.headers.reduce((a,h)=>a+(/کد.*(کل|معین)|عنوان.*(کل|معین)|مبلغ|بدهکار|بستانکار/.test(vnorm(h))?1:0),0);if(s>score){score=s;best=name;}}
+  await vReadSheet(i,best);if(processingToken){auditBusyFinish(processingToken,{hideDelay:220});processingToken=0;}
+ }catch(e){V.files[i].status='error';V.files[i].error=e.message||String(e);if(processingToken)auditBusyFinish(processingToken,{error:'آماده‌سازی فایل مقایسه ناموفق بود؛ '+(e?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});}
+ card();
+}
 function vGuessMap(headers){const find=(re)=>headers.findIndex(x=>re.test(vnorm(x)));return {kol:find(/کد\s*(?:حساب\s*)?کل|کد کل/),kolT:find(/عنوان\s*(?:حساب\s*)?کل|نام حساب کل/),sub:find(/کد\s*(?:حساب\s*)?معین|کد معین/),subT:find(/عنوان\s*(?:حساب\s*)?معین|نام حساب معین/),category:find(/گروه|طبقه|دسته/),date:find(/تاریخ/),amount:find(/^(?:مبلغ|مبلغ هزینه|مبلغ خالص|جمع مبلغ|مبلغ کل)$/),debit:find(/بدهکار|مبلغ بدهکار/),credit:find(/بستانکار|مبلغ بستانکار/),desc:find(/شرح ردیف|شرح(?! سند)|توضیحات/),descDoc:find(/شرح سند/)};}
-function vReadSheet(i,name){const f=V.files[i];if(!f)return;const raw=vReadRaw(f,name);if(!raw.headers.length)throw Error('برگه انتخاب‌شده عنوان ستون ندارد.');f.sheet=name;f.headers=raw.headers;f.data=raw.data;f.displayData=raw.displayData;f.mapping=vGuessMap(raw.headers);V.years[0]=vDetectYear(f.data,f.mapping.date,f.displayData);f.status='ok';f.mapped=false;V.selected.clear();V.rows=[];V.result=null;}
+async function vReadSheet(i,name){
+ const f=V.files[i];if(!f)return;const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN,token=ownsBusy?auditBusyStart('در حال بارگذاری برگه مقایسه',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال پردازش ردیف‌های برگه است.'}):AUDIT_BUSY_TOKEN;auditBusyShow(token);await auditBusyYield(0);
+ try{const raw=vReadRaw(f,name);if(!raw.headers.length)throw Error('برگه انتخاب‌شده عنوان ستون ندارد.');f.sheet=name;f.headers=raw.headers;f.data=raw.data;f.displayData=raw.displayData;f.mapping=vGuessMap(raw.headers);V.years[0]=vDetectYear(f.data,f.mapping.date,f.displayData);f.status='ok';f.mapped=false;V.selected.clear();V.rows=[];V.result=null;}
+ catch(error){if(ownsBusy)auditBusyFinish(token,{error:'بارگذاری برگه مقایسه ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});throw error;}
+ if(ownsBusy)auditBusyFinish(token,{hideDelay:220});
+}
 function vSelect(idx,key,label){return `<select data-vmap="${key}" data-i="${idx}"><option value="-1">— انتخاب ستون —</option>${V.files[idx].headers.map((h,i)=>`<option value="${i}" ${V.files[idx].mapping[key]===i?'selected':''}>${vx(h||`ستون ${i+1}`)}</option>`).join('')}</select>`;}
-function vRender2(){vSyncCurrent();if(V.files[0])V.years[0]=vDetectYear(V.files[0].data,V.files[0].mapping?.date,V.files[0].displayData);const h=document.getElementById('varianceV2');if(V.files[0]?.status!=='ok'||!V.files[1]){h.innerHTML='<h1>تطبیق ستون‌های فایل سال قبل</h1><div class="card">فایل سال قبل و فایل سال جاریِ بارگذاری‌شده در ابتدای برنامه باید در دسترس باشند.</div>';return;}const f=V.files[0],i=0;h.innerHTML=`<h1>تطبیق ستون‌های فایل سال قبل</h1><p class="sub">ستون‌های فایل مقایسه سال قبل را مشخص کنید.</p><section class="variance-map"><h3>${vFileLabel(0)} · ${vx(V.years[0]||'سال نامشخص')}</h3><p>${vx(f.name)} / ${vx(f.sheet||'')}</p><div class="variance-map-grid"><label>کد کل${vSelect(i,'kol')}</label><label>عنوان کل${vSelect(i,'kolT')}</label><label>کد معین (اختیاری)${vSelect(i,'sub')}</label><label>عنوان معین (اختیاری)${vSelect(i,'subT')}</label><label>ستون تاریخ برای تشخیص خودکار سال${vSelect(i,'date')}</label><label>مبلغ خالص${vSelect(i,'amount')}</label><label>بدهکار (جایگزین مبلغ خالص)${vSelect(i,'debit')}</label><label>بستانکار (جایگزین مبلغ خالص)${vSelect(i,'credit')}</label><label>شرح ردیف برای توضیح کاربرگ (اختیاری)${vSelect(i,'desc')}</label><label>شرح سند برای شناسایی اسناد اختتامیه (اختیاری)${vSelect(i,'descDoc')}</label></div><div class="variance-map-status" id="vmapStatus0"></div></section><div class="variance-note">گروه‌ها از حساب‌های کل ساخته می‌شوند.</div><div class="sr-nav"><button class="btn ghost" type="button" data-vback="v1">→ فایل‌ها</button><button class="confirm" type="button" data-vmap-confirm>تأیید نگاشت و انتخاب حساب ←</button></div>`;h.querySelectorAll('[data-vmap]').forEach(el=>el.onchange=()=>{V.files[0].mapping[el.dataset.vmap]=+el.value;V.files[0].mapped=false;if(el.dataset.vmap==='date'){V.years[0]=vDetectYear(V.files[0].data,+el.value,V.files[0].displayData);vRender2();}});h.querySelector('[data-vback]').onclick=()=>gotoStep('v1');h.querySelector('[data-vmap-confirm]').onclick=()=>{try{V.files[0].unit=V.units[0];V.files[1].unit=V.units[1];const m=V.files[0].mapping;if(m.kol<0&&m.kolT<0)throw Error('سال قبل: کد یا عنوان حساب کل باید انتخاب شود.');if(m.amount<0&&(m.debit<0||m.credit<0))throw Error('سال قبل: ستون مبلغ خالص یا هر دو ستون بدهکار و بستانکار را انتخاب کنید.');V.years[0]=vDetectYear(V.files[0].data,m.date,V.files[0].displayData);V.years[1]=vDetectYear(V.files[1].data,V.files[1].mapping.date,V.files[1].displayData);if(!vYearsValid())throw Error('سال مالی از ستون تاریخ یکی از فایل‌ها به‌طور معتبر شناسایی نشد؛ ستون تاریخ و داده‌های هر دو فایل را بررسی کنید.');V.files[0].mapped=true;V.files[1].mapped=true;vBuildRows();gotoStep('v3');}catch(e){alert(e.message);}};}
+function vRender2(){vSyncCurrent();if(V.files[0])V.years[0]=vDetectYear(V.files[0].data,V.files[0].mapping?.date,V.files[0].displayData);const h=document.getElementById('varianceV2');if(V.files[0]?.status!=='ok'||!V.files[1]){h.innerHTML='<h1>تطبیق ستون‌های فایل سال قبل</h1><div class="card">فایل سال قبل و فایل سال جاریِ بارگذاری‌شده در ابتدای برنامه باید در دسترس باشند.</div>';return;}const f=V.files[0],i=0;h.innerHTML=`<h1>تطبیق ستون‌های فایل سال قبل</h1><p class="sub">ستون‌های فایل مقایسه سال قبل را مشخص کنید.</p><section class="variance-map"><h3>${vFileLabel(0)} · ${vx(V.years[0]||'سال نامشخص')}</h3><p>${vx(f.name)} / ${vx(f.sheet||'')}</p><div class="variance-map-grid"><label>کد کل${vSelect(i,'kol')}</label><label>عنوان کل${vSelect(i,'kolT')}</label><label>کد معین (اختیاری)${vSelect(i,'sub')}</label><label>عنوان معین (اختیاری)${vSelect(i,'subT')}</label><label>ستون تاریخ برای تشخیص خودکار سال${vSelect(i,'date')}</label><label>مبلغ خالص${vSelect(i,'amount')}</label><label>بدهکار (جایگزین مبلغ خالص)${vSelect(i,'debit')}</label><label>بستانکار (جایگزین مبلغ خالص)${vSelect(i,'credit')}</label><label>شرح ردیف برای توضیح کاربرگ (اختیاری)${vSelect(i,'desc')}</label><label>شرح سند برای شناسایی اسناد اختتامیه (اختیاری)${vSelect(i,'descDoc')}</label></div><div class="variance-map-status" id="vmapStatus0"></div></section><div class="variance-note">گروه‌ها از حساب‌های کل ساخته می‌شوند.</div><div class="sr-nav"><button class="btn ghost" type="button" data-vback="v1">→ فایل‌ها</button><button class="confirm" type="button" data-vmap-confirm>تأیید نگاشت و انتخاب حساب ←</button></div>`;h.querySelectorAll('[data-vmap]').forEach(el=>el.onchange=()=>{V.files[0].mapping[el.dataset.vmap]=+el.value;V.files[0].mapped=false;if(el.dataset.vmap==='date'){V.years[0]=vDetectYear(V.files[0].data,+el.value,V.files[0].displayData);vRender2();}});h.querySelector('[data-vback]').onclick=()=>gotoStep('v1');h.querySelector('[data-vmap-confirm]').onclick=()=>{void auditBusyRun('تأیید نگاشت و محاسبه مقایسه',async()=>{await auditBusyYield(0);try{V.files[0].unit=V.units[0];V.files[1].unit=V.units[1];const m=V.files[0].mapping;if(m.kol<0&&m.kolT<0)throw Error('سال قبل: کد یا عنوان حساب کل باید انتخاب شود.');if(m.amount<0&&(m.debit<0||m.credit<0))throw Error('سال قبل: ستون مبلغ خالص یا هر دو ستون بدهکار و بستانکار را انتخاب کنید.');V.years[0]=vDetectYear(V.files[0].data,m.date,V.files[0].displayData);V.years[1]=vDetectYear(V.files[1].data,V.files[1].mapping.date,V.files[1].displayData);if(!vYearsValid())throw Error('سال مالی از ستون تاریخ یکی از فایل‌ها به‌طور معتبر شناسایی نشد؛ ستون تاریخ و داده‌های هر دو فایل را بررسی کنید.');V.files[0].mapped=true;V.files[1].mapped=true;vBuildRows();await gotoStep('v3');}catch(e){alert(e.message);}}, {progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال اعتبارسنجی نگاشت و محاسبه نوسان‌هاست.'}).catch(error=>alert(error.message||'محاسبه مقایسه ناموفق بود.'));};}
 function vParseAmount(x){const p=auditDecimalParse(x);if(!p.ok||p.scale>(V.amountScale||0))throw Error('مبلغ نامعتبر: '+String(x??'').slice(0,60));return p.value*auditDecimalPow((V.amountScale||0)-p.scale);}
 function vAccountName(row,m,codeKey,titleKey,displayRow){const rawCode=m[codeKey]>=0?row[m[codeKey]]:'';const code=m[codeKey]>=0?String(typeof rawCode==='number'?(displayRow?.[m[codeKey]]??rawCode):(rawCode??'')):'';const title=m[titleKey]>=0?String(row[m[titleKey]]??''):'';return {code,title};}
 function vClosingRow(raw,m,displayRow){
@@ -18900,16 +18957,21 @@ function excludedMajorBar(){const removed=MW.model.accounts.filter(a=>MW.exclude
 function restoreExcludedMajor(k){if(!MW.excludedMajors.has(k))return;MW.excludedMajors.delete(k);saveMainWorkpaperMappingState();MW.mappingView='pending';MW.mappingQuery='';const pending=mappingStatus().missing;MW.mappingPage=Math.floor(Math.max(0,pending.findIndex(x=>x.code===k))/35);MW.mappingCode=k;MW.mappingDone=false;render();document.querySelector('#mwMapAccount h2')?.focus();}
 // The prior ledger is independent of the shared current-year source and decisions.
 // Only reviewed prior totals flow into income-statement comparative columns.
-function priorReadSheet(f,name){
- const wb=f.rawBytes?XLSX.read(f.rawBytes,{type:'array',sheets:[name],...AUDIT_XLSX_OPTS}):f.wb;
- const sheet=wb?.Sheets?.[name];if(!sheet)throw Error('برگه انتخاب‌شده خوانده نشد.');
- const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false,blankrows:false});
- if(rows.length<2)throw Error('برگه باید عنوان ستون و ردیف سند داشته باشد.');
- f.sheet=name;f.headers=rows[0].map(x=>String(x??'').trim());f.data=rows.slice(1);f.map=bestGuesses(f.headers).map(g=>g.score>=0.9?g.idx:-1);f.rows=null;f.reviewed=false;f.matches=new Map();f.closed=new Set();
+async function priorReadSheet(f,name){
+ const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN,token=ownsBusy?auditBusyStart('در حال بارگذاری کاربرگ سال قبل',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال پردازش ردیف‌های سال قبل است.'}):AUDIT_BUSY_TOKEN;
+ auditBusyShow(token);await auditBusyYield(0);
+ try{
+  const wb=f.rawBytes?await auditReadWorkbookSlice(f.rawBytes,{type:'array',sheets:[name],...AUDIT_XLSX_OPTS},'در حال بازکردن برگه سال قبل'):f.wb;
+  const sheet=wb?.Sheets?.[name];if(!sheet)throw Error('برگه انتخاب‌شده خوانده نشد.');
+  const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false,blankrows:false});
+  if(rows.length<2)throw Error('برگه باید عنوان ستون و ردیف سند داشته باشد.');
+  f.sheet=name;f.headers=rows[0].map(x=>String(x??'').trim());f.data=rows.slice(1);f.map=bestGuesses(f.headers).map(g=>g.score>=0.9?g.idx:-1);f.rows=null;f.reviewed=false;f.matches=new Map();f.closed=new Set();
+ }catch(error){if(ownsBusy)auditBusyFinish(token,{error:'بارگذاری برگه سال قبل ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});throw error;}
+ if(ownsBusy)auditBusyFinish(token,{hideDelay:220});
 }
 async function priorLoad(file){
  const token={name:file.name,status:'reading'};MW.priorFile=token;render();
- try{const wb=await auditReadWorkbookFile(file);if(MW.priorFile!==token)return;token.names=wb.SheetNames.slice();token.rawBytes=wb._rawBytes||null;token.wb=token.rawBytes?null:wb;const best=token.names.map(n=>({n,...sheetScore(wb,n)})).sort((a,b)=>b.score-a.score)[0];priorReadSheet(token,best.n);token.status='mapping';}catch(err){if(MW.priorFile!==token)return;token.status='error';token.error=err.message||String(err);}render();
+ try{const wb=await auditReadWorkbookFile(file);if(MW.priorFile!==token)return;token.names=wb.SheetNames.slice();token.rawBytes=wb._rawBytes||null;token.wb=token.rawBytes?null:wb;const best=token.names.map(n=>({n,...sheetScore(wb,n)})).sort((a,b)=>b.score-a.score)[0];await priorReadSheet(token,best.n);token.status='mapping';}catch(err){if(MW.priorFile!==token)return;token.status='error';token.error=err.message||String(err);}render();
 }
 function priorConfirmColumns(f){
  const required=EXPECTED.filter(x=>!OPTIONAL.has(x)),indexes=required.map(x=>f.map[EXPECTED.indexOf(x)]);
@@ -18945,8 +19007,8 @@ function priorCanRender(host){
  return !(classDraft||epsDraft||mapDraft)||confirm('اطلاعات واردشده هنوز ثبت نشده است. تغییر فایل سال قبل باعث کنار گذاشتن پیش‌نویس می‌شود؛ ادامه می‌دهید؟');
 }
 function bindPriorFile(host){const f=MW.priorFile;host.querySelector('#mwPriorLedgerFile')?.addEventListener('change',event=>{const file=event.target.files?.[0];if(file){if(priorCanRender(host))priorLoad(file);else event.target.value='';}});if(!f)return;
- host.querySelector('#mwPriorLedgerSheet')?.addEventListener('change',ev=>{if(!priorCanRender(host)){ev.target.value=f.sheet;return;}try{priorReadSheet(f,ev.target.value);f.status='mapping';render();}catch(err){host.querySelector('#mwPriorLedgerError').textContent=err.message;}});
- host.querySelectorAll('[data-prior-column]').forEach(el=>el.onchange=()=>{f.map[+el.dataset.priorColumn]=+el.value;});host.querySelector('#mwPriorColumnsConfirm')?.addEventListener('click',()=>{if(!priorCanRender(host))return;try{priorConfirmColumns(f);render();}catch(err){host.querySelector('#mwPriorLedgerError').textContent=err.message;}});
+ host.querySelector('#mwPriorLedgerSheet')?.addEventListener('change',async ev=>{if(!priorCanRender(host)){ev.target.value=f.sheet;return;}try{await priorReadSheet(f,ev.target.value);f.status='mapping';render();}catch(err){host.querySelector('#mwPriorLedgerError').textContent=err.message;}});
+ host.querySelectorAll('[data-prior-column]').forEach(el=>el.onchange=()=>{f.map[+el.dataset.priorColumn]=+el.value;});host.querySelector('#mwPriorColumnsConfirm')?.addEventListener('click',()=>{if(!priorCanRender(host))return;void auditBusyRun('تأیید نگاشت کاربرگ سال قبل',async()=>{await auditBusyYield(0);priorConfirmColumns(f);render();},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال بررسی و اتصال حساب‌های سال قبل است.'}).catch(err=>{const message=host.querySelector('#mwPriorLedgerError');if(message)message.textContent=err.message;});});
  host.querySelector('#mwPriorClosingDetails')?.addEventListener('toggle',ev=>{f.docsOpen=ev.currentTarget.open;});host.querySelectorAll('[data-prior-doc-page]').forEach(el=>el.onclick=()=>{if(!priorCanRender(host))return;f.docPage+=Number(el.dataset.priorDocPage);f.docsOpen=true;render();});host.querySelectorAll('[data-prior-account-page]').forEach(el=>el.onclick=()=>{if(!priorCanRender(host))return;f.accountPage+=Number(el.dataset.priorAccountPage);render();});
  host.querySelectorAll('[data-prior-closing]').forEach(el=>el.onchange=()=>{if(!priorCanRender(host)){el.checked=!el.checked;return;}if(el.checked)f.closed.add(el.dataset.priorClosing);else f.closed.delete(el.dataset.priorClosing);f.reviewed=false;render();});
  host.querySelectorAll('[data-prior-match]').forEach(el=>el.onchange=()=>{if(!priorCanRender(host)){el.value=f.matches.get(el.dataset.priorMatch)||'';return;}if(el.value)f.matches.set(el.dataset.priorMatch,el.value);else f.matches.delete(el.dataset.priorMatch);f.reviewed=false;render();});
@@ -19008,7 +19070,7 @@ function renderMajorMapping(host){
  }
  viewSelect.onchange=()=>{const newView=viewSelect.value;if(!canLeaveAccount()){viewSelect.value=MW.mappingView;return;}MW.mappingView=newView;filter='';MW.mappingQuery='';host.querySelector('#mwMapSearch').value='';page=0;MW.mappingCode=findFiltered()[0]?.code||'';drawList();drawAccount();};host.querySelector('#mwMapSearch').oninput=event=>{filter=event.target.value;MW.mappingQuery=filter;page=0;drawList();panel._refreshMapNavigation?.();};host.querySelector('#mwMapPrevPage').onclick=()=>{page--;drawList();};host.querySelector('#mwMapNextPage').onclick=()=>{page++;drawList();};
  host.querySelectorAll('[data-map-bar-restore]').forEach(btn=>btn.onclick=()=>{if(canLeaveAccount())restoreExcludedMajor(btn.dataset.mapBarRestore);});
- host.querySelector('#mwMapFinish').onclick=()=>{if(!canLeaveAccount())return;sync();if(!mappingStatus().ready){progress();return;}if(auditFractionAffected('mainWorkpaper')){host.querySelector('#mwMapError').textContent='اتصال حساب‌ها امکان‌پذیر است؛ نمایش کاربرگ اعشاری تا تکمیل و تأیید همه محاسبات متوقف است.';return;}const linked=new Set(MW.majorLinks.values());destinationList.forEach(d=>{if(linked.has(d.key)||MW.pinnedTopics.has(d.key))MW.hiddenTopics.delete(d.key);else MW.hiddenTopics.add(d.key);});MW.mappingDone=true;MW.mappingQuery='';applyAssetAutoPlacement();saveMainWorkpaperMappingState();render();};progress();drawList();drawAccount();
+ host.querySelector('#mwMapFinish').onclick=()=>{if(!canLeaveAccount())return;void auditBusyRun('ساخت کاربرگ‌های نهایی',async()=>{await auditBusyYield(0);sync();if(!mappingStatus().ready){progress();return;}if(auditFractionAffected('mainWorkpaper')){host.querySelector('#mwMapError').textContent='اتصال حساب‌ها امکان‌پذیر است؛ نمایش کاربرگ اعشاری تا تکمیل و تأیید همه محاسبات متوقف است.';return;}const linked=new Set(MW.majorLinks.values());destinationList.forEach(d=>{if(linked.has(d.key)||MW.pinnedTopics.has(d.key))MW.hiddenTopics.delete(d.key);else MW.hiddenTopics.add(d.key);});MW.mappingDone=true;MW.mappingQuery='';applyAssetAutoPlacement();saveMainWorkpaperMappingState();render();},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال تکمیل اتصال حساب‌ها و ساخت کاربرگ‌هاست.'}).catch(error=>{const message=host.querySelector('#mwMapError');if(message)message.textContent=error.message||'ساخت کاربرگ‌ها ناموفق بود.';});};progress();drawList();drawAccount();
 }
 function header(title,ref){const c=SHEET_CFG;return `<div class="mw-head"><div class="mw-ref"></div><div class="mw-meta"><div><b>نام واحد مورد رسیدگی :</b> ${e(c.company||'')}</div><div><b>موضوع :</b> ${e(title)}</div><div><b>سال مالی مورد رسیدگی :</b> ${e(c.year||'')}</div></div><div class="mw-sign"><div><b>تاریخ تهیه :</b> ${e(c.date||'')}</div><div><b>تهیه‌کننده :</b> ${e(c.prep||'')}</div><div><b>بررسی‌کننده :</b> ${e(c.rev||'')}</div></div></div>`;}
 function tableHead(compact,layout,hasProjectedProfit=false){const {description,code,reference,amounts}=layout;return `<colgroup>${compact?`<col style="width:${description}%">`:`<col style="width:${code}%"><col style="width:${description}%">`}<col style="width:${reference}%">${amounts.map(amount=>`<col style="width:${amount}%">`).join('')}</colgroup><thead><tr>${compact?'<th rowspan="2">شرح</th>':`<th rowspan="2">${MW.detailId?'کد تفصیلی':mixedAssetLevels()?'کد حساب':MW.accountLevel==='major'?'کد کل':'کد معین'}</th><th rowspan="2">${MW.detailId?'عنوان تفصیلی':mixedAssetLevels()?'عنوان حساب':MW.accountLevel==='major'?'عنوان کل':'عنوان معین'}</th>`}<th rowspan="2">عطف</th><th rowspan="2">${hasProjectedProfit?'مانده دفتر / سود سال جاری':'مانده طبق دفاتر'}</th><th colspan="2">تعدیلات و اصلاحات</th><th rowspan="2">مانده پس از تعدیلات</th><th colspan="2">تغییرات در طبقه‌بندی</th><th rowspan="2">مانده نهایی</th><th rowspan="2">ارقام مقایسه‌ای</th><th colspan="2">تغییر طبقه‌بندی / تجدید ارائه</th><th rowspan="2">ارقام مقایسه‌ای نهایی</th></tr><tr><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th><th>بدهکار</th><th>بستانکار</th></tr></thead>`;}
@@ -21398,6 +21460,16 @@ if(window.__HESABRASI_PENDING_BANK_CUTOFF__){restore(window.__HESABRASI_PENDING_
 window.HesabrasiWorkpaperRegistry.registerWorkpaper({id:MODULE_ID,title:TITLE,categoryId:'general',code:'BANK-CUTOFF',description:'استخراج و تطبیق گردش‌های بانکی پیرامون پایان سال؛ تأیید حسابرس لازم است.',open});
 })();
 
+function auditWrapAsyncWork(fn,label,detail){
+  const wrapped=async function(...args){
+    if(AUDIT_BUSY_PENDING?.token===AUDIT_BUSY_TOKEN)return fn.apply(this,args);
+    return auditBusyRun(label,async()=>{await auditBusyYield(0);return await fn.apply(this,args);},{progress:false,immediate:true,detail});
+  };
+  Object.defineProperty(wrapped,'_auditBusyWrapped',{value:true});return wrapped;
+}
+if(typeof anaAIRun==='function'&&!anaAIRun._auditBusyWrapped)anaAIRun=auditWrapAsyncWork(anaAIRun,'در حال تحلیل شواهد حساب','لطفاً منتظر بمانید؛ برنامه در حال تحلیل اطلاعات حساب است.');
+if(typeof anaYRun==='function'&&!anaYRun._auditBusyWrapped)anaYRun=auditWrapAsyncWork(anaYRun,'در حال بررسی گردش سالانه','لطفاً منتظر بمانید؛ برنامه در حال بررسی گردش‌ها و محاسبه مانده است.');
+if(typeof reportRun==='function'&&!reportRun._auditBusyWrapped)reportRun=auditWrapAsyncWork(reportRun,'در حال تهیه آنالیز حساب','لطفاً منتظر بمانید؛ برنامه در حال پردازش و طبقه‌بندی ردیف‌هاست.');
 </script>
 </body>
 </html>
