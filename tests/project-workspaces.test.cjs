@@ -90,10 +90,11 @@ test('the root entry opens the user-supplied final application with the new visu
   assert.doesNotMatch(html, /name="password"|data-password-toggle/);
 });
 
-test('print previews omit the manual row-height settings panel while retaining column resize handles', () => {
+test('sampling worksheet sizing is automatic and the manual resize affordances are absent', () => {
   assert.ok(html.includes("function rowSizePanel(owner,summaryRows=false,section=''){\n return '';\n}"), 'row-height panel renderer no longer returns UI');
   assert.doesNotMatch(html, /class="row-size-panel/);
-  assert.match(html, /data-col-resize=/, 'manual column resizing remains available in the worksheet preview');
+  assert.match(html, /function sampleAutoColumnVector\(source,m\)/, 'column widths are computed from displayed cell contents');
+  assert.doesNotMatch(html, /data-col-resize=|col-resize-guide|sample-col-tools|function sampleSetWorksheetColumns/, 'no manual resize control or full-screen drag guide remains');
 });
 
 test('sampling preview hides the automatic-pagination status after pages are prepared', () => {
@@ -475,7 +476,7 @@ test('ledger period detection silently proposes Jalali year and fiscal year end 
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
-test('manual sampling selection chooses a whole voucher and column resets use fixed balanced widths', async t => {
+test('manual sampling selection chooses a whole voucher and sample columns fit their cell contents automatically', async t => {
   const { dom, window: w } = boot();
   t.after(() => w.close());
   await wait(350);
@@ -489,17 +490,15 @@ test('manual sampling selection chooses a whole voucher and column resets use fi
     return sampleManualDocumentRows(item, rows[0], 0).length;
   })()`);
   assert.equal(groupedCount, 2, 'manual selection groups all lines of the same voucher, not a same-number document on another date');
-  for (const orientation of ['landscape', 'portrait']) {
-    const layout = w.eval(`(() => {SHEET_CFG.orientation='${orientation}';const m=sampleBasePrintMetrics(),v=sampleDefaultColumnVector(m);return {m,v};})()`);
-    const ordinary = Array.from(layout.v).slice(0,8).filter((_,i)=>i!==5);
-    assert.ok(Math.max(...ordinary)-Math.min(...ordinary)<0.002, `${orientation}: standard columns reset to equal fixed widths`);
-    assert.ok(layout.v[5] > ordinary[0] + 5, `${orientation}: the handwritten reference column has extra width`);
-    assert.ok(Math.abs(layout.v.reduce((a,b)=>a+b,0)-layout.m.table)<0.01, `${orientation}: reset widths fit the printable table`);
-  }
-  const tools = w.eval("SHEET_CFG.orientation='portrait';sampleColumnToolsHTML({_customCols:{portrait:[1]}},0)");
-  assert.match(tools,/بازنشانی ستون‌ها/);
-  assert.doesNotMatch(tools,/چیدمان هوشمند|data-col-auto/);
-  assert.doesNotMatch(html,/function sampleAutoOptimizeColumns|چیدمان هوشمند ستون‌ها|data-col-auto/);
+  const widths=w.eval(`(()=>{
+    const m=sampleBasePrintMetrics(),labels=['ردیف','سند','تاریخ','شرح','طرف حساب','عطف','بدهکار','بستانکار'];
+    const make=(description,counterparty)=>{const source=document.createElement('div');source.innerHTML='<table class=\"main\"><colgroup>'+Array.from({length:18},()=>'<col>').join('')+'</colgroup><thead><tr class=\"cols\">'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody><tr class=\"item\">'+['۱','۵۰','۱۴۰۴/۰۱/۰۱',description,counterparty,'','۱۰۰','۰',...Array(10).fill('')].map(x=>'<td>'+x+'</td>').join('')+'</tr></tbody></table>';return sampleAutoColumnVector(source,m);};
+    const short=make('خرید','فروشنده'),long=make('شرح '.repeat(80),'طرف حساب '.repeat(70));return {m,short,long};
+  })()`);
+  assert.ok(widths.long[3]>widths.short[3], 'description width increases as the displayed description grows');
+  assert.ok(widths.long[4]>widths.short[4], 'counterparty width increases as displayed account names grow');
+  for(const vector of [widths.short,widths.long])assert.ok(Math.abs(vector.reduce((a,b)=>a+b,0)-widths.m.table)<0.01,'automatic widths fit the printable table exactly');
+  assert.doesNotMatch(html,/data-col-resize=|col-resize-guide|sampleColumnToolsHTML|sampleSetWorksheetColumns/);
   assert.match(html,/گردش حساب و انتخاب دستی اسناد/);
 });
 

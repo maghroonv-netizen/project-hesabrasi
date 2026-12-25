@@ -1804,17 +1804,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sample-account-rail .tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 7px}
 .sample-account-rail .tabs button{flex:0 0 auto;max-width:min(260px,75vw);white-space:nowrap}
 @media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:-4px;padding:10px}}
-.sample-col-tools{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sample-col-hint{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding:4px 9px;border:1px dashed var(--line);border-radius:999px;background:var(--panel)}
-.sample-col-btn{font:12px Tahoma,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer}
-.sample-col-btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
-.sampling-template .col-resize-handle{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:6;touch-action:none;user-select:none}
-.sampling-template .col-resize-handle::after{content:"";position:absolute;left:3px;top:16%;bottom:16%;width:2px;border-radius:2px;background:#9e000042;transition:background .12s,transform .12s}
-.sampling-template thead:hover .col-resize-handle::after{background:#9e000088}
-.sampling-template .col-resize-handle:hover::after,.sampling-template .col-resize-handle.is-active::after{background:#0070c0;width:3px;left:2.5px;top:6%;bottom:6%}
-body.is-col-resizing,body.is-col-resizing *{cursor:col-resize!important;user-select:none!important}
-.col-resize-guide{position:fixed;top:0;bottom:0;width:2px;background:#0070c0;pointer-events:none;z-index:9998;box-shadow:0 0 0 1px #ffffffaa}
-.col-resize-tooltip{position:fixed;transform:translate(-50%,-125%);padding:5px 10px;border-radius:8px;background:#1c2430ee;color:#fff;font:12px/1.4 Tahoma,sans-serif;direction:rtl;white-space:nowrap;pointer-events:none;z-index:9999;box-shadow:0 4px 14px #00000040}
+.sampling-template .sample-column-edge{position:absolute;left:-1px;top:50%;width:2px;height:13px;transform:translateY(-50%);border-radius:2px;background:#0070c060;pointer-events:none}
 .sheet.sampling-template[data-sample-density="compact"]{line-height:1.28}
 .sheet.sampling-template[data-sample-density="compact"] .meta{padding:1.2mm 2mm;gap:1.5mm;grid-template-columns:16mm minmax(0,1fr) minmax(0,82mm)}
 .sheet.sampling-template[data-sample-density="compact"] .meta .ref-oval{width:16mm;height:12mm}
@@ -1840,7 +1830,7 @@ body.is-col-resizing,body.is-col-resizing *{cursor:col-resize!important;user-sel
 .sampling-template .sample-number-overflow{outline:2px solid #9e0000}
 
 @media print{
- #appVersionBar,#projectMeta,.topbar,#modbar,#stepper,#globalBackBtn,.sample-print-controls,.sample-page-badge,.sample-col-tools,.col-resize-handle,.col-resize-guide,.col-resize-tooltip,.sample-pdf-progress,.direct-pdf-btn,.no-print,dialog{display:none!important}
+ #appVersionBar,#projectMeta,.topbar,#modbar,#stepper,#globalBackBtn,.sample-print-controls,.sample-page-badge,.sample-column-edge,.sample-pdf-progress,.direct-pdf-btn,.no-print,dialog{display:none!important}
  body.printing>*:not(#printHost){display:none!important}
  body.printing #printHost{display:block!important;width:100%!important;margin:0!important;padding:0!important;overflow:visible!important}
  .sample-paper-box{width:var(--sample-full-width,297mm)!important;max-width:100%!important;height:auto!important;min-height:0!important;padding:16mm 0 14mm 0!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;display:block!important;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;overflow:visible!important}
@@ -4255,10 +4245,10 @@ function sheetHTML(w, sel, excludedRows=[]){
   const nums=Array.from({length:n},(_,i)=>`<th class="n cn">${faNum(i+1)}</th>`).join('');
   const controlFont=Math.max(8.5,Math.min(11,(perCtrlMm*96/25.4-1.5)/1.2));
   const headLabels=['ردیف','سند','تاریخ','شرح','طرف حساب','عطف','بدهکار (ریال)','بستانکار (ریال)'];
-  const resizableHeads=headLabels.map((lbl,i)=>`<th rowspan="2">${lbl}<span class="col-resize-handle no-print" data-col-resize="${i}" title="برای تغییر عرض ستون بکشید (دوبار کلیک: بازنشانی)"></span></th>`).join('');
+  const headerCells=headLabels.map(lbl=>`<th rowspan="2">${lbl}<span class="sample-column-edge no-print" aria-hidden="true"></span></th>`).join('');
   return `<div class="sheet sampling-template paper" data-sample-orientation="${layout.orientation}" data-sample-density="${layout.density||'normal'}" style="--sample-full-width:${layout.paperWidth}mm;--sample-full-height:${layout.paperHeight}mm;--sample-paper-width:${layout.width}mm;--sample-paper-height:${layout.height}mm;--sample-table-width:${layout.table}mm;--sample-control-font:${controlFont.toFixed(2)}px;${rowSizeVars(w)}"><div class="inner"><div class="frame sample-main-frame"><table class="main"><colgroup>${cols}</colgroup><thead>
   <tr><th colspan="${SPAN}" class="sample-header-cell"><div class="meta"><div class="ref-oval" aria-label="محل عطف دستی"></div><div class="sample-meta-main"><div class="big"><span class="k">نام واحد مورد رسیدگی :</span> <span class="v">${esc(c.company)}</span></div><div class="big"><span class="k">موضوع :</span> <span class="v">کاربرگ نمونه‌گیری — ${esc(subjectText)}</span></div><div class="big"><span class="k">سال مالی مورد رسیدگی :</span> <span class="v">${esc(sampleDisplayDigits(c.year))}</span></div></div><div class="sample-meta-prep"><div><span class="k">تاریخ تهیه :</span> <span class="v">${esc(sampleDisplayDigits(c.date))}</span></div><div><span class="k">تهیه‌کننده :</span> <span class="v">${esc(c.prep)}</span></div><div><span class="k">بررسی‌کننده :</span> <span class="v">${esc(c.rev)}</span></div></div></div></th></tr>
-  <tr class="cols">${resizableHeads}<th class="sample-controls-title" colspan="${n}">کنترل‌های حسابرسی</th></tr><tr class="cols">${nums}</tr></thead><tbody>${body}${total}</tbody></table></div>
+  <tr class="cols">${headerCells}<th class="sample-controls-title" colspan="${n}">کنترل‌های حسابرسی</th></tr><tr class="cols">${nums}</tr></thead><tbody>${body}${total}</tbody></table></div>
   <div class="recap frame sample-recap"><div class="ttl">تفکیک گردش و مانده</div><table class="sum"><thead><tr><th style="width:34%">تفکیک</th><th>بدهکار (ریال)</th><th style="width:11%">درصد</th><th>بستانکار (ریال)</th><th style="width:11%">درصد</th></tr></thead><tbody>${R('افتتاحیه (مانده ابتدای سال)',opD,opC)}${R('اقلام رسیدگی‌شده',sd,sc)}${R('سایر اقلام (رسیدگی‌نشده)',othD,othC)}${R('جمع',totD,totC,'sumrow')}<tr class="rest"><td class="lab">مانده در پایان سال مالی</td><td class="num" colspan="4" style="text-align:right;padding-right:14px;direction:rtl">${fmtSignedBalance(end)}</td></tr></tbody></table></div></div></div>`;
 }
 // متن‌های واردشده از فایل اکسل نباید HTML را بشکنند
@@ -4321,7 +4311,7 @@ function sampleCopyPreviewForPrint(host,target){
  const viewIndex=Number(host.dataset.view),item=SHEET_OUT[viewIndex],boxes=item?.previewPages?.length?item.previewPages:[...canvas.children].filter(e=>e.classList.contains('sample-paper-box'));
  if(!boxes.length)throw new Error('صفحات پیش‌نمایش در دسترس نیست؛ چاپ متوقف شد.');
  target.replaceChildren(...boxes.map(box=>box.cloneNode(true)));
- target.querySelectorAll('.col-resize-handle,.cp-ws-anchor,.sample-row-remove,.group-row-handle').forEach(el=>el.remove());
+ target.querySelectorAll('.sample-column-edge,.cp-ws-anchor,.sample-row-remove,.group-row-handle').forEach(el=>el.remove());
  if(typeof cpWorksheetPreparePrint==='function')cpWorksheetPreparePrint(target);
 }
 function printSheet(host){
@@ -4341,7 +4331,7 @@ function printSheet(host){
   try{
   if(isSampling)sampleCopyPreviewForPrint(host,ph);
   else ph.innerHTML=host.querySelector('.sheet').outerHTML;
-  ph.querySelectorAll('.col-resize-handle').forEach(el=>el.remove());
+  ph.querySelectorAll('.sample-column-edge').forEach(el=>el.remove());
 // <<<CP-WS-PRINT-BEGIN>>>
   if(typeof cpWorksheetPreparePrint==='function')cpWorksheetPreparePrint(ph);
 // <<<CP-WS-PRINT-END>>>
@@ -4556,7 +4546,7 @@ function drawSheets(preserveScroll){
     `<button class="${k===ACTIVE_SHEET?'active':''}" data-tab="${k}" title="${x.w.pathLabel}">${accLabel(x.w)}</button>`).join('');
   document.getElementById('sheetViews').innerHTML=SHEET_OUT.map((x,k)=>
     `<div class="sheetwrap ${k===ACTIVE_SHEET?'':'hide'}" data-view="${k}" data-raw-preview="${x.rawPreview?'1':'0'}">
-      <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${typeof sampleColumnToolsHTML==='function'?sampleColumnToolsHTML(x.w,k):''}${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}</div>
+      <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}</div>
       ${x.rawPreview?`<div class="raw-preview-banner no-print">${x.rawRows?.length>SAMPLE_RAW_PREVIEW_LIMIT?`برای روان ماندن برنامه، فقط ${faNum(SAMPLE_RAW_PREVIEW_LIMIT)} رویداد نخست از ${faNum(x.rawRows.length)} رویداد در پیش‌نمایش نمایش داده می‌شود؛ جامعه کامل هنگام اعمال نمونه‌گیری استفاده خواهد شد.`:'همه رویدادهای جاری حساب نمایش داده شده‌اند؛ هنوز نمونه‌گیری اعمال نشده است.'}</div>`:''}
       ${x.error?`<div class="err sample-output-error no-print">${esc(x.error)}</div>`:''}
       ${rowSizePanel(x.w)}
@@ -4574,10 +4564,6 @@ function drawSheets(preserveScroll){
   document.querySelectorAll('.sheetwrap').forEach(v=>{const item=SHEET_OUT[Number(v.dataset.view)];if(item)bindRowSizePanel(v.querySelector('[data-row-size-panel]'),item.w,()=>drawSheets(true));});
   document.querySelectorAll('select[data-sample-orientation]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.orientation=el.value;drawSheets(true);}));
   document.querySelectorAll('select[data-sample-density]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.density=el.value;drawSheets(true);}));
-  document.querySelectorAll('[data-col-reset]').forEach(b=>b.addEventListener('click',()=>{
-    const idx=Number(b.dataset.colReset);
-    if(typeof sampleResetColumns==='function')sampleResetColumns(idx);
-  }));
   document.querySelectorAll('[data-preview-page]').forEach(button=>button.addEventListener('click',()=>{
     const view=Number(button.closest('[data-sample-pagination]')?.dataset.samplePagination),item=SHEET_OUT[view],pages=item?.previewPages||[];if(!item||!pages.length)return;
     const current=Math.max(0,Math.min(pages.length-1,Number(item.previewPageIndex)||0));
@@ -8174,8 +8160,8 @@ function sampleBasePrintMetrics(){
   :{orientation,density,n,paperWidth:210,paperHeight:297,width:192,height:258,table:185,baseCols:[5.8,9.5,16,30,45.7,7,20,20],baseControls:31,minControl:4.0};
 }
 function sampleDefaultColumnVector(m){
- // Keep all ledger columns at a fixed, balanced width, independent of account text.
- // The handwritten reference column receives extra room by design.
+ // Safe first-render fallback. Once the worksheet cells exist, sampleAutoColumnVector
+ // replaces this with widths derived from the actual displayed values.
  const targetControls=+(m.n*m.minControl).toFixed(3),available=m.table-targetControls;
  const referenceExtra=m.orientation==='landscape'?7:5;
  const reference=+(available/8+referenceExtra).toFixed(3);
@@ -8202,55 +8188,12 @@ function sampleNormalizeColumnVector(vec,m){
  }
  return out;
 }
-function sampleComputeResizedVector(startVec,dividerIdx,dxMm,minVec){
- const next=startVec.map(Number);
- if(!Number.isFinite(dxMm)||Math.abs(dxMm)<0.02||dividerIdx<0||dividerIdx>=next.length-1)return next;
- if(dxMm>0){
-  // In RTL, moving divider RIGHT shrinks right-side columns (dividerIdx..0) and grows left neighbor (dividerIdx+1)
-  let rem=dxMm,gained=0;
-  for(let j=dividerIdx;j>=0&&rem>1e-6;j--){
-   const room=Math.max(0,next[j]-minVec[j]);
-   const take=Math.min(room,rem);
-   next[j]=+(next[j]-take).toFixed(3);rem-=take;gained+=take;
-  }
-  next[dividerIdx+1]=+(next[dividerIdx+1]+gained).toFixed(3);
- }else{
-  // Moving divider LEFT shrinks left-side columns (dividerIdx+1..8) and grows right neighbor (dividerIdx)
-  let rem=-dxMm,gained=0;
-  for(let j=dividerIdx+1;j<next.length&&rem>1e-6;j++){
-   const room=Math.max(0,next[j]-minVec[j]);
-   const take=Math.min(room,rem);
-   next[j]=+(next[j]-take).toFixed(3);rem-=take;gained+=take;
-  }
-  next[dividerIdx]=+(next[dividerIdx]+gained).toFixed(3);
- }
- const targetSum=startVec.reduce((a,b)=>a+b,0),curSum=next.reduce((a,b)=>a+b,0),fix=+(targetSum-curSum).toFixed(3);
- if(Math.abs(fix)>0){const fi=dividerIdx===3||dividerIdx===4?4:dividerIdx;next[fi]=+(next[fi]+fix).toFixed(3);}
- return next;
-}
-function sampleHasCustomColumns(w){
- const o=SHEET_CFG.orientation==='portrait'?'portrait':'landscape';
- const target=w||(SHEET_OUT[ACTIVE_SHEET]?.w);
- return !!(target?._customCols?.[o]);
-}
 function samplePrintLayout(w){
  const m=sampleBasePrintMetrics();
  const target=w||(SHEET_OUT[ACTIVE_SHEET]?.w)||null;
- const rawVec=target?._customCols?.[m.orientation]||null;
+ const rawVec=target?._autoCols?.[m.orientation]||null;
  const vec=rawVec?sampleNormalizeColumnVector(rawVec,m):sampleDefaultColumnVector(m);
- return {
-  orientation:m.orientation,
-  density:m.density,
-  paperWidth:m.paperWidth,
-  paperHeight:m.paperHeight,
-  width:m.width,
-  height:m.height,
-  table:m.table,
-  columns:vec.slice(0,8),
-  controls:vec[8],
-  vector:vec,
-  minControl:m.minControl
- };
+ return {orientation:m.orientation,density:m.density,paperWidth:m.paperWidth,paperHeight:m.paperHeight,width:m.width,height:m.height,table:m.table,columns:vec.slice(0,8),controls:vec[8],vector:vec,minControl:m.minControl};
 }
 function sampleHasVoucherRowSeq(){
  return Array.isArray(FULL_ROWS)&&FULL_ROWS.some(r=>cpParseVoucherLineSeq(r['ردیف سند'])!==null);
@@ -8260,23 +8203,6 @@ function samplePrintControls(w){
  const hasSeq=sampleHasVoucherRowSeq();
  const cpModePill=`<span class="sample-cp-mode-pill no-print" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:${hasSeq?'#ecfdf5':'#eff6ff'};color:${hasSeq?'#065f46':'#1e40af'};border:1px solid ${hasSeq?'#a7f3d0':'#bfdbfe'}">${hasSeq?'✓ طرف‌حساب: با کمک «ردیف سند» + موتور هوشمند':'⚡ طرف‌حساب: تشخیص خودکار چندمولفه‌ای (فاقد ردیف سند)'}</span>`;
  return `${cpModePill}<label class="sample-print-controls">جهت کاغذ <select data-sample-orientation aria-label="جهت کاغذ"><option value="landscape" ${l.orientation==='landscape'?'selected':''}>افقی — Landscape (پیشنهادی)</option><option value="portrait" ${l.orientation==='portrait'?'selected':''}>عمودی — Portrait</option></select></label><label class="sample-print-controls">تراکم سطرها <select data-sample-density aria-label="تراکم سطرها"><option value="normal" ${l.density==='normal'?'selected':''}>استاندارد</option><option value="compact" ${l.density==='compact'?'selected':''}>فشرده (اسناد بیشتر در هر صفحه)</option></select></label>`;
-}
-function sampleColumnToolsHTML(w,viewIdx){
- const customized=sampleHasCustomColumns(w);
- return `<span class="sample-col-tools"><span class="sample-col-hint">↔ تغییر دستی عرض ستون‌ها با کشیدن مرز عناوین جدول؛ عرض فقط برای همین کاربرگ تغییر می‌کند</span>${customized?`<button type="button" class="sample-col-btn" data-col-reset="${viewIdx}" title="بازنشانی به عرض‌های متعادل؛ ستون عطف فضای بیشتری دارد">بازنشانی ستون‌ها</button>`:''}</span>`;
-}
-function sampleSetWorksheetColumns(viewIdx,vec){
- const item=SHEET_OUT[viewIdx];if(!item)return;
- const m=sampleBasePrintMetrics();
- if(!item.w._customCols)item.w._customCols={};
- item.w._customCols[m.orientation]=sampleNormalizeColumnVector(vec,m);
- drawSheets(true);
-}
-function sampleResetColumns(viewIdx){
- const item=SHEET_OUT[viewIdx];
- const o=SHEET_CFG.orientation==='portrait'?'portrait':'landscape';
- if(item?.w?._customCols)delete item.w._customCols[o];
- drawSheets(true);
 }
 function sampleUniformRows(p){
  if(!p||p.getBoundingClientRect().width<1)return;
@@ -8297,10 +8223,56 @@ function sampleFitNumbers(root){
 // Build fixed-height A4 pages with explicit «صفحه X از Y», running cumulative footers,
 // zero browser URL/folder headers (@page margin:0 + .sample-paper-box internal padding),
 // and clean item-boundary splitting for tall multi-counterparty rows so pages never stay half-empty.
+function sampleAutoColumnVector(source,m){
+ const min=sampleMinColumnVector(m.orientation,m.n).slice(0,8),max=m.orientation==='landscape'?[17,27,25,82,82,19,34,34]:[17,25,24,68,68,18,31,31];
+ const labels=['ردیف','سند','تاریخ','شرح','طرف حساب','عطف','بدهکار','بستانکار'];
+ const measureCanvas=typeof window.CanvasRenderingContext2D==='function'?document.createElement('canvas'):null,ctx=measureCanvas?.getContext('2d')||null;
+ const measure=(cell,text)=>{
+  const style=window.getComputedStyle(cell),font=style.font||`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  if(ctx){ctx.font=font;return ctx.measureText(text).width*25.4/96;}
+  let px=0;for(const ch of Array.from(text))px+=/\s/.test(ch)?2.8:/[\u0600-\u06ff]/.test(ch)?5.2:/[0-9٠-٩]/.test(ch)?5.1:5.8;
+  return px*25.4/96;
+ };
+ const samples=Array.from({length:8},()=>[]);
+ const header=[...source.querySelectorAll('thead tr.cols th')].slice(0,8);
+ header.forEach((cell,i)=>{const clone=cell.cloneNode(true);clone.querySelectorAll('.no-print,button').forEach(x=>x.remove());samples[i].push({cell,text:(clone.textContent||'').trim()||labels[i]});});
+ const rows=[...source.querySelectorAll('table.main>tbody>tr.item')],limit=Math.min(300,rows.length);
+ for(let s=0;s<limit;s++){
+  const row=rows[limit===rows.length?s:Math.floor(s*(rows.length-1)/Math.max(1,limit-1))];if(!row)continue;
+  for(let i=0;i<8;i++){
+   const cell=row.cells[i];if(!cell)continue;
+   const clone=cell.cloneNode(true);clone.querySelectorAll('.no-print,button').forEach(x=>x.remove());
+   const parts=[...clone.querySelectorAll('.p, .sample-date-text, .sample-desc-text')].map(x=>x.textContent.trim()).filter(Boolean);
+   const text=(parts.length?parts:[clone.textContent||'']).join(' ' ).trim();
+   if(text)samples[i].push({cell,text});
+  }
+ }
+ const desired=samples.map((entries,i)=>{
+  const widths=entries.map(x=>measure(x.cell,x.text)+2.6).sort((a,b)=>a-b);
+  const p90=widths.length?widths[Math.min(widths.length-1,Math.ceil(widths.length*.9)-1)]:min[i];
+  return Math.max(min[i],Math.min(max[i],p90));
+ });
+ const target=m.table-m.n*m.minControl,widths=min.slice();let remaining=target-widths.reduce((a,b)=>a+b,0);
+ for(let pass=0;pass<20&&remaining>.001;pass++){
+  const active=widths.map((v,i)=>i).filter(i=>widths[i]<max[i]-.001);if(!active.length)break;
+  let weights=active.map(i=>Math.max(.25,desired[i]-widths[i]));let sum=weights.reduce((a,b)=>a+b,0);let used=0;
+  active.forEach((i,j)=>{const add=Math.min(max[i]-widths[i],remaining*weights[j]/sum);widths[i]+=add;used+=add;});
+  if(used<.001)break;remaining-=used;
+ }
+ if(remaining>.001){const active=widths.map((v,i)=>i).filter(i=>widths[i]<max[i]-.001);for(const i of active){const add=Math.min(max[i]-widths[i],remaining/active.length);widths[i]+=add;remaining-=add;}}
+ return [...widths.map(v=>+v.toFixed(3)),+(m.n*m.minControl).toFixed(3)];
+}
+function sampleApplyAutoColumnSizing(source,layout,worksheet){
+ const metrics=sampleBasePrintMetrics(),vector=sampleAutoColumnVector(source,metrics),cols=source.querySelector('table.main colgroup')?.children;
+ if(cols)for(let i=0;i<cols.length;i++)cols[i].style.width=(i<8?vector[i]:vector[8]/metrics.n).toFixed(6)+'mm';
+ layout.columns=vector.slice(0,8);layout.controls=vector[8];layout.vector=vector;
+ if(worksheet){worksheet._autoCols??={};worksheet._autoCols[layout.orientation]=vector.slice();}
+}
 function sampleTemplatePreparePrint(host,opts){
  const source=host.querySelector('.sampling-template');if(!source)return [];
  const options=opts||{};
  const layout=samplePrintLayout(options.worksheet),savedStyle=host.getAttribute('style');
+ sampleApplyAutoColumnSizing(source,layout,options.worksheet);
  const evidenceControls=new Map();
  if(options.screenMode){
   source.querySelectorAll('tr.item[data-sample-row]').forEach(row=>{const button=row.querySelector('.cp-ws-action');if(button)evidenceControls.set(row.dataset.sampleRow,{button:button.cloneNode(true),status:row.querySelector('.cp-ws-status')?.textContent||''});});
@@ -8646,91 +8618,6 @@ function sampleRenderOnScreenPages(viewEl){
  }finally{measure.remove();}
 }
 // Live interactive column drag-to-resize on preview headers + automatic re-pagination on release
-function sampleApplyLiveVectorToDOM(wrapEl,vec,n){
- if(!wrapEl||!Array.isArray(vec)||vec.length<9)return;
- const perCtrl=vec[8]/n;
-  const controlFont=Math.max(8.5,Math.min(11,(perCtrl*96/25.4-1.5)/1.2));
- wrapEl.querySelectorAll('.sheet.sampling-template').forEach(sh=>{
-  sh.style.setProperty('--sample-control-font',controlFont.toFixed(2)+'px');
- });
- wrapEl.querySelectorAll('table.main colgroup,table.sample-page-footer colgroup').forEach(cg=>{
-  const cols=cg.children;
-  for(let i=0;i<8&&i<cols.length;i++)cols[i].style.width=vec[i]+'mm';
-  for(let i=8;i<cols.length;i++)cols[i].style.width=perCtrl.toFixed(6)+'mm';
- });
-}
-if(typeof window!=='undefined'&&!window.__sampleColResizeBound){
- window.__sampleColResizeBound=true;
- let drag=null;
- const cleanupDrag=()=>{
-  if(!drag)return;
-  document.body.classList.remove('is-col-resizing');
-  if(drag.handle)drag.handle.classList.remove('is-active');
-  if(drag.guide)drag.guide.remove();
-  if(drag.tip)drag.tip.remove();
-  drag=null;
- };
- document.addEventListener('dblclick',ev=>{
-  const h=ev.target.closest?.('[data-col-resize]');
-  if(!h)return;
-  const wrap=h.closest('.sheetwrap');
-  if(!wrap)return;
-  ev.preventDefault();
-  sampleResetColumns(Number(wrap.dataset.view));
- });
- document.addEventListener('pointerdown',ev=>{
-  const h=ev.target.closest?.('[data-col-resize]');
-  if(!h||(ev.button!==undefined&&ev.button!==0))return;
-  const wrap=h.closest('.sheetwrap');
-  if(!wrap)return;
-  const viewIdx=Number(wrap.dataset.view);
-  const item=SHEET_OUT[viewIdx];
-  if(!item)return;
-  ev.preventDefault();ev.stopPropagation();
-  const m=sampleBasePrintMetrics();
-  const minVec=sampleMinColumnVector(m.orientation,m.n);
-  const layout=samplePrintLayout(item.w);
-  const tbl=h.closest('table.main');
-  const rect=tbl?tbl.getBoundingClientRect():{width:0,top:60,bottom:500};
-  const pxPerMm=rect.width>20?rect.width/layout.table:(96/25.4);
-  const dividerIdx=Number(h.dataset.colResize);
-  const guide=document.createElement('div');guide.className='col-resize-guide no-print';
-  guide.style.left=ev.clientX+'px';
-  if(rect.width>20){guide.style.top=Math.max(0,rect.top)+'px';guide.style.bottom=Math.max(0,window.innerHeight-rect.bottom)+'px';}
-  const tip=document.createElement('div');tip.className='col-resize-tooltip no-print';
-  const setTip=vec=>{
-   tip.textContent=`${SAMPLE_COL_NAMES[dividerIdx]}: ${faNum(vec[dividerIdx].toFixed(1))} م‌م  ⇄  ${SAMPLE_COL_NAMES[dividerIdx+1]}: ${faNum(vec[dividerIdx+1].toFixed(1))} م‌م`;
-  };
-  setTip(layout.vector);
-  tip.style.left=ev.clientX+'px';
-  tip.style.top=Math.max(36,(rect.top||ev.clientY))+'px';
-  document.body.appendChild(guide);document.body.appendChild(tip);
-  document.body.classList.add('is-col-resizing');
-  h.classList.add('is-active');
-  try{if(h.setPointerCapture&&ev.pointerId!==undefined)h.setPointerCapture(ev.pointerId);}catch(_){}
-  drag={handle:h,wrap,viewIdx,dividerIdx,startX:ev.clientX,pxPerMm,startVec:layout.vector.slice(),curVec:layout.vector.slice(),minVec,n:m.n,guide,tip,setTip,moved:false};
- });
- document.addEventListener('pointermove',ev=>{
-  if(!drag)return;
-  const dxPx=ev.clientX-drag.startX;
-  if(Math.abs(dxPx)>1)drag.moved=true;
-  const dxMm=dxPx/drag.pxPerMm;
-  const nextVec=sampleComputeResizedVector(drag.startVec,drag.dividerIdx,dxMm,drag.minVec);
-  drag.curVec=nextVec;
-  sampleApplyLiveVectorToDOM(drag.wrap,nextVec,drag.n);
-  drag.guide.style.left=ev.clientX+'px';
-  drag.tip.style.left=Math.min(window.innerWidth-120,Math.max(120,ev.clientX))+'px';
-  drag.setTip(nextVec);
- });
- const finishDrag=ev=>{
-  if(!drag)return;
-  const {viewIdx,curVec,moved}=drag;
-  cleanupDrag();
-  if(moved)sampleSetWorksheetColumns(viewIdx,curVec);
- };
- document.addEventListener('pointerup',finishDrag);
- document.addEventListener('pointercancel',()=>cleanupDrag());
-}
 // Direct Ctrl+P support on Stage 6 so pressing Ctrl+P without clicking the button also prints cleanly
 if(typeof window!=='undefined'&&!window.__sampleDirectPrintBound){
  window.__sampleDirectPrintBound=true;
@@ -21073,9 +20960,6 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       #sheetViews .sample-cp-mode-pill{white-space:normal!important;overflow-wrap:anywhere;line-height:1.45;}
       #sheetViews .sample-print-controls{display:flex;flex:1 1 210px;min-width:180px;max-width:100%;flex-wrap:wrap;justify-content:space-between;}
       #sheetViews .sample-print-controls select{width:auto;max-width:100%;min-width:0;}
-      #sheetViews .sample-col-tools{flex:1 1 100%;min-width:0;max-width:100%;}
-      #sheetViews .sample-col-hint{white-space:normal;line-height:1.5;}
-      #sheetViews .sample-col-btn,#sheetViews .print-btn{max-width:100%;white-space:normal;}
       #sheetViews .scrollx[data-sheet-canvas]{width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible;}
       #sheetViews .scrollx[data-sheet-canvas]>.sample-paper-box{margin-inline:auto;}
     `;document.head.appendChild(style);
