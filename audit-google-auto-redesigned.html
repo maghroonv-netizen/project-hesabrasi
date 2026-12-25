@@ -2621,6 +2621,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
 <script>
 let AUDIT_BUSY_SEQ=0,AUDIT_BUSY_DELAY_TIMER=0,AUDIT_BUSY_PROGRESS=0,AUDIT_BUSY_TOKEN=0,AUDIT_BUSY_PENDING=null,AUDIT_BUSY_DETAIL='';
+const AUDIT_BUSY_TITLE='لطفاً صبر کنید',AUDIT_BUSY_MESSAGE='سیستم در حال پردازش می باشد.';
 function auditBusyText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function auditBusyNode(){
   let overlay=document.getElementById('auditBusyOverlay');
@@ -2631,14 +2632,14 @@ function auditBusyRenderProgress(percent,detail){
   const p=Math.max(0,Math.min(100,Number(percent)||0));AUDIT_BUSY_PROGRESS=p;
   const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
   const fill=overlay.querySelector('.audit-busy-progress-fill'),pct=overlay.querySelector('[data-busy-percent]'),copy=overlay.querySelector('.audit-busy-detail'),track=overlay.querySelector('.audit-busy-progress-track');
-  if(fill)fill.style.width=p+'%';if(track){track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(p)));}if(pct)pct.textContent=Math.round(p).toLocaleString('fa-IR')+'٪';if(detail&&copy)copy.textContent=detail;
+  if(fill)fill.style.width=p+'%';if(track){track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(p)));}if(pct)pct.textContent=Math.round(p).toLocaleString('fa-IR')+'٪';if(copy)copy.textContent=AUDIT_BUSY_MESSAGE;
 }
 function auditBusyShow(token){
   const pending=AUDIT_BUSY_PENDING;if(!pending||pending.token!==token||token!==AUDIT_BUSY_TOKEN)return;
   clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;
   const {label,options}=pending,overlay=auditBusyNode();
   overlay.hidden=false;overlay.classList.remove('is-done');overlay.dataset.token=String(token);
-  overlay.innerHTML=`<div class="audit-busy-card"><span class="audit-busy-spinner" aria-hidden="true"></span><b class="audit-busy-title">${auditBusyText(label||'در حال انجام عملیات')}</b><small class="audit-busy-detail">${auditBusyText(AUDIT_BUSY_DETAIL||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.')}</small><div class="audit-busy-progress-wrap" ${options.progress?'':'hidden'}><div class="audit-busy-progress-track"><div class="audit-busy-progress-fill"></div></div><div class="audit-busy-progress-line"><span data-busy-percent>۰٪</span><span>بر اساس داده‌های تکمیل‌شده</span></div></div></div>`;
+  overlay.innerHTML=`<div class="audit-busy-card"><span class="audit-busy-spinner" aria-hidden="true"></span><b class="audit-busy-title">${auditBusyText(AUDIT_BUSY_TITLE)}</b><small class="audit-busy-detail">${auditBusyText(AUDIT_BUSY_MESSAGE)}</small><div class="audit-busy-progress-wrap" ${options.progress?'':'hidden'}><div class="audit-busy-progress-track"><div class="audit-busy-progress-fill"></div></div><div class="audit-busy-progress-line"><span data-busy-percent>۰٪</span><span>بر اساس داده‌های تکمیل‌شده</span></div></div></div>`;
   requestAnimationFrame(()=>{if(AUDIT_BUSY_TOKEN===token&&!overlay.hidden)overlay.classList.add('is-visible');});
   if(options.progress)auditBusyRenderProgress(AUDIT_BUSY_PROGRESS,AUDIT_BUSY_DETAIL);
 }
@@ -2652,12 +2653,12 @@ function auditBusyStart(label,options={}){
   else{overlay.classList.remove('is-visible');overlay.hidden=true;AUDIT_BUSY_DELAY_TIMER=setTimeout(()=>auditBusyShow(token),2000);}
   return token;
 }
-function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;if(detail)AUDIT_BUSY_DETAIL=detail;if(AUDIT_BUSY_PENDING?.options?.progress)auditBusyRenderProgress(percent,detail);else{const copy=document.querySelector('#auditBusyOverlay:not([hidden]) .audit-busy-detail');if(copy&&detail)copy.textContent=detail;}}
+function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;if(detail)AUDIT_BUSY_DETAIL=detail;if(AUDIT_BUSY_PENDING?.options?.progress)auditBusyRenderProgress(percent,detail);}
 function auditBusyFinish(token,options={}){
   if(token!==AUDIT_BUSY_TOKEN)return;const hadRealProgress=!!AUDIT_BUSY_PENDING?.options?.progress;clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;AUDIT_BUSY_PENDING=null;
   const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
   if(options.error){const copy=overlay.querySelector('.audit-busy-detail');if(copy)copy.textContent=options.error;}
-  else{overlay.classList.add('is-done');if(hadRealProgress)auditBusyRenderProgress(100,'کار با موفقیت انجام شد.');else{const copy=overlay.querySelector('.audit-busy-detail');if(copy)copy.textContent='کار با موفقیت انجام شد.';}}
+  else{overlay.classList.add('is-done');if(hadRealProgress)auditBusyRenderProgress(100,AUDIT_BUSY_MESSAGE);}
   const hideDelay=Number.isFinite(options.hideDelay)?Math.max(0,options.hideDelay):options.error?900:380;
   setTimeout(()=>{if(AUDIT_BUSY_TOKEN!==token)return;overlay.classList.remove('is-visible');overlay.hidden=true;overlay.innerHTML='';},hideDelay);
 }
@@ -3847,13 +3848,10 @@ function comboAgg(levelIdx){
   return [...agg.entries()];
 }
 
-let CURRENT_MODAL_PAGE=0,AUDIT_ACCT_PICKER_BUSY=false;
+let CURRENT_MODAL_PAGE=0;
 // The previous 200-row cap displayed roughly eleven pages; retain its observed ~18 events/page ratio for a 30-page raw-preview budget.
 const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_PAGE_LIMIT=30,SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE=18,SAMPLE_RAW_PREVIEW_LIMIT=SAMPLE_RAW_PREVIEW_PAGE_LIMIT*SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
 function openAcctModal(levelIdx,mode='sample'){
-  if(Math.max(FULL_ROWS.length,ACCOUNT_ROWS.length)>1500&&!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
-    return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال آماده‌سازی فهرست حساب‌هاست.'}).catch(error=>console.error('Account picker preparation failed',error));
-  }
   CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
   CURRENT_MODAL_LEVEL = levelIdx;
   CURRENT_MODAL_ROWS = comboAgg(levelIdx);CURRENT_MODAL_PAGE=0;document.getElementById('sampleAcctSearch').value='';
