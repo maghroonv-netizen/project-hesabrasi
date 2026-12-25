@@ -76,8 +76,8 @@ test('fractional ledger amounts remain exact in calculations, are not blocked, a
 });
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-columns-reset-20261218-r4/);
-  assert.match(html, /<meta name="application-version" content="hesabrasi-sampling-columns-reset-20261218-r4">/, 'the latest sampling workspace has a distinct application version');
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-hints-tabs-columns-20261218-r6/);
+  assert.match(html, /<meta name="application-version" content="hesabrasi-sampling-hints-tabs-columns-20261218-r6">/, 'the latest sampling workspace has a distinct application version');
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -532,7 +532,9 @@ test('manual sampling selection chooses a whole voucher and sample columns fit t
   for(const vector of [widths.short,widths.long])assert.ok(Math.abs(vector.reduce((a,b)=>a+b,0)-widths.m.table)<0.01,'automatic widths fit the printable table exactly');
   assert.match(html,/data-col-resize=/);
   assert.doesNotMatch(html,/col-resize-guide|col-resize-tooltip|sampleColumnToolsHTML/);
-  assert.match(html,/data-sample-columns-reset=/,'a dedicated reset-width button is available when manual sizing is active');
+  assert.match(html,/data-sample-columns-reset=/,'a dedicated per-worksheet reset-width button is available when manual sizing is active');
+  assert.ok(html.includes('بازگشت همه ستون‌ها به پیش‌فرض'),'the global reset label clearly identifies the changed columns');
+  assert.ok(html.includes('بازگشت به پیش‌فرض ستون‌ها'),'the per-sheet reset label identifies columns explicitly');
   const resetResult=w.eval(`(()=>{SHEET_OUT=[{w:{_manualCols:{landscape:[10]}}}];SHEET_CFG.orientation='landscape';let redraws=0;drawSheets=()=>redraws++;sampleResetWorksheetColumns(0);return {manual:SHEET_OUT[0].w._manualCols,redraws};})()`);
   assert.deepEqual(JSON.parse(JSON.stringify(resetResult)),{manual:{},redraws:1},'reset removes the manual override and restores automatic sizing');
   assert.match(html,/گردش حساب و انتخاب دستی اسناد/);
@@ -611,6 +613,11 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'), w.document.querySelector('#outputArea .sample-workbench-card'));
   w.document.querySelector('#sampleOpenPicker').click();
   await wait(250);
+  const accountReminder=w.document.querySelector('#sampleAccountReminder');
+  assert.ok(accountReminder?.classList.contains('is-visible'),'the sampling picker smoothly reminds the user when no account has been chosen');
+  assert.equal(accountReminder.getAttribute('aria-hidden'),'false');
+  assert.match(accountReminder.textContent,/هنوز حسابی انتخاب نکرده‌اید/);
+  assert.match(accountReminder.textContent,/برای تهیه کاربرگ نمونه/);
   const search = w.document.querySelector('#sampleAcctSearch');
   search.value = 'دارایی';
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
@@ -636,6 +643,8 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   checkbox.dispatchEvent(new w.Event('change', { bubbles: true }));
   await wait(180);
   assert.equal(w.eval('WORKSHEET_ACCOUNTS.length'), 1);
+  assert.equal(w.document.querySelector('#sampleAccountReminder').getAttribute('aria-hidden'),'true','the reminder smoothly hides as soon as the first account is selected');
+  assert.ok(!w.document.querySelector('#sampleAccountReminder').classList.contains('is-visible'));
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'preview and sampling controls update in place after account selection');
   assert.ok(w.document.querySelector('#sheetTabs'), 'selected accounts immediately produce preview tabs in the same workbench');
   assert.equal(w.eval('SHEET_OUT.length'),1,'selecting an account creates one preview model');
@@ -775,5 +784,12 @@ test('one global tab represents a module while its internal stage changes, witho
   await waitFor(()=>w.eval('CUR_MODULE')==='sample','restoring the sampling tab completes');
   assert.equal(w.eval('CUR_MODULE'), 'sample');
   assert.equal(w.eval('CUR_STEP'), '4', 'selecting a module tab restores its current internal stage');
+  w.document.querySelector('[data-audit-close-tab="sample"]')?.click();
+  await waitFor(()=>w.eval('CUR_MODULE')==='analysis','closing one of two tabs activates the remaining module');
+  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length,1);
+  w.document.querySelector('[data-audit-close-tab="analysis"]')?.click();
+  await waitFor(()=>w.eval('CUR_MODULE')==='home'&&w.document.querySelector('#auditShellContent')?.dataset.activeView==='dashboard','closing the final tab returns to dashboard');
+  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length,0,'the dashboard is the default when no global tabs remain');
+  assert.equal(w.document.querySelector('#auditDashboard').hidden,false,'the dashboard content is visible after the final tab closes');
   assert.equal(errors.length, 0, errors.join('\n'));
 });

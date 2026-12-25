@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>نرم‌افزار حسابرسی | نسخه پیش‌نمایش جدید</title>
-<meta name="application-version" content="hesabrasi-sampling-columns-reset-20261218-r4">
+<meta name="application-version" content="hesabrasi-sampling-hints-tabs-columns-20261218-r6">
 <script>try{const savedTheme=localStorage.getItem('audit-theme');if(savedTheme==='dark'||savedTheme==='light')document.documentElement.setAttribute('data-theme',savedTheme);}catch(_){}</script>
 <style id="audit-boot-style">
   html,body{min-height:100%;margin:0}#auditAuthGate{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;overflow:auto;padding:20px;box-sizing:border-box;background:#102e30;color:#20383a;font-family:"B Nazanin","BNazanin","Nazanin","HesabrasiVazir",Tahoma,sans-serif}#auditAuthGate[hidden]{display:none!important}body.audit-booting>:not(#auditAuthGate){visibility:hidden!important}.audit-login-backdrop{display:grid;place-items:center;width:min(100%,1000px);min-height:min(640px,calc(100dvh - 40px));border-radius:18px;background:radial-gradient(circle at 15% 18%,#1f5550 0,transparent 34%),linear-gradient(130deg,#102e30,#173f40 55%,#1b4b47)}.audit-login-layout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(300px,420px);gap:clamp(22px,5vw,68px);align-items:center;width:100%;box-sizing:border-box;padding:clamp(22px,5vw,60px)}.audit-login-brand{color:#eef7f4}.audit-login-mark{display:grid;place-items:center;width:52px;height:52px;border:1px solid #b0ddd35c;border-radius:14px;color:#c0e9de;font-size:24px}.audit-eyebrow,.audit-login-eyebrow{color:#b6d8d0;font-size:11px;font-weight:800}.audit-login-brand h1{max-width:16ch;margin-block:12px;font-size:clamp(21px,2.8vw,30px);line-height:1.45;overflow-wrap:normal;word-break:normal}.audit-login-brand p,.audit-login-brand li{color:#d0e4df;line-height:1.9}.audit-login-panel{padding:clamp(22px,4vw,38px);border:1px solid #ffffffc2;border-radius:15px;background:#fff;box-shadow:0 28px 70px #06171955}.audit-login-panel h2{margin:8px 0}.audit-login-panel>p{color:#667a7c;line-height:1.8}.audit-login-panel form{display:grid;gap:13px}.audit-login-panel form>label{display:grid;gap:7px;font-size:12px;font-weight:700}.audit-login-panel input{box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #d6e1e0;border-radius:7px}.audit-login-error{min-height:20px;margin:0;color:#176c64;font-size:12px}.audit-login-submit{min-height:44px;border:0;border-radius:7px;background:#176c64;color:#fff;font:inherit;font-weight:750;cursor:pointer}.audit-login-submit:disabled{opacity:.7;cursor:wait}.audit-demo-hint{margin-top:15px;color:#667a7c;font-size:11px}.audit-field-optional{color:#7b8988;font-size:10px}@media(max-width:650px){#auditAuthGate{padding:0}.audit-login-backdrop{min-height:100dvh;border-radius:0}.audit-login-layout{grid-template-columns:1fr;padding:18px}.audit-login-brand{display:none}}
@@ -2034,6 +2034,13 @@ body.meta-stage-active .wrap{display:none!important;}
 .ana-levels{gap:0;margin:14px 0;}
 .sample-picker-launch,.account-tree-launch{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:12px 0;padding:12px 0;border-block:1px solid var(--line);}
 #sampleOpenPicker,#anaOpenAccountPicker{min-height:42px;}
+.sample-account-reminder{display:flex;align-items:flex-start;gap:9px;max-height:0;margin:0 18px;overflow:hidden;opacity:0;transform:translateY(-5px);transition:max-height .28s ease,margin .28s ease,opacity .22s ease,transform .22s ease;color:var(--ink);}
+.sample-account-reminder.is-visible{max-height:140px;margin:10px 18px;opacity:1;transform:translateY(0);}
+.sample-account-reminder-icon{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent);font-weight:800;}
+.sample-account-reminder-copy{min-width:0;padding:2px 0;font-size:.83rem;line-height:1.65;}
+.sample-account-reminder-copy strong{display:block;color:var(--accent);font-weight:800;}
+.sample-account-reminder-copy span{color:var(--muted);}
+@media(prefers-reduced-motion:reduce){.sample-account-reminder{transition:none;transform:none}}
 /* Unified sampling workbench: choose accounts and review samples in one continuous step. */
 .sample-workbench-card{overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));box-shadow:0 5px 16px #102a350a}
 .sample-workbench-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px 0 10px;padding:2px 0 10px;border-bottom:1px solid var(--line)}
@@ -3848,11 +3855,12 @@ function comboAgg(levelIdx){
 let CURRENT_MODAL_PAGE=0,AUDIT_ACCT_PICKER_BUSY=false;
 // The previous 200-row cap displayed roughly eleven pages; retain its observed ~18 events/page ratio for a 30-page raw-preview budget.
 const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_PAGE_LIMIT=30,SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE=18,SAMPLE_RAW_PREVIEW_LIMIT=SAMPLE_RAW_PREVIEW_PAGE_LIMIT*SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
+function syncSampleAccountReminder(){const reminder=document.getElementById('sampleAccountReminder');if(!reminder)return;const visible=CURRENT_MODAL_MODE==='sample'&&WORKSHEET_ACCOUNTS.length===0;reminder.classList.toggle('is-visible',visible);reminder.setAttribute('aria-hidden',String(!visible));}
 function openAcctModal(levelIdx,mode='sample'){
   if(mode==='sample'&&Math.max(FULL_ROWS.length,ACCOUNT_ROWS.length)>1500&&!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
     return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً صبر کنید؛ سیستم در حال پردازش می باشد.'}).catch(error=>console.error('Account picker preparation failed',error));
   }
-  CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
+  CURRENT_MODAL_MODE=mode;ensureAcctModal();syncSampleAccountReminder();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
   CURRENT_MODAL_LEVEL = levelIdx;
   CURRENT_MODAL_ROWS = comboAgg(levelIdx);CURRENT_MODAL_PAGE=0;document.getElementById('sampleAcctSearch').value='';
   if(!SORT_STATE[levelIdx]) SORT_STATE[levelIdx] = {col:'code', dir:1};
@@ -3935,6 +3943,7 @@ function renderModalTable(){
   const cols = [['code','کد'],['title','عنوان'],['opening','مانده ابتدای سال'],['debit','گردش بدهکار'],['credit','گردش بستانکار'],['balance','مانده پایان سال']];
   const arrow = k => st.col===k ? (st.dir===1?' ▲':' ▼') : '';
   const table = document.getElementById('modalTable');
+  syncSampleAccountReminder();
   table.querySelector('thead').innerHTML = '<tr><th></th>'+cols.map(([k,l])=>`<th data-col="${k}" aria-sort="${st.col===k?(st.dir===1?'ascending':'descending'):'none'}">${l}${arrow(k)}</th>`).join('')+'</tr>';
   table.querySelector('tbody').innerHTML = visible.length ? visible.map(([key,info])=>{
     const balance = endBalance(info);
@@ -3981,8 +3990,10 @@ function renderModalTable(){
         removeWorksheetAccount(idx);
         // A cancelled removal leaves the account and its checkbox selected.
         if(cb.isConnected)cb.checked=WORKSHEET_ACCOUNTS.some(w=>sampleAccountMatchesPath(w,levelIdx,key));
+        syncSampleAccountReminder();
         return;
       }
+      syncSampleAccountReminder();
       const preparePreview=()=>{ensureRawPreviews();renderOutputStep();checkStale();renderStepper();};
             void auditBusyRun('ساخت پیش‌نمایش حساب انتخاب‌شده',async progress=>{
         progress(10,'حفظ جامعه کامل و آماده‌سازی پیش‌نمایش محدود…');await auditBusyYield();ensureRawPreviews();
@@ -4031,7 +4042,7 @@ function confirmBankModalAccounts(){
 function ensureAcctModal(){
   if(!document.getElementById('acctModal')){
     const mv=document.createElement('div');
-    mv.innerHTML=`<div class="modal-overlay" id="acctModal"><div class="modal-box"><div class="modal-head"><span id="modalTitle"></span><button type="button" class="modal-close app-dialog-close" id="modalCloseBtn" aria-label="بستن انتخاب حساب">×</button></div><div class="sample-picker-path" style="padding:8px 20px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="sampleAcctBack">سطح قبل</button><span id="sampleAcctPath" aria-live="polite"></span></div><div style="padding:8px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="sampleAcctSearch">جست‌وجوی حساب در همین سطح</label><input id="sampleAcctSearch" type="search" placeholder="کد یا عنوان حساب" style="min-width:0;flex:1 1 180px"><button type="button" class="btn" id="sampleAcctPrev">صفحه قبل</button><span id="sampleAcctPage" role="status" aria-live="polite"></span><button type="button" class="btn" id="sampleAcctNext">صفحه بعد</button><button type="button" class="btn" id="bankModalSelectAll" hidden>انتخاب همه حساب‌های تفصیلی</button><button type="button" class="btn" id="bankModalClearAll" hidden>لغو انتخاب همه</button></div><div class="scrollx modal-body"><table id="modalTable"><thead></thead><tbody></tbody></table></div><div class="modal-foot" id="bankModalFooter" hidden style="display:flex;justify-content:flex-end;gap:8px;padding:10px 20px;border-top:1px solid var(--line)"><button type="button" class="btn confirm" id="bankModalAccept">تأیید انتخاب حساب‌ها</button></div></div></div>`;
+    mv.innerHTML=`<div class="modal-overlay" id="acctModal"><div class="modal-box"><div class="modal-head"><span id="modalTitle"></span><button type="button" class="modal-close app-dialog-close" id="modalCloseBtn" aria-label="بستن انتخاب حساب">×</button></div><div class="sample-account-reminder" id="sampleAccountReminder" role="status" aria-live="polite" aria-hidden="true"><span class="sample-account-reminder-icon" aria-hidden="true">!</span><div class="sample-account-reminder-copy"><strong>هنوز حسابی انتخاب نکرده‌اید</strong><span>برای تهیه کاربرگ نمونه، لطفاً یک حساب را از تراز انتخاب کنید.</span></div></div><div class="sample-picker-path" style="padding:8px 20px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="sampleAcctBack">سطح قبل</button><span id="sampleAcctPath" aria-live="polite"></span></div><div style="padding:8px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="sampleAcctSearch">جست‌وجوی حساب در همین سطح</label><input id="sampleAcctSearch" type="search" placeholder="کد یا عنوان حساب" style="min-width:0;flex:1 1 180px"><button type="button" class="btn" id="sampleAcctPrev">صفحه قبل</button><span id="sampleAcctPage" role="status" aria-live="polite"></span><button type="button" class="btn" id="sampleAcctNext">صفحه بعد</button><button type="button" class="btn" id="bankModalSelectAll" hidden>انتخاب همه حساب‌های تفصیلی</button><button type="button" class="btn" id="bankModalClearAll" hidden>لغو انتخاب همه</button></div><div class="scrollx modal-body"><table id="modalTable"><thead></thead><tbody></tbody></table></div><div class="modal-foot" id="bankModalFooter" hidden style="display:flex;justify-content:flex-end;gap:8px;padding:10px 20px;border-top:1px solid var(--line)"><button type="button" class="btn confirm" id="bankModalAccept">تأیید انتخاب حساب‌ها</button></div></div></div>`;
     document.body.appendChild(mv.firstElementChild);
   }
   document.getElementById('modalCloseBtn').onclick=closeAcctModal;
@@ -4508,7 +4519,7 @@ function renderOutputStep(){
     </div>
     <div class="btnrow"><button type="button" class="confirm" id="applyAllSamplesBtn" ${hasAccounts?'':'disabled'}>اعمال و بازسازی همه کاربرگ‌ها</button></div>
     <div class="sample-preview-section">
-      <div class="sample-preview-heading"><div><h2>پیش‌نمایش</h2></div><button type="button" class="sample-column-reset-btn" id="sampleResetAllColumns" title="حذف همه تغییرات دستی و بازگشت عرض ستون‌ها به حالت خودکار پیش‌فرض" disabled>بازنشانی همه ستون‌ها</button><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
+      <div class="sample-preview-heading"><div><h2>پیش‌نمایش</h2></div><button type="button" class="sample-column-reset-btn" id="sampleResetAllColumns" title="حذف همه تغییرات دستی و بازگشت عرض ستون‌ها به حالت خودکار پیش‌فرض" disabled>بازگشت همه ستون‌ها به پیش‌فرض</button><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
       <div id="staleBox"></div>
       ${hasAccounts?'':sampleEmptyPreviewHTML()}
       <div id="sheetViews"></div>
@@ -4580,7 +4591,7 @@ function drawSheets(preserveScroll){
     `<button type="button" class="${k===ACTIVE_SHEET?'active':''}" data-tab="${k}" title="${esc(x.w.pathLabel)}">${esc(accLabel(x.w))}</button>`).join('');
   views.innerHTML=SHEET_OUT.map((x,k)=>
     `<div class="sheetwrap ${k===ACTIVE_SHEET?'':'hide'}" data-view="${k}" data-raw-preview="${x.rawPreview?'1':'0'}">
-      <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}${x.w?._manualCols?.[SHEET_CFG.orientation]?`<button type="button" class="sample-column-reset-btn" data-sample-columns-reset="${k}" title="بازگشت عرض ستون‌ها به تنظیم خودکار بر اساس محتوا">بازگشت به پیش‌فرض</button>`:''}</div>
+      <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}${x.w?._manualCols?.[SHEET_CFG.orientation]?`<button type="button" class="sample-column-reset-btn" data-sample-columns-reset="${k}" title="بازگشت عرض ستون‌های این کاربرگ به حالت پیش‌فرض خودکار">بازگشت به پیش‌فرض ستون‌ها</button>`:''}</div>
       ${x.rawPreview?`<div class="raw-preview-banner no-print">${x.rawRows?.length>SAMPLE_RAW_PREVIEW_LIMIT?`برای روان ماندن برنامه، پیش‌نمایش خام تا حدود ${faNum(SAMPLE_RAW_PREVIEW_PAGE_LIMIT)} صفحه (حداکثر ${faNum(SAMPLE_RAW_PREVIEW_LIMIT)} رویداد نخست) نشان داده می‌شود؛ جامعه کامل هنگام اعمال نمونه‌گیری استفاده خواهد شد.`:'همه رویدادهای جاری حساب نمایش داده شده‌اند؛ هنوز نمونه‌گیری اعمال نشده است.'}</div>`:''}
       ${x.error?`<div class="err sample-output-error no-print">${esc(x.error)}</div>`:''}
       ${rowSizePanel(x.w)}
@@ -20250,7 +20261,8 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   window.auditNavigateAfterMenuClose=navigateAfterMenuClose;
   function closeTab(key){
     const index=tabs.findIndex(x=>x.key===key);if(index<0)return;const wasActive=activeKey===key;tabs.splice(index,1);
-    if(wasActive){const fallback=tabs[Math.min(index,tabs.length-1)]||tabs[tabs.length-1];if(fallback){if(fallback.view)openWorkspaceView(fallback.view,fallback.label);else{activeViewKey='';activeKey=fallback.key;openModule(fallback.module,fallback.step);}}else{activeViewKey='';activeKey='';showView('dashboard');gotoModule('home');}}
+    if(!tabs.length){openWorkspaceView('dashboard','داشبورد');return;}
+    if(wasActive){const fallback=tabs[Math.min(index,tabs.length-1)]||tabs[tabs.length-1];if(fallback){if(fallback.view)openWorkspaceView(fallback.view,fallback.label);else{activeViewKey='';activeKey=fallback.key;openModule(fallback.module,fallback.step);}}}
     renderTabs();recordRoute();
   }
   function handleNav(event){
