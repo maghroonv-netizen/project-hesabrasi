@@ -2655,11 +2655,10 @@ function auditBusyStart(label,options={}){
 }
 function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;if(detail)AUDIT_BUSY_DETAIL=detail;if(AUDIT_BUSY_PENDING?.options?.progress)auditBusyRenderProgress(percent,detail);}
 function auditBusyFinish(token,options={}){
-  if(token!==AUDIT_BUSY_TOKEN)return;const hadRealProgress=!!AUDIT_BUSY_PENDING?.options?.progress;clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;AUDIT_BUSY_PENDING=null;
+  if(token!==AUDIT_BUSY_TOKEN)return;clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;AUDIT_BUSY_PENDING=null;
   const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
   if(options.error){const copy=overlay.querySelector('.audit-busy-detail');if(copy)copy.textContent=options.error;}
-  else{overlay.classList.add('is-done');if(hadRealProgress)auditBusyRenderProgress(100,AUDIT_BUSY_MESSAGE);}
-  const hideDelay=Number.isFinite(options.hideDelay)?Math.max(0,options.hideDelay):options.error?900:380;
+  const hideDelay=options.error?(Number.isFinite(options.hideDelay)?Math.max(0,options.hideDelay):900):0;
   setTimeout(()=>{if(AUDIT_BUSY_TOKEN!==token)return;overlay.classList.remove('is-visible');overlay.hidden=true;overlay.innerHTML='';},hideDelay);
 }
 function auditBusyYield(delay=45){return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,delay)));}
@@ -3858,7 +3857,7 @@ function openAcctModal(levelIdx,mode='sample'){
   document.getElementById('modalTitle').textContent = 'تراز حساب‌ها — برای ورود به زیرحساب دابل‌کلیک کنید';
   document.getElementById('bankModalSelectAll').hidden=mode!=='bank-cutoff';document.getElementById('bankModalClearAll').hidden=mode!=='bank-cutoff';document.getElementById('bankModalFooter').hidden=mode!=='bank-cutoff';
   renderModalTable();
-  const modal=document.getElementById('acctModal');modal.hidden=false;modal.setAttribute('aria-hidden','false');modal.classList.add('open');
+  const modal=document.getElementById('acctModal');modal.hidden=false;modal.setAttribute('aria-hidden','false');modal.classList.add('open');const accept=document.getElementById('bankModalAccept');if(accept)accept.disabled=false;
 }
 function closeAcctModal(){
   const modal=document.getElementById('acctModal');if(!modal)return;modal.classList.remove('open');modal.hidden=true;modal.setAttribute('aria-hidden','true');
@@ -4012,6 +4011,18 @@ function rowsForWorksheetAccount(w){
   for(let i=0;i<=w.levelIdx;i++) f = f.filter(r => (r[ACCOUNT_LEVELS[i].code]+'|'+r[ACCOUNT_LEVELS[i].title]) === w.keyPath[i]);
   return f;
 }
+function confirmBankModalAccounts(){
+ const adapter=CURRENT_BANK_PICKER_ADAPTER;if(!adapter)return;
+ const button=document.getElementById('bankModalAccept');if(button)button.disabled=false;
+ let selected=adapter.selected?.()||[];
+ if(!selected.length){
+  const keys=[...document.querySelectorAll('#modalTable input.wsCheck:checked')].flatMap(input=>{const info=CURRENT_MODAL_ROWS.find(([key])=>key===input.dataset.key)?.[1];return info?bankModalLeafNodes(info,CURRENT_MODAL_LEVEL).map(node=>node.key):[];});
+  if(keys.length)adapter.select?.([...new Set(keys)],true);
+  selected=adapter.selected?.()||[];
+ }
+ if(!selected.length){alert('برای ادامه دست‌کم یک حساب تفصیلی را انتخاب کنید.');return;}
+ adapter.accept?.();closeAcctModal();
+}
 function ensureAcctModal(){
   if(!document.getElementById('acctModal')){
     const mv=document.createElement('div');
@@ -4026,7 +4037,7 @@ function ensureAcctModal(){
   document.getElementById('sampleAcctNext').onclick=()=>{CURRENT_MODAL_PAGE++;renderModalTable();};
   document.getElementById('bankModalSelectAll').onclick=()=>{if(CURRENT_MODAL_MODE!=='bank-cutoff')return;for(const [,info] of CURRENT_MODAL_ROWS)applyBankModalSelection(info,true);renderModalTable();CURRENT_BANK_PICKER_CALLBACK?.();};
   document.getElementById('bankModalClearAll').onclick=()=>{if(CURRENT_MODAL_MODE!=='bank-cutoff')return;CURRENT_BANK_PICKER_ADAPTER?.clear?.();renderModalTable();CURRENT_BANK_PICKER_CALLBACK?.();};
-  document.getElementById('bankModalAccept').onclick=()=>{if(CURRENT_MODAL_MODE!=='bank-cutoff')return;CURRENT_BANK_PICKER_ADAPTER?.accept?.();};
+  document.getElementById('bankModalAccept').onclick=confirmBankModalAccounts;
 }
 function accountRows(w){
   // اسناد ابتدای سال هرگز وارد نمونه‌گیری و متن کاربرگ نمی‌شوند؛ فقط در جدول تفکیک پایین کاربرگ می‌آیند

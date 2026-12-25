@@ -53,8 +53,10 @@ test('short work skips the loading screen; long work keeps the requested generic
   await new Promise(resolve => setTimeout(resolve, 250));
   assert.equal(overlay.querySelector('.audit-busy-progress-fill').style.width, '47%', 'the chart stays at the last measured value; no timer invents progress');
   w.auditBusyFinish(token);
-  await new Promise(resolve => setTimeout(resolve, 450));
-  assert.equal(overlay.hidden, true);
+  assert.equal(overlay.classList.contains('is-done'),false,'completion never replaces the spinner with a checkmark');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent,'سیستم در حال پردازش می باشد.','the wait copy remains unchanged until the overlay is hidden');
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(overlay.hidden, true,'a successful operation simply hides the wait screen when finished');
 
   const spinnerToken=w.auditBusyStart('عملیات عمومی طولانی', { progress: false });
   await new Promise(resolve => setTimeout(resolve, 2050));
@@ -79,7 +81,7 @@ test('every long Excel read gets the shared blurred spinner overlay without repl
   const { dom, window: w } = boot();
   t.after(() => w.close());
   const originalPage=w.document.querySelector('#auditAuthGate')?.innerHTML;
-  w.eval(`auditParseWorkbook=()=>{window.__overlayVisibleAtParseStart=!document.querySelector('#auditBusyOverlay').hidden;const until=Date.now()+2100;while(Date.now()<until){};return {SheetNames:['اسناد'],Sheets:{اسناد:{}}};};`);
+  w.eval(`auditParseWorkbook=()=>{const overlay=document.querySelector('#auditBusyOverlay');window.__overlayVisibleAtParseStart=!overlay.hidden;window.__spinnerAtParseStart=!!overlay.querySelector('.audit-busy-spinner');const until=Date.now()+2100;while(Date.now()<until){};return {SheetNames:['اسناد'],Sheets:{اسناد:{}}};};`);
   const file=new w.File(['slow import'],'slow.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const reading=w.auditReadWorkbookFile(file);
   const workbook=await reading;
@@ -87,12 +89,10 @@ test('every long Excel read gets the shared blurred spinner overlay without repl
   const overlay=w.document.querySelector('#auditBusyOverlay');
   assert.deepEqual(Array.from(workbook.SheetNames),['اسناد']);
   assert.equal(w.__overlayVisibleAtParseStart,true,'the blurred overlay is painted before synchronous Excel parsing can block the browser');
-  assert.equal(overlay.hidden,false,'the shared overlay remains visible while the long Excel parse is finishing');
-  assert.ok(overlay.querySelector('.audit-busy-spinner'),'the long file read uses the rotating spinner');
-  assert.equal(overlay.querySelector('.audit-busy-progress-wrap').hidden,true,'file reading does not invent a percentage');
-  assert.equal(w.document.querySelector('#auditAuthGate')?.innerHTML,originalPage,'the current screen remains visible beneath the blur');
-  await new Promise(resolve=>setTimeout(resolve,260));
-  assert.equal(overlay.hidden,true,'the wait overlay clears when Excel parsing finishes');
+  assert.equal(w.__spinnerAtParseStart,true,'the long file read shows its rotating spinner during parsing');
+  assert.equal(overlay.hidden,true,'the wait overlay disappears as soon as Excel parsing finishes');
+  assert.equal(overlay.classList.contains('is-done'),false,'the overlay never flashes an early completion checkmark');
+  assert.equal(w.document.querySelector('#auditAuthGate')?.innerHTML,originalPage,'the current screen remains visible beneath the blur while parsing');
 });
 
 test('sampling account selection keeps its wait overlay during large balance aggregation', async t => {
