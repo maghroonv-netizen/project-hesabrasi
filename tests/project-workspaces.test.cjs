@@ -386,6 +386,11 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   assert.equal(sheetNav.querySelector('[data-mw-scroll="left"]').hidden,false,'the left scroll control remains visible');
   assert.equal(sheetNav.querySelector('[data-mw-scroll="right"]').hidden,false,'the right scroll control remains visible');
   assert.equal(w.document.querySelector('.audit-mw-tree'),null,'workpaper selection is no longer moved into a separate vertical tree');
+  const shellViewport=w.document.querySelector('#auditShellContent');shellViewport.scrollTop=137;let outerScrollByCalls=0;w.scrollBy=()=>{outerScrollByCalls++;};
+  const anotherWorkpaper=[...horizontalNav.querySelectorAll('[data-mw-view]')].find(button=>!button.hasAttribute('aria-current'));
+  assert.ok(anotherWorkpaper,'another workpaper is available to select');anotherWorkpaper.click();
+  assert.equal(shellViewport.scrollTop,137,'changing the selected workpaper preserves the app scroll position');
+  assert.equal(outerScrollByCalls,0,'changing the selected workpaper does not scroll the outer page');
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 

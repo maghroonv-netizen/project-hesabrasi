@@ -19281,7 +19281,7 @@ function installRowResizing(host){
   handle.onkeydown=event=>{if(!['ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();setHeight(kind,((MW.rowHeights.get(widthKey())||{})[kind]??height())+(event.key==='ArrowDown'?.5:-.5),true);};
  });
 }
-function keepWorkpaperScroll(action){const x=window.scrollX,y=window.scrollY,preview=document.getElementById('mwPreview'),left=preview?.scrollLeft,top=preview?.scrollTop;try{return action();}finally{const next=document.getElementById('mwPreview');if(next&&left!=null){next.scrollLeft=left;next.scrollTop=top;}if(window.scrollX!==x||window.scrollY!==y)window.scrollTo({left:x,top:y,behavior:'instant'});}}
+function keepWorkpaperScroll(action){const x=window.scrollX,y=window.scrollY,viewport=document.getElementById('auditShellContent'),viewportTop=viewport?.scrollTop,preview=document.getElementById('mwPreview'),left=preview?.scrollLeft,top=preview?.scrollTop;try{return action();}finally{const next=document.getElementById('mwPreview');if(next&&left!=null){next.scrollLeft=left;next.scrollTop=top;}if(viewport&&viewportTop!=null)viewport.scrollTop=viewportTop;if(window.scrollX!==x||window.scrollY!==y)window.scrollTo({left:x,top:y,behavior:'instant'});}}
 // Compute carry totals from source metrics once per continuous section. Totals,
 // displayed classification breakdowns and existing carry rows are never inputs.
 function workpaperCarryBoundaries(data,rows){
@@ -19489,17 +19489,13 @@ function renderContent(){sync();const h=document.getElementById('mainWorkpaperMo
  });
  if(sheetMenu)sheetMenu.querySelector('[data-mw-sheet-action]').onclick=()=>{
   const item=sheets.find(x=>x.key===sheetMenu.dataset.key);if(!item)return;
-  // Rebuilding the preview may replace several pages and clamp the document's
-  // scroll position. Keep the sheet bar anchored where the user was working.
-  const barTop=h.querySelector('.mw-nav-wrap')?.getBoundingClientRect().top;
   if(isHiddenSheet(item)){MW.hiddenSheets.delete(item.key);if(item.code&&!occupied.has(item.code))(item.view==='accounts'?MW.visibleEmptyPapers:MW.visibleEmptyAnalyses).add(item.code);MW.detailId='';MW.assetGl='';MW.accountLevel='major';MW.view=item.view;if(item.code)MW.active=item.code;}
   else MW.hiddenSheets.add(item.key);closeSheetMenu();render();
-  const nextBar=h.querySelector('.mw-nav-wrap');if(nextBar&&barTop!=null)window.scrollBy({top:nextBar.getBoundingClientRect().top-barTop,left:0,behavior:'instant'});
   [...h.querySelectorAll('[data-mw-sheet-more]')].find(button=>button.dataset.mwSheetMore===item.key)?.focus({preventScroll:true});
  };
 
  const hiddenNav=h.querySelector('.mw-hidden-nav');if(hiddenNav){const left=h.querySelector('[data-mw-hidden-scroll="left"]'),right=h.querySelector('[data-mw-hidden-scroll="right"]');hiddenNav.scrollLeft=MW.hiddenNavScroll;hiddenNav.onscroll=()=>{MW.hiddenNavScroll=hiddenNav.scrollLeft;updateWorkpaperNavArrows();};left.onclick=()=>hiddenNav.scrollBy({left:-Math.max(120,hiddenNav.clientWidth*.75),behavior:'smooth'});right.onclick=()=>hiddenNav.scrollBy({left:Math.max(120,hiddenNav.clientWidth*.75),behavior:'smooth'});}
- const nav=h.querySelector('.mw-nav');if(nav){const left=h.querySelector('[data-mw-scroll="left"]'),right=h.querySelector('[data-mw-scroll="right"]');nav.scrollLeft=MW.navScroll;nav.onscroll=()=>{MW.navScroll=nav.scrollLeft;updateWorkpaperNavArrows();};left.onclick=()=>nav.scrollBy({left:-Math.max(120,nav.clientWidth*.75),behavior:'smooth'});right.onclick=()=>nav.scrollBy({left:Math.max(120,nav.clientWidth*.75),behavior:'smooth'});updateWorkpaperNavArrows();}h.querySelectorAll('[data-mw-view]').forEach(b=>b.onclick=()=>{const top=nav.getBoundingClientRect().top;MW.navScroll=nav.scrollLeft;MW.detailId='';MW.assetGl='';MW.accountLevel='major';MW.view=b.dataset.mwView;if(b.dataset.mwActive)MW.active=b.dataset.mwActive;render();const next=h.querySelector('.mw-nav');if(next){next.querySelector('[aria-current=page]')?.focus({preventScroll:true});window.scrollBy(0,next.getBoundingClientRect().top-top);}});
+ const nav=h.querySelector('.mw-nav');if(nav){const left=h.querySelector('[data-mw-scroll="left"]'),right=h.querySelector('[data-mw-scroll="right"]');nav.scrollLeft=MW.navScroll;nav.onscroll=()=>{MW.navScroll=nav.scrollLeft;updateWorkpaperNavArrows();};left.onclick=()=>nav.scrollBy({left:-Math.max(120,nav.clientWidth*.75),behavior:'smooth'});right.onclick=()=>nav.scrollBy({left:Math.max(120,nav.clientWidth*.75),behavior:'smooth'});updateWorkpaperNavArrows();}h.querySelectorAll('[data-mw-view]').forEach(b=>b.onclick=()=>{MW.navScroll=nav.scrollLeft;MW.detailId='';MW.assetGl='';MW.accountLevel='major';MW.view=b.dataset.mwView;if(b.dataset.mwActive)MW.active=b.dataset.mwActive;render();h.querySelector('.mw-nav [aria-current=page]')?.focus({preventScroll:true});});
 
  const reset=h.querySelector('#mwResetWidths');if(reset)reset.onclick=()=>{resetColumnLayouts();paginate();};const btn=h.querySelector('#mwPrint');if(btn)btn.onclick=printPaper;if(acc.length){paginate();if(document.fonts?.ready)document.fonts.ready.then(()=>{if(h.isConnected&&CUR_MODULE==='mainWorkpaper')paginate();});}
 }
