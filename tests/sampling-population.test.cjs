@@ -95,7 +95,7 @@ test('every long Excel read gets the shared blurred spinner overlay without repl
   assert.equal(overlay.hidden,true,'the wait overlay clears when Excel parsing finishes');
 });
 
-test('opening the account picker never shows the shared wait overlay', async t => {
+test('sampling account selection keeps its wait overlay during large balance aggregation', async t => {
   const { dom, window: w } = boot();
   t.after(() => w.close());
   await login(w);
@@ -105,9 +105,13 @@ test('opening the account picker never shows the shared wait overlay', async t =
     WORKSHEET_ACCOUNTS=[];SORT_STATE={0:{col:'code',dir:1}};
   `);
   w.eval(`const originalComboAgg=comboAgg;window.__overlayAtAccountAggregation=false;comboAgg=function(...args){window.__overlayAtAccountAggregation=!!document.querySelector('#auditBusyOverlay:not([hidden])');return originalComboAgg.apply(this,args);};`);
-  w.eval('openAcctModal(0)');
-  assert.equal(w.__overlayAtAccountAggregation,false,'opening the account picker and aggregating its rows do not show the wait overlay');
-  assert.equal(w.document.querySelector('#auditBusyOverlay')?.hidden??true,true,'the shared wait overlay stays hidden when adding an account');
+  const preparing=w.eval('openAcctModal(0)');
+  const overlay=w.document.querySelector('#auditBusyOverlay');
+  assert.ok(overlay&&!overlay.hidden,'entering account selection inside sampling shows the wait overlay for large aggregation');
+  assert.equal(overlay.querySelector('.audit-busy-title').textContent,'لطفاً صبر کنید');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent,'سیستم در حال پردازش می باشد.');
+  await preparing;
+  assert.equal(w.__overlayAtAccountAggregation,true,'the overlay appears before the expensive account aggregation begins');
   assert.ok(w.document.querySelector('#acctModal.open'), 'the account list opens after aggregation completes');
   assert.equal(w.document.querySelectorAll('#modalTable tbody tr.modal-row').length, 100);
 });

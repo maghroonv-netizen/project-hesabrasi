@@ -2872,12 +2872,8 @@ function stepReady(n){
   return false;
 }
 function stepIndex(n){ const L=curSteps(); const i=L.findIndex(s=>s.n===String(n)); return i<0?0:i; }
-let AUDIT_GOTO_BUSY=false;
 function gotoModule(mid, step){
-  if(mid!=='home'&&FULL_ROWS.length>1500&&!AUDIT_GOTO_BUSY&&typeof auditBusyRun==='function'){
-    return auditBusyRun('آماده‌سازی فضای کار',async progress=>{AUDIT_GOTO_BUSY=true;try{progress(8,'در حال آماده‌سازی بخش انتخاب‌شده…');await auditBusyYield();progress(48,'در حال بارگذاری محاسبات و داده‌های پرونده…');gotoModule(mid,step);progress(95,'فضای کار آماده شد.');}finally{AUDIT_GOTO_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال آماده‌سازی بخش انتخاب‌شده است.'}).catch(error=>window.alert(error.message||'بازکردن فضای کار انجام نشد.'));
-  }
-  if(mid==='home'){ CUR_MODULE='home'; if(FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';renderModuleHome(); paint(); return; }
+  if(mid==='home'){  CUR_MODULE='home'; if(FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';renderModuleHome(); paint(); return; }
   if(ENTRY.phase==='upload'&&FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';
   if(!MODULE_STEPS[mid]) return;
   CUR_MODULE=mid;
@@ -3848,10 +3844,13 @@ function comboAgg(levelIdx){
   return [...agg.entries()];
 }
 
-let CURRENT_MODAL_PAGE=0;
+let CURRENT_MODAL_PAGE=0,AUDIT_ACCT_PICKER_BUSY=false;
 // The previous 200-row cap displayed roughly eleven pages; retain its observed ~18 events/page ratio for a 30-page raw-preview budget.
 const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_PAGE_LIMIT=30,SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE=18,SAMPLE_RAW_PREVIEW_LIMIT=SAMPLE_RAW_PREVIEW_PAGE_LIMIT*SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
 function openAcctModal(levelIdx,mode='sample'){
+  if(mode==='sample'&&Math.max(FULL_ROWS.length,ACCOUNT_ROWS.length)>1500&&!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
+    return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:false,immediate:true,detail:'لطفاً صبر کنید؛ سیستم در حال پردازش می باشد.'}).catch(error=>console.error('Account picker preparation failed',error));
+  }
   CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
   CURRENT_MODAL_LEVEL = levelIdx;
   CURRENT_MODAL_ROWS = comboAgg(levelIdx);CURRENT_MODAL_PAGE=0;document.getElementById('sampleAcctSearch').value='';
@@ -20232,7 +20231,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   }
   function handleNav(event){
     const module=event.target.closest('[data-shell-module]'),route=event.target.closest('[data-shell-route-module]');
-    if(module){const id=module.dataset.shellModule;return navigateAfterMenuClose(labelFor(id),()=>openModule(id),id!=='home');}
+    if(module){const id=module.dataset.shellModule;return navigateAfterMenuClose(labelFor(id),()=>openModule(id),false);}
     if(route){const id=route.dataset.shellRouteModule;return navigateAfterMenuClose(labelFor(id,route.dataset.shellRouteStep),()=>openModule(id,route.dataset.shellRouteStep),true);}
     if(event.target.closest('[data-shell-case]')){if(!FULL_ROWS.length&&ENTRY.phase==='upload')return;return navigateAfterMenuClose('مشخصات پرونده',()=>{caseWorkspaceView='details';openWorkspaceView('details','مشخصات پرونده');renderNav();},false);}
     if(event.target.closest('[data-shell-upload]'))return navigateAfterMenuClose('بارگذاری فایل‌های اکسل',()=>{caseWorkspaceView='files';CUR_MODULE='home';ENTRY.phase='upload';renderModuleHome();paint();},false);
@@ -21107,7 +21106,7 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
         renderProductHeading();
       },['catalog','ai'].includes(view));
     }
-    if(target.matches('[data-catalog-open]')){const id=target.dataset.catalogOpen,item=itemById(id);return window.auditNavigateAfterMenuClose(item?.title||'کاربرگ',()=>openItem(id),true);}
+    if(target.matches('[data-catalog-open]')){const id=target.dataset.catalogOpen,item=itemById(id),isModuleEntry=['module','main-workpaper'].includes(item?.type);return window.auditNavigateAfterMenuClose(item?.title||'کاربرگ',()=>openItem(id),!isModuleEntry);}
     if(target.matches('[data-catalog-favorite]')){toggleFavorite(target.dataset.catalogFavorite);return;}
     if(target.matches('[data-demo-logout]')){signOut();return;}
   }

@@ -294,6 +294,20 @@ test('confirmed ledger workpapers stay enabled while the manager is showing its 
   assert.equal(errors.length,0,errors.join('\n'));
 });
 
+test('entering a module on a large ledger skips navigation wait previews while internal module work remains separate', async t => {
+  const {dom,window:w,errors}=boot();t.after(()=>w.close());await login(w);
+  const rows=Array.from({length:1601},(_,i)=>({'کد حساب کل':'61','عنوان حساب کل':'هزینه‌های اداری','کد حساب معین':'6101','عنوان حساب معین':'حقوق','شماره سند':String(i+1),'شماره ردیف':'1','تاریخ':'۱۴۰۴/۰۱/۰۲','نوع سند':'عمومی','شرح سند':'نمونه','شرح ردیف':'نمونه','بدهکار':100,'بستانکار':0}));
+  Object.defineProperty(w,'innerWidth',{value:390,configurable:true});
+  w.eval(`FULL_ROWS=${JSON.stringify(rows)};ACCOUNT_ROWS=FULL_ROWS;currentHeaders=Object.keys(FULL_ROWS[0]);ENTRY.phase='ready';window.sharedOpeningReady=()=>true;`);
+  w.dispatchEvent(new w.Event('audit-import-confirmed'));await wait(40);
+  const sample=w.document.querySelector('.audit-product-nav [data-catalog-open="module:sample"]');assert.ok(sample&&!sample.disabled,'the sampling module is available from the product navigation');
+  w.document.querySelector('#auditMobileNavToggle').click();assert.ok(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'));
+  sample.click();assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'),false,'the drawer closes without covering the destination');
+  await waitFor(()=>w.eval('CUR_MODULE')==='sample','the selected module opens after the mobile drawer closes');
+  assert.equal(w.document.querySelector('#auditBusyOverlay')?.hidden??true,true,'large-ledger module entry does not blur the page or show a wait card');
+  assert.equal(errors.length,0,errors.join('\\n'));
+});
+
 test('mobile navigation skips the loading preview when the destination opens within two seconds', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
@@ -364,7 +378,7 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   }
   assert.equal(w.document.querySelector('#mwMapFinish').disabled, false, 'the app still requires and accepts explicit mapping confirmation');
   w.document.querySelector('#mwMapFinish').click();
-  await wait(100);
+  await waitFor(()=>w.HesabrasiMainWorkpaper.getSnapshot()?.mappingDone===true,'the main-workpaper mapping confirmation finishes');
   const linkedBeforeSourceRefresh=w.HesabrasiMainWorkpaper.getSnapshot();
   assert.equal(linkedBeforeSourceRefresh.mappingDone,true,'confirmed account links complete the mapping stage');
   assert.ok(linkedBeforeSourceRefresh.accounts.every(account=>account.destination),'every account destination is recorded after confirmation');
