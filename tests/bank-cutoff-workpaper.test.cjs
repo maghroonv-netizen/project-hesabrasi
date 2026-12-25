@@ -43,6 +43,7 @@ test('account 101 remains confirmable on mobile-sized layouts and accepting it c
  assert.equal(account101.querySelector('input.wsCheck').checked,true,'the selected account remains visibly checked after rerender');
  assert.equal(accept.disabled,false,'selecting account 101 never leaves confirmation disabled');
  assert.equal(api.snapshot().selected.length,2,'the selected major account resolves to its two detail accounts');
+ w.eval('CURRENT_BANK_PICKER_ADAPTER=null');
  accept.click();
  assert.equal(modal.hidden,true,'confirmation dismisses the entire account-balance dialog');
  assert.equal(modal.getAttribute('aria-hidden'),'true');
