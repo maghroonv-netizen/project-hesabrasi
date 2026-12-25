@@ -27,6 +27,95 @@ async function login(window) {
   form.requestSubmit();
 }
 
+test('shared busy feedback provides a blurred wait state and an accessible progress estimate', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  const token = w.auditBusyStart('آماده‌سازی کاربرگ', { progress: true, estimateMs: 2400, detail: 'در حال محاسبه' });
+  const overlay = w.document.querySelector('#auditBusyOverlay');
+  assert.ok(overlay && !overlay.hidden);
+  assert.match(overlay.querySelector('.audit-busy-spinner').className, /audit-busy-spinner/);
+  w.auditBusyUpdate(token, 47, 'تقریباً نیمه‌راه');
+  assert.equal(overlay.querySelector('.audit-busy-progress-fill').style.width, '47%');
+  assert.equal(overlay.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '47');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent, 'تقریباً نیمه‌راه');
+  w.auditBusyFinish(token);
+  await new Promise(resolve => setTimeout(resolve, 450));
+  assert.equal(overlay.hidden, true);
+  assert.equal(w.getComputedStyle(overlay).display, 'none', 'the transparent overlay must not block clicks when idle');
+});
+
+test('a large account-picker calculation shows the shared wait overlay before aggregation', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب'}];
+    ACCOUNT_ROWS=Array.from({length:1600},(_,i)=>({'کد حساب':String(i+1),'عنوان حساب':'حساب '+(i+1),'بدهکار':i+1,'بستانکار':0,'نوع سند':'عمومی'}));
+    WORKSHEET_ACCOUNTS=[];SORT_STATE={0:{col:'code',dir:1}};
+  `);
+  const preparing = w.eval('openAcctModal(0)');
+  const overlay = w.document.querySelector('#auditBusyOverlay');
+  assert.ok(overlay && !overlay.hidden, 'the user sees a blocking wait state immediately');
+  assert.equal(overlay.querySelector('.audit-busy-progress-wrap').hidden, false);
+  await preparing;
+  assert.ok(w.document.querySelector('#acctModal.open'), 'the account list opens after aggregation completes');
+  assert.equal(w.document.querySelectorAll('#modalTable tbody tr.modal-row').length, 100);
+  assert.deepEqual(w.document.querySelector('#auditBusyOverlay').hidden, false, 'completion feedback remains briefly visible');
+});
+
+test('large whole-account raw previews are capped without truncating the sampling population', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب'}];
+    const account={levelIdx:0,keyPath:['100|حساب جامع'],key:'100|حساب جامع',code:'100',title:'حساب جامع',pathLabel:'حساب جامع'};
+    const rows=Array.from({length:1200},(_,i)=>({
+      'کد حساب':'100','عنوان حساب':'حساب جامع','شماره سند':String(i+1),'شماره ردیف':'1','تاریخ':'1404/01/01',
+      'نوع سند':'عمومی','شرح سند':'سند '+(i+1),'شرح ردیف':'رویداد '+(i+1),'بدهکار':1,'بستانکار':0
+    }));
+    ACCOUNT_ROWS=rows;FULL_ROWS=rows;WORKSHEET_ACCOUNTS=[account];SHEET_OUT=[];
+    ensureRawPreviews();
+    const item=SHEET_OUT[0],previewRows=item.sel.flatMap(group=>group.rows);
+    window.__largeAccountFixture={account,rows,item,previewRows};
+  `);
+  const result = w.eval(`({
+    total:window.__largeAccountFixture.item.rawRows.length,
+    count:window.__largeAccountFixture.item.count,
+    preview:window.__largeAccountFixture.previewRows.length,
+    renderedRows:(sheetHTML(window.__largeAccountFixture.account,window.__largeAccountFixture.item.sel).match(/class="item /g)||[]).length,
+    fullSample:computeSample(0,{m:'top',base:'d',tmode:'p'},100,[]).res.count,
+    bannerLimit:SAMPLE_RAW_PREVIEW_LIMIT
+  })`);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)),{total:1200,count:1200,preview:200,renderedRows:200,fullSample:1200,bannerLimit:200});
+  assert.deepEqual(errors,[]);
+});
+
+test('sampling preview shows one page at a time with first, previous, next, last and account rail navigation', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب'}];
+    const account={levelIdx:0,keyPath:['100|حساب انتخابی'],key:'100|حساب انتخابی',code:'100',title:'حساب انتخابی',pathLabel:'حساب انتخابی'};
+    const second={levelIdx:0,keyPath:['200|حساب دوم'],key:'200|حساب دوم',code:'200',title:'حساب دوم',pathLabel:'حساب دوم'};
+    ACCOUNT_ROWS=[];FULL_ROWS=[];WORKSHEET_ACCOUNTS=[account,second];SHEET_OUT=[account,second].map((w,i)=>({i,w,sel:[],count:0,unit:'row',rawRows:[],rawPreview:false,cfg:{...SAMP_CFG},target:'',excludedRows:[],manualSelectedRows:[]}));
+    sampleTemplatePreparePrint=host=>{const source=host.querySelector('.sampling-template');host.replaceChildren();return Array.from({length:5},(_,i)=>{const box=document.createElement('div');box.className='sample-paper-box';box.style.setProperty('--sample-full-width','297mm');const page=source.cloneNode(true);page.classList.add('sample-print-page');const number=document.createElement('div');number.className='sample-page-num';number.textContent='صفحه '+faNum(i+1)+' از ۵';page.querySelector('.inner').append(number);box.append(page);host.append(box);return page;});};
+    renderOutputStep();
+  `);
+  const initial=w.eval(`(()=>{const view=document.querySelector('.sheetwrap:not(.hide)'),canvas=view.querySelector('[data-sheet-canvas]'),item=SHEET_OUT[0],rail=document.querySelector('#sampleAccountRail');return {visible:canvas.children.length,pages:item.previewPages.length,railAfterPreview:!!(document.querySelector('#sheetViews').compareDocumentPosition(rail)&Node.DOCUMENT_POSITION_FOLLOWING),railNames:[...document.querySelectorAll('#sheetTabs [data-tab]')].map(button=>button.textContent.trim()),status:view.querySelector('[data-preview-page-status]').textContent};})()`);
+  assert.equal(initial.visible,1,'only the current physical page is attached to the preview DOM');
+  assert.ok(initial.pages>1,'remaining pages are retained for page-by-page navigation');
+  assert.ok(initial.railAfterPreview,'selected account names are placed beneath the preview');
+  assert.deepEqual(Array.from(initial.railNames),['حساب انتخابی','حساب دوم']);
+  assert.match(initial.status,/صفحه ۱ از/);
+  const navigation=w.eval(`(()=>{const view=document.querySelector('.sheetwrap:not(.hide)'),canvas=view.querySelector('[data-sheet-canvas]'),nav=view.querySelector('.sample-preview-pagination'),status=()=>nav.querySelector('[data-preview-page-status]').textContent;const first=status();nav.querySelector('[data-preview-page="next"]').click();const second=status(),onePage=canvas.children.length===1;nav.querySelector('[data-preview-page="last"]').click();const last=status();nav.querySelector('[data-preview-page="prev"]').click();const beforeLast=status();nav.querySelector('[data-preview-page="first"]').click();return {first,second,last,beforeLast,onePage,returned:status()};})()`);
+  assert.match(navigation.second,/صفحه ۲ از/);assert.match(navigation.last,/صفحه [۰-۹]+ از/);assert.notEqual(navigation.beforeLast,navigation.last);assert.ok(navigation.onePage);assert.equal(navigation.returned,navigation.first);
+  const accountSwitch=w.eval(`(()=>{const printable=document.createElement('div');sampleCopyPreviewForPrint(document.querySelector('.sheetwrap:not(.hide)'),printable);const printPages=printable.querySelectorAll('.sample-paper-box').length;document.querySelector('#sheetTabs [data-tab="1"]').click();const active=ACTIVE_SHEET,visible=document.querySelector('.sheetwrap:not(.hide) [data-sheet-canvas]').children.length;document.querySelector('#sheetTabs [data-tab="0"]').click();return {printPages,active,visible,firstRestored:ACTIVE_SHEET===0};})()`);
+  assert.deepEqual(JSON.parse(JSON.stringify(accountSwitch)),{printPages:5,active:1,visible:1,firstRestored:true});
+  assert.deepEqual(errors,[]);
+});
+
 test('sampling includes transfer, settlement and closing-text events unless the user manually excludes them', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());

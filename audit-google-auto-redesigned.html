@@ -1794,6 +1794,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sample-print-controls{display:inline-flex;align-items:center;gap:7px;font-size:13px}
 .sample-print-controls select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px}
 .sample-page-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:bold;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink);border:1px solid var(--line)}
+.sample-preview-pagination{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px auto 18px;padding:10px 12px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 2px 8px #102b2910}
+.sample-preview-pagination button{min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sample-preview-pagination button:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.sample-preview-pagination button:disabled{opacity:.45;cursor:not-allowed}
+.sample-preview-page-status{min-width:112px;text-align:center;font-weight:800;color:var(--ink)}
+.sample-account-rail{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.sample-account-rail-label{display:block;margin-bottom:9px;font-weight:800;color:var(--ink)}
+.sample-account-rail .tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 7px}
+.sample-account-rail .tabs button{flex:0 0 auto;max-width:min(260px,75vw);white-space:nowrap}
+@media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:-4px;padding:10px}}
 .sample-col-tools{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sample-col-hint{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding:4px 9px;border:1px dashed var(--line);border-radius:999px;background:var(--panel)}
 .sample-col-btn{font:12px Tahoma,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer}
@@ -2448,6 +2458,27 @@ body.meta-stage-active .wrap{display:none!important;}
   :root[data-theme="dark"] #projectMeta .meta-fields input {background:#202d2c!important}
   :root[data-theme="dark"] #moduleHome .entry-tile .et-ic {background:#294440;color:#a8dad1}
 }
+.audit-busy-overlay{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:20px;background:rgba(238,245,244,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .16s ease;pointer-events:auto;direction:rtl}
+.audit-busy-overlay[hidden]{display:none}.audit-busy-overlay.is-visible{opacity:1}
+.audit-busy-card{width:min(430px,calc(100vw - 36px));padding:24px 26px;border:1px solid rgba(79,128,121,.3);border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 20px 70px rgba(28,67,64,.22);text-align:center;color:#173d3a}
+.audit-busy-title{display:block;font-size:1.05rem;font-weight:800;margin:10px 0 5px}
+.audit-busy-detail{display:block;min-height:1.5em;color:#52716d;font-size:.87rem;line-height:1.6}
+.audit-busy-spinner{display:block;width:46px;height:46px;margin:0 auto 11px;border:4px solid #d9e9e6;border-top-color:#18796e;border-inline-start-color:#18796e;border-radius:50%;animation:audit-busy-spin .78s linear infinite}
+.audit-busy-progress-wrap{margin-top:17px}.audit-busy-progress-wrap[hidden]{display:none}
+.audit-busy-progress-track{position:relative;height:13px;overflow:hidden;border-radius:99px;background:#e5efed;border:1px solid #d3e3e0}
+.audit-busy-progress-track:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#48a897,#126d64);opacity:.28;transform:scaleX(.03);transform-origin:right;animation:audit-busy-estimated var(--audit-busy-estimate,2.2s) linear forwards}
+.audit-busy-progress-fill{position:relative;z-index:1;height:100%;width:0;margin-inline-start:auto;border-radius:inherit;background:linear-gradient(90deg,#48a897,#126d64);transition:width .24s ease}
+.audit-busy-overlay.is-done .audit-busy-progress-track:before{animation:none;transform:scaleX(1)}
+.audit-busy-progress-line{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:#3b625d;font-size:.78rem}
+.audit-busy-overlay.is-done .audit-busy-spinner{animation:none;border-color:#2a8a70}
+.audit-busy-overlay.is-done .audit-busy-spinner:after{content:'✓';display:grid;place-items:center;height:100%;font-size:25px;color:#23755f}
+:root[data-theme="dark"] .audit-busy-overlay{background:rgba(8,16,16,.56)}
+:root[data-theme="dark"] .audit-busy-card{background:rgba(30,44,42,.97);color:#e4f1ee;border-color:#47625c}
+:root[data-theme="dark"] .audit-busy-detail,:root[data-theme="dark"] .audit-busy-progress-line{color:#b7d1cb}
+:root[data-theme="dark"] .audit-busy-progress-track{background:#253b36;border-color:#47625c}
+@keyframes audit-busy-spin{to{transform:rotate(360deg)}}
+@keyframes audit-busy-estimated{to{transform:scaleX(.9)}}
+@media(prefers-reduced-motion:reduce){.audit-busy-overlay,.audit-busy-progress-fill{transition:none}.audit-busy-spinner{animation-duration:2s}}
 </style>
 </head>
 <body class="meta-stage-active audit-booting">
@@ -2595,6 +2626,42 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 </script>
 
 <script>
+let AUDIT_BUSY_SEQ=0,AUDIT_BUSY_TIMER=0,AUDIT_BUSY_STARTED=0,AUDIT_BUSY_ESTIMATE=0,AUDIT_BUSY_PROGRESS=0,AUDIT_BUSY_TOKEN=0;
+function auditBusyText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function auditBusyNode(){
+  let overlay=document.getElementById('auditBusyOverlay');
+  if(!overlay){overlay=document.createElement('div');overlay.id='auditBusyOverlay';overlay.className='audit-busy-overlay';overlay.hidden=true;overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.setAttribute('aria-atomic','true');document.body.appendChild(overlay);}
+  return overlay;
+}
+function auditBusyRenderProgress(percent,detail){
+  const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
+  const p=Math.max(0,Math.min(100,Number(percent)||0));AUDIT_BUSY_PROGRESS=p;
+  const fill=overlay.querySelector('.audit-busy-progress-fill'),pct=overlay.querySelector('[data-busy-percent]'),left=overlay.querySelector('[data-busy-left]'),copy=overlay.querySelector('.audit-busy-detail'),track=overlay.querySelector('.audit-busy-progress-track');
+  if(fill)fill.style.width=AUDIT_BUSY_PROGRESS+'%';if(track){track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(AUDIT_BUSY_PROGRESS)));}if(pct)pct.textContent=Math.round(AUDIT_BUSY_PROGRESS).toLocaleString('fa-IR')+'٪';if(detail&&copy)copy.textContent=detail;
+  if(left){const remain=Math.max(0,AUDIT_BUSY_ESTIMATE-(performance.now()-AUDIT_BUSY_STARTED));left.textContent=AUDIT_BUSY_PROGRESS>=99?'پایان':'حدود '+Math.ceil(remain/1000).toLocaleString('fa-IR')+' ثانیه باقی‌مانده';}
+}
+function auditBusyStart(label,options={}){
+  const token=++AUDIT_BUSY_SEQ;AUDIT_BUSY_TOKEN=token;clearInterval(AUDIT_BUSY_TIMER);AUDIT_BUSY_PROGRESS=options.progress?3:0;AUDIT_BUSY_STARTED=performance.now();AUDIT_BUSY_ESTIMATE=Math.max(900,Number(options.estimateMs)||2200);
+  const overlay=auditBusyNode();overlay.hidden=false;overlay.classList.remove('is-done','has-estimated-progress');overlay.classList.toggle('has-estimated-progress',!!options.progress);overlay.style.setProperty('--audit-busy-estimate',AUDIT_BUSY_ESTIMATE+'ms');overlay.dataset.token=String(token);
+  overlay.innerHTML=`<div class="audit-busy-card"><span class="audit-busy-spinner" aria-hidden="true"></span><b class="audit-busy-title">${auditBusyText(label||'در حال انجام عملیات')}</b><small class="audit-busy-detail">${auditBusyText(options.detail||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.')}</small><div class="audit-busy-progress-wrap" ${options.progress?'':'hidden'}><div class="audit-busy-progress-track"><div class="audit-busy-progress-fill"></div></div><div class="audit-busy-progress-line"><span data-busy-percent>۳٪</span><span data-busy-left>برآورد تقریبی</span></div><small class="audit-busy-progress-note">درصد و زمان باقی‌مانده تقریبی است.</small></div></div>`;
+  requestAnimationFrame(()=>{if(AUDIT_BUSY_TOKEN===token)overlay.classList.add('is-visible');});
+  if(options.progress){auditBusyRenderProgress(AUDIT_BUSY_PROGRESS,options.detail);AUDIT_BUSY_TIMER=setInterval(()=>{if(AUDIT_BUSY_TOKEN!==token)return;const elapsed=performance.now()-AUDIT_BUSY_STARTED;const projected=Math.min(90,Math.max(AUDIT_BUSY_PROGRESS,3+elapsed/AUDIT_BUSY_ESTIMATE*87));auditBusyRenderProgress(projected);},180);}
+  return token;
+}
+function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;auditBusyRenderProgress(percent,detail);}
+function auditBusyFinish(token,options={}){
+  if(token!==AUDIT_BUSY_TOKEN)return;clearInterval(AUDIT_BUSY_TIMER);AUDIT_BUSY_TIMER=0;
+  const overlay=document.getElementById('auditBusyOverlay');if(!overlay)return;
+  if(options.error){const copy=overlay.querySelector('.audit-busy-detail');if(copy)copy.textContent=options.error;}
+  else{overlay.classList.add('is-done');auditBusyRenderProgress(100,'کار با موفقیت انجام شد.');}
+  const hideDelay=Number.isFinite(options.hideDelay)?Math.max(0,options.hideDelay):options.error?900:380;
+  setTimeout(()=>{if(AUDIT_BUSY_TOKEN!==token)return;overlay.classList.remove('is-visible');overlay.hidden=true;overlay.innerHTML='';},hideDelay);
+}
+function auditBusyYield(delay=45){return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,delay)));}
+async function auditBusyRun(label,task,options={}){
+  const token=auditBusyStart(label,options);try{await auditBusyYield(options.paintDelay??60);const result=await task((percent,detail)=>auditBusyUpdate(token,percent,detail),token);auditBusyFinish(token);return result;}catch(error){auditBusyFinish(token,{error:'انجام عملیات با خطا روبه‌رو شد؛ '+(error?.message||'لطفاً دوباره تلاش کنید.')});throw error;}
+}
+window.auditBusyStart=auditBusyStart;window.auditBusyUpdate=auditBusyUpdate;window.auditBusyFinish=auditBusyFinish;window.auditBusyRun=auditBusyRun;
 const EXPECTED = [
   "شماره سند","ردیف سند","تاریخ","شرح سند","شرح ردیف","بدهکار","بستانکار",
   "کد حساب کل","عنوان حساب کل","کد حساب معین","عنوان حساب معین",
@@ -2768,7 +2835,12 @@ function stepReady(n){
   return false;
 }
 function stepIndex(n){ const L=curSteps(); const i=L.findIndex(s=>s.n===String(n)); return i<0?0:i; }
+let AUDIT_GOTO_BUSY=false;
 function gotoModule(mid, step){
+  if(mid!=='home'&&FULL_ROWS.length>1500&&!AUDIT_GOTO_BUSY&&typeof auditBusyRun==='function'){
+    const estimateMs=Math.min(30000,Math.max(1400,1000+FULL_ROWS.length*.018));
+    return auditBusyRun('آماده‌سازی فضای کار',async progress=>{AUDIT_GOTO_BUSY=true;try{progress(8,'در حال آماده‌سازی بخش انتخاب‌شده…');await auditBusyYield();progress(48,'در حال بارگذاری محاسبات و داده‌های پرونده…');gotoModule(mid,step);progress(95,'فضای کار آماده شد.');}finally{AUDIT_GOTO_BUSY=false;}},{progress:true,estimateMs,detail:'محاسبات روی پرونده بزرگ ممکن است کمی زمان ببرد.'}).catch(error=>window.alert(error.message||'بازکردن فضای کار انجام نشد.'));
+  }
   if(mid==='home'){ CUR_MODULE='home'; if(FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';renderModuleHome(); paint(); return; }
   if(ENTRY.phase==='upload'&&FULL_ROWS.length&&window.sharedOpeningReady?.())ENTRY.phase='ready';
   if(!MODULE_STEPS[mid]) return;
@@ -2779,7 +2851,12 @@ function gotoModule(mid, step){
   if(mid==='sr' && typeof srEnter==='function') srEnter();
   paint();
 }
+let AUDIT_GOTO_STEP_BUSY=false;
 function gotoStep(n){
+  if(FULL_ROWS.length>1500&&!AUDIT_GOTO_STEP_BUSY&&typeof auditBusyRun==='function'){
+    const estimateMs=Math.min(30000,Math.max(1200,850+FULL_ROWS.length*.012));
+    return auditBusyRun('آماده‌سازی مرحله انتخاب‌شده',async progress=>{AUDIT_GOTO_STEP_BUSY=true;try{progress(8,'در حال آماده‌سازی داده‌های مرحله…');await auditBusyYield();gotoStep(n);progress(94,'مرحله آماده شد.');}finally{AUDIT_GOTO_STEP_BUSY=false;}},{progress:true,estimateMs,detail:'برای پرونده‌های بزرگ، زمان باقی‌مانده تقریبی است.'}).catch(error=>window.alert(error.message||'بازکردن مرحله انجام نشد.'));
+  }
   n=String(n);
   // اگر روی صفحه‌ی خانه هستیم و مرحله‌ای عددی خواسته شد، ماژول ۱ فعال می‌شود
   if(CUR_MODULE==='home' && /^[1-6]$/.test(n)) CUR_MODULE='sample';
@@ -3020,20 +3097,21 @@ function handleFile(file){
   // بارگذاری همیشه به‌عنوان آماده‌سازی داده انجام می‌شود؛ نه ورود خودکار به ماژول نمونه‌گیری.
   CUR_MODULE='home'; CUR_STEP='1'; ENTRY.phase='upload';
   renderModuleHome(); paint();
-  const ticket=++AUDIT_IMPORT_SERIAL;
+  const ticket=++AUDIT_IMPORT_SERIAL,busyEstimate=Math.min(60000,Math.max(2500,1800+(Number(file.size)||0)/18000));
+  const busyToken=auditBusyStart('در حال خواندن و آماده‌سازی فایل اکسل',{progress:true,estimateMs:busyEstimate,detail:'فایل روی همین دستگاه پردازش می‌شود؛ لطفاً پنجره را باز نگه دارید.'});
   showProgress(2, 'در حال خواندن فایل از روی دیسک شما');
-  auditReadWorkbookFile(file,(percent,label)=>{if(ticket===AUDIT_IMPORT_SERIAL)showProgress(percent,label);}).then(wb=>{
+  auditReadWorkbookFile(file,(percent,label)=>{if(ticket===AUDIT_IMPORT_SERIAL){showProgress(percent,label);auditBusyUpdate(busyToken,Math.min(62,percent*.66),label);}}).then(wb=>{
     if(ticket!==AUDIT_IMPORT_SERIAL)return;
-    showProgress(92,'در حال شناسایی برگه و ستون‌ها');
+    showProgress(92,'در حال شناسایی برگه و ستون‌ها');auditBusyUpdate(busyToken,65,'در حال شناسایی برگه و ستون‌ها…');
     setTimeout(()=>{
       if(ticket!==AUDIT_IMPORT_SERIAL)return;
       try{
         hideProgress();
-        if(wb.SheetNames.length>1)showSheetPicker(wb);
-        else loadSheet(wb,wb.SheetNames[0]);
-      }catch(error){hideProgress();showError(auditWorkbookMessage(error));}
+        if(wb.SheetNames.length>1){showSheetPicker(wb);auditBusyFinish(busyToken);}
+        else loadSheet(wb,wb.SheetNames[0],busyToken);
+      }catch(error){hideProgress();auditBusyFinish(busyToken,{error:auditWorkbookMessage(error)});showError(auditWorkbookMessage(error));}
     },20);
-  }).catch(error=>{if(ticket!==AUDIT_IMPORT_SERIAL)return;hideProgress();showError(auditWorkbookMessage(error));});
+  }).catch(error=>{if(ticket!==AUDIT_IMPORT_SERIAL)return;hideProgress();auditBusyFinish(busyToken,{error:auditWorkbookMessage(error)});showError(auditWorkbookMessage(error));});
 }
 
 function sheetScore(wb, name){
@@ -3107,8 +3185,10 @@ function showSheetPicker(wb){
   if(CUR_MODULE==='home'){ENTRY.phase='sheet';renderModuleHome();paint();}
 }
 
-function loadSheet(wb, sheetName){
-  showProgress(95, 'در حال آماده‌سازی سطرهای داده');
+function loadSheet(wb, sheetName,busyToken){
+  const sheetHint=wb?.Sheets?.[sheetName],ref=String(sheetHint?.['!fullref']||sheetHint?.['!ref']||''),rowMatch=ref.match(/:\$?[A-Z]+\$?(\d+)$/i),rowEstimate=rowMatch?Number(rowMatch[1]):0;
+  const token=busyToken||auditBusyStart('در حال آماده‌سازی ردیف‌های برگه',{progress:true,estimateMs:Math.min(60000,Math.max(1800,1000+rowEstimate*.035)),detail:'پس از استخراج، نمایش داده‌ها آماده می‌شود.'});
+  showProgress(95, 'در حال آماده‌سازی سطرهای داده');auditBusyUpdate(token,Math.max(10,AUDIT_BUSY_PROGRESS<65?10:68),'در حال آماده‌سازی سطرهای داده…');
   setTimeout(async ()=>{
     try{
       let sheet = wb && wb.Sheets && wb.Sheets[sheetName];
@@ -3130,19 +3210,22 @@ function loadSheet(wb, sheetName){
         });
         sheet = singleWb.Sheets[sheetName];
       }
-      const extracted = await auditExtractSheetRows(sheet, pct => showProgress(pct, 'در حال آماده‌سازی کم‌مصرف سطرهای اکسل'));
+      const extracted = await auditExtractSheetRows(sheet, pct => {showProgress(pct, 'در حال آماده‌سازی کم‌مصرف سطرهای اکسل');auditBusyUpdate(token,68+Math.max(0,Math.min(4,pct-95))*5.2,'در حال استخراج ردیف‌ها و درصد پیشرفت تقریبی…');});
+      auditBusyUpdate(token,88,'استخراج انجام شد؛ در حال آماده‌سازی نمایش پرونده…');
       if(wb && wb.Sheets) delete wb.Sheets[sheetName];
       sheet = null;
       hideProgress();
-      if(!extracted.headers.length && !extracted.dataRows.length){ showError('این برگه خالی است.'); return; }
+      if(!extracted.headers.length && !extracted.dataRows.length){auditBusyFinish(token,{error:'این برگه خالی است.'});showError('این برگه خالی است.');return;}
       const headers = extracted.headers.map(norm);
       const dataRows = extracted.dataRows;
 // <<<CP-LAB-SHEET-BEGIN>>>
       if(typeof cpLabCaptureSheet==='function')cpLabCaptureSheet(sheetName,{_excelRowNums:extracted.excelRowNums},null,dataRows);
 // <<<CP-LAB-SHEET-END>>>
+      auditBusyUpdate(token,94,'در حال ساخت ساختار حساب‌ها و کاربرگ‌ها…');
       render(headers, dataRows);
+      auditBusyFinish(token);
     }catch(err){
-      hideProgress();
+      hideProgress();auditBusyFinish(token,{error:auditWorkbookMessage(err)});
       showError(auditWorkbookMessage(err));
     }
   }, 20);
@@ -3694,10 +3777,15 @@ function buildPathLabel(levelIdx, code, title){
 
 // حذف یک حساب از فهرست کاربرگ‌ها. از هر دو مرحله («انتخاب حساب» و «نمونه‌گیری»)
 // فراخوانی می‌شود تا رفتارشان یکی باشد و کاربرگِ ساخته‌شده‌ی قبلی نماند.
+let AUDIT_REMOVE_WORKSHEET_BUSY=false;
 function removeWorksheetAccount(idx){
   if(!Number.isInteger(idx)||idx<0||idx>=WORKSHEET_ACCOUNTS.length)return;
   const removed=SHEET_OUT.filter(x=>x.i===idx||x.w===WORKSHEET_ACCOUNTS[idx]);
   if(removed.length&&!window.confirm('این حساب از فهرست نمونه‌گیری و کاربرگ ساخته‌شده آن از حافظه جلسه حذف شود؟ انتخاب‌های دستی مربوط نیز پاک می‌شوند؛ فایل اکسل و کاربرگ‌های دیگر حفظ می‌شوند.'))return;
+  if(ACCOUNT_ROWS.length>1500&&!AUDIT_REMOVE_WORKSHEET_BUSY&&typeof auditBusyRun==='function'){
+    const estimateMs=Math.min(30000,Math.max(1300,800+ACCOUNT_ROWS.length*.02));
+    return auditBusyRun('به‌روزرسانی فهرست کاربرگ‌ها',async progress=>{AUDIT_REMOVE_WORKSHEET_BUSY=true;try{progress(12,'در حال بازسازی پیش‌نمایش‌های باقی‌مانده…');await auditBusyYield();removeWorksheetAccount(idx);progress(96,'فهرست کاربرگ‌ها به‌روز شد.');}finally{AUDIT_REMOVE_WORKSHEET_BUSY=false;}},{progress:true,estimateMs,detail:'اطلاعات حساب‌ها و فایل اصلی حفظ می‌شود.'}).catch(error=>console.error('Worksheet removal failed',error));
+  }
   const allAccountRows=rowsForWorksheetAccount(WORKSHEET_ACCOUNTS[idx]);
   SAMP_TARGET=document.querySelector('#sampleOutputSettings .samp-val')?.value??SAMP_TARGET;
   const active=SHEET_OUT[ACTIVE_SHEET];
@@ -3751,9 +3839,13 @@ function comboAgg(levelIdx){
   return [...agg.entries()];
 }
 
-let CURRENT_MODAL_PAGE=0;
-const SAMPLE_ACCOUNT_PAGE_SIZE=100, sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
+let CURRENT_MODAL_PAGE=0,AUDIT_ACCT_PICKER_BUSY=false;
+const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_LIMIT=200,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
 function openAcctModal(levelIdx,mode='sample'){
+  if(ACCOUNT_ROWS.length>1500&&!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
+    const estimateMs=Math.min(30000,Math.max(1400,900+ACCOUNT_ROWS.length*.025));
+    return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:true,estimateMs,detail:'ممکن است برای حساب‌های پرحجم کمی زمان ببرد.'}).catch(error=>console.error('Account picker preparation failed',error));
+  }
   CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
   CURRENT_MODAL_LEVEL = levelIdx;
   CURRENT_MODAL_ROWS = comboAgg(levelIdx);CURRENT_MODAL_PAGE=0;document.getElementById('sampleAcctSearch').value='';
@@ -3882,9 +3974,15 @@ function renderModalTable(){
         removeWorksheetAccount(idx);
         // A cancelled removal leaves the account and its checkbox selected.
         if(cb.isConnected)cb.checked=WORKSHEET_ACCOUNTS.some(w=>sampleAccountMatchesPath(w,levelIdx,key));
+        return;
       }
-      ensureRawPreviews();renderOutputStep();checkStale();
-      renderStepper();
+      const preparePreview=()=>{ensureRawPreviews();renderOutputStep();checkStale();renderStepper();};
+      if(ACCOUNT_ROWS.length<=1500){preparePreview();return;}
+      const previewEstimate=Math.min(30000,Math.max(1400,900+ACCOUNT_ROWS.length*.025));
+      void auditBusyRun('ساخت پیش‌نمایش حساب انتخاب‌شده',async progress=>{
+        progress(10,'حفظ جامعه کامل و آماده‌سازی پیش‌نمایش محدود…');await auditBusyYield();ensureRawPreviews();
+        progress(62,'آماده‌سازی صفحه‌ها و اطلاعات کاربرگ…');renderOutputStep();checkStale();renderStepper();progress(96,'پیش‌نمایش آماده شد.');
+      },{progress:true,estimateMs:previewEstimate,detail:'حساب‌های بزرگ ممکن است کمی بیشتر زمان ببرند.'}).catch(error=>window.alert(error.message||'ساخت پیش‌نمایش انجام نشد.'));
     });
   });
 }
@@ -4220,7 +4318,7 @@ function sampleCopyPreviewForPrint(host,target){
  const canvas=host?.querySelector('[data-sheet-canvas]');
  if(!canvas||canvas.dataset.paginated!=='1')throw new Error('صفحه‌بندی پیش‌نمایش آماده نیست؛ کاربرگ را دوباره باز کنید.');
  if(canvas.querySelector('.sample-number-overflow'))throw new Error('مبلغ در ستون جا نمی‌گیرد؛ عرض ستون را بیشتر کنید.');
- const boxes=[...canvas.children].filter(e=>e.classList.contains('sample-paper-box'));
+ const viewIndex=Number(host.dataset.view),item=SHEET_OUT[viewIndex],boxes=item?.previewPages?.length?item.previewPages:[...canvas.children].filter(e=>e.classList.contains('sample-paper-box'));
  if(!boxes.length)throw new Error('صفحات پیش‌نمایش در دسترس نیست؛ چاپ متوقف شد.');
  target.replaceChildren(...boxes.map(box=>box.cloneNode(true)));
  target.querySelectorAll('.col-resize-handle,.cp-ws-anchor,.sample-row-remove,.group-row-handle').forEach(el=>el.remove());
@@ -4268,14 +4366,20 @@ function printSheet(host){
   }catch(error){restore();window.alert(error.message||'چاپ انجام نشد؛ هیچ اطلاعاتی حذف نشد.');}
 }
 
+function sampleRawPreviewSelection(rows){
+  // Keep the complete population for sampling, but cap the unsampled HTML preview.
+  // Building and measuring thousands of raw rows blocks the browser before the user
+  // has even chosen a sampling method. Applying a sample always uses all rawRows.
+  return docLevelAgg(rows.slice(0,SAMPLE_RAW_PREVIEW_LIMIT));
+}
 function ensureRawPreviews(){
   const current=SHEET_OUT.length===WORKSHEET_ACCOUNTS.length&&SHEET_OUT.every((item,i)=>!item.w||item.w===WORKSHEET_ACCOUNTS[i]);
   if(current){SHEET_OUT.forEach((item,i)=>{item.i=i;item.w=WORKSHEET_ACCOUNTS[i];item.rawRows??=accountRows(item.w);item.excludedRows??=[];item.manualSelectedRows??=[];item.cfg??={...SAMP_CFG};item.target??=SAMP_TARGET;if(item.rawPreview===undefined)item.rawPreview=false;});return;}
   const active=SHEET_OUT[ACTIVE_SHEET],previous=new Map(SHEET_OUT.filter(item=>item.w).map(item=>[item.w,item]));
   SHEET_OUT=WORKSHEET_ACCOUNTS.map((w,i)=>{
     const old=previous.get(w);if(old){old.i=i;return old;}
-    const rawRows=accountRows(w),sel=docLevelAgg(rawRows);
-    return {i,w,sel,count:rawRows.length,unit:'row',msg:'پیش‌نمایش خام گردش حساب؛ نمونه‌گیری هنوز اعمال نشده است.',cfg:{...SAMP_CFG},target:SAMP_TARGET,rawRows,excludedRows:[],manualSelectedRows:[],rawPreview:true};
+    const rawRows=accountRows(w),sel=sampleRawPreviewSelection(rawRows);
+    return {i,w,sel,count:rawRows.length,unit:'row',msg:'پیش‌نمایش خام محدود به ۲۰۰ رویداد نخست است؛ جامعه کامل برای نمونه‌گیری حفظ شده است.',cfg:{...SAMP_CFG},target:SAMP_TARGET,rawRows,excludedRows:[],manualSelectedRows:[],rawPreview:true};
   });
   ACTIVE_SHEET=Math.max(0,SHEET_OUT.indexOf(active));
 }
@@ -4389,8 +4493,8 @@ function renderOutputStep(){
       <div class="sample-preview-heading"><div><h2>پیش‌نمایش کاربرگ‌ها</h2><p class="sub">${hasAccounts?faNum(SHEET_OUT.length)+' حساب انتخاب شده؛ پیش‌نمایش خام پس از اعمال تنظیمات به نمونه نهایی تبدیل می‌شود.':'پس از انتخاب حساب، کاربرگ نمونه در همین بخش ساخته و نمایش داده می‌شود.'}</p></div><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
       <div id="staleBox"></div>
       ${hasAccounts?'':sampleEmptyPreviewHTML()}
-      <div class="tabs" id="sheetTabs"></div>
       <div id="sheetViews"></div>
+      <div class="sample-account-rail no-print" id="sampleAccountRail" ${hasAccounts?'':'hidden'}><b class="sample-account-rail-label">حساب‌های انتخاب‌شده — برای جابه‌جایی بین پیش‌نمایش‌ها نام حساب را انتخاب کنید</b><div class="tabs" id="sheetTabs"></div></div>
     </div></section>
   </div>
   <div class="modal-overlay sample-ledger-overlay" id="sampleLedgerModal" role="dialog" aria-modal="true" aria-labelledby="sampleLedgerTitle">
@@ -4409,10 +4513,20 @@ function renderOutputStep(){
   area.querySelector('#sampleLedgerClose').addEventListener('click',()=>ledgerModal.classList.remove('open'));
   ledgerModal.addEventListener('click',event=>{if(event.target===ledgerModal)ledgerModal.classList.remove('open');});
   settings.querySelector('#applyAllSamplesBtn').addEventListener('click',()=>{
-    SAMP_TARGET=settings.querySelector('.samp-val').value;
-    let ok=0,fail=0;WORKSHEET_ACCOUNTS.forEach((_,i)=>runSampling(i,SAMP_CFG,SAMP_TARGET)?ok++:fail++);
-    if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);
-    renderOutputStep();
+    const rowCount=SHEET_OUT.reduce((sum,item)=>sum+(item.rawRows?.length||0),0),estimateMs=Math.min(60000,Math.max(1600,1200+rowCount*.04));
+    if(rowCount<=1500){SAMP_TARGET=settings.querySelector('.samp-val').value;let ok=0,fail=0;WORKSHEET_ACCOUNTS.forEach((_,i)=>runSampling(i,SAMP_CFG,SAMP_TARGET)?ok++:fail++);if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);renderOutputStep();return;}
+    void auditBusyRun('نمونه‌گیری و ساخت کاربرگ‌ها',async progress=>{
+      SAMP_TARGET=settings.querySelector('.samp-val').value;let ok=0,fail=0;
+      progress(7,'در حال بررسی جامعه کامل حساب‌ها…');await auditBusyYield();
+      for(let i=0;i<WORKSHEET_ACCOUNTS.length;i++){
+        progress(12+(i/Math.max(1,WORKSHEET_ACCOUNTS.length))*66,`در حال محاسبه نمونه حساب ${faNum(i+1)} از ${faNum(WORKSHEET_ACCOUNTS.length)}…`);
+        if(runSampling(i,SAMP_CFG,SAMP_TARGET))ok++;else fail++;
+        if(i+1<WORKSHEET_ACCOUNTS.length)await auditBusyYield(10);
+      }
+      progress(82,'در حال ساخت و صفحه‌بندی پیش‌نمایش کاربرگ‌ها…');await auditBusyYield();
+      renderOutputStep();progress(97,'کاربرگ‌ها آماده شدند.');
+      if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);
+    },{progress:true,estimateMs,detail:'درصد پیشرفت و زمان باقی‌مانده تقریبی است؛ محاسبات روی کل داده‌های حساب انجام می‌شود.'}).catch(error=>window.alert(error.message||'ساخت کاربرگ‌ها انجام نشد.'));
   });
   checkStale();
   area.querySelectorAll('[data-cfg]').forEach(el=>el.addEventListener('input',()=>{
@@ -4435,6 +4549,7 @@ function drawSheets(preserveScroll){
 // <<<CP-WS-RENDER-END>>>
 
   if(ACTIVE_SHEET>=SHEET_OUT.length) ACTIVE_SHEET=0;
+  SHEET_OUT.forEach(item=>{item.previewPages=null;item.previewPageIndex=0;item.previewPageCount=0;});
   const tabs=document.getElementById('sheetTabs');
   if(!tabs) return;
   tabs.innerHTML=SHEET_OUT.map((x,k)=>
@@ -4442,12 +4557,19 @@ function drawSheets(preserveScroll){
   document.getElementById('sheetViews').innerHTML=SHEET_OUT.map((x,k)=>
     `<div class="sheetwrap ${k===ACTIVE_SHEET?'':'hide'}" data-view="${k}" data-raw-preview="${x.rawPreview?'1':'0'}">
       <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${typeof sampleColumnToolsHTML==='function'?sampleColumnToolsHTML(x.w,k):''}${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}</div>
-      ${x.rawPreview?'<div class="raw-preview-banner no-print">همه رویدادهای جاری حساب نمایش داده شده‌اند؛ هنوز نمونه‌گیری اعمال نشده است.</div>':''}
+      ${x.rawPreview?`<div class="raw-preview-banner no-print">${x.rawRows?.length>SAMPLE_RAW_PREVIEW_LIMIT?`برای روان ماندن برنامه، فقط ${faNum(SAMPLE_RAW_PREVIEW_LIMIT)} رویداد نخست از ${faNum(x.rawRows.length)} رویداد در پیش‌نمایش نمایش داده می‌شود؛ جامعه کامل هنگام اعمال نمونه‌گیری استفاده خواهد شد.`:'همه رویدادهای جاری حساب نمایش داده شده‌اند؛ هنوز نمونه‌گیری اعمال نشده است.'}</div>`:''}
       ${x.error?`<div class="err sample-output-error no-print">${esc(x.error)}</div>`:''}
       ${rowSizePanel(x.w)}
       ${samplePopulationHTML(x)}
       ${x.rawPreview?'':printHint()}
       <div class="scrollx" data-sheet-canvas="${k}">${k===ACTIVE_SHEET?sheetHTML(x.w,x.sel,x.excludedRows):''}</div>
+      <nav class="sample-preview-pagination no-print" data-sample-pagination="${k}" aria-label="پیمایش صفحه‌های کاربرگ">
+        <button type="button" data-preview-page="first" title="رفتن به اولین صفحه" disabled>« اولین</button>
+        <button type="button" data-preview-page="prev" title="رفتن به صفحه قبل" disabled>صفحه قبل</button>
+        <span class="sample-preview-page-status" data-preview-page-status>در حال آماده‌سازی…</span>
+        <button type="button" data-preview-page="next" title="رفتن به صفحه بعد" disabled>صفحه بعد</button>
+        <button type="button" data-preview-page="last" title="رفتن به آخرین صفحه" disabled>آخرین »</button>
+      </nav>
     </div>`).join('');
   document.querySelectorAll('.sheetwrap').forEach(v=>{const item=SHEET_OUT[Number(v.dataset.view)];if(item)bindRowSizePanel(v.querySelector('[data-row-size-panel]'),item.w,()=>drawSheets(true));});
   document.querySelectorAll('select[data-sample-orientation]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.orientation=el.value;drawSheets(true);}));
@@ -4455,6 +4577,12 @@ function drawSheets(preserveScroll){
   document.querySelectorAll('[data-col-reset]').forEach(b=>b.addEventListener('click',()=>{
     const idx=Number(b.dataset.colReset);
     if(typeof sampleResetColumns==='function')sampleResetColumns(idx);
+  }));
+  document.querySelectorAll('[data-preview-page]').forEach(button=>button.addEventListener('click',()=>{
+    const view=Number(button.closest('[data-sample-pagination]')?.dataset.samplePagination),item=SHEET_OUT[view],pages=item?.previewPages||[];if(!item||!pages.length)return;
+    const current=Math.max(0,Math.min(pages.length-1,Number(item.previewPageIndex)||0));
+    const target=button.dataset.previewPage==='first'?0:button.dataset.previewPage==='last'?pages.length-1:button.dataset.previewPage==='prev'?current-1:current+1;
+    sampleShowPreviewPage(view,target);
   }));
   tabs.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
     ACTIVE_SHEET=+b.dataset.tab;
@@ -4466,8 +4594,11 @@ function drawSheets(preserveScroll){
         if(hiddenCanvas){hiddenCanvas.replaceChildren();delete hiddenCanvas.dataset.paginated;}
       }
       if(!v.classList.contains('hide')){
-        const canvas=v.querySelector('[data-sheet-canvas]'),item=SHEET_OUT[Number(v.dataset.view)];
-        if(canvas&&item&&!canvas.hasChildNodes())canvas.innerHTML=sheetHTML(item.w,item.sel,item.excludedRows);
+        const canvas=v.querySelector('[data-sheet-canvas]'),item=SHEET_OUT[Number(v.dataset.view)],view=Number(v.dataset.view);
+        if(canvas&&item&&!canvas.hasChildNodes()){
+          if(item.previewPages?.length)sampleShowPreviewPage(view,item.previewPageIndex||0);
+          else canvas.innerHTML=sheetHTML(item.w,item.sel,item.excludedRows);
+        }
         if(typeof sampleRenderOnScreenPages==='function')sampleRenderOnScreenPages(v);
         else{shrinkDesc(v);sampleFitNumbers(v);sampleUniformRows(v.querySelector('.sampling-template'));}
       }
@@ -4598,7 +4729,7 @@ function runSampling(i,cfg=SAMP_CFG,targetValue,excludedRows,manualRows){
   const old=SHEET_OUT.find(item=>item.i===i),manual=excludedRows??old?.excludedRows??[],rawRows=old?.rawRows??accountRows(WORKSHEET_ACCOUNTS[i]),manualSelected=manualRows??old?.manualSelectedRows??[],excluded=sampleEffectiveExcluded(manual,manualSelected);
   const r=computeSample(i,cfg,target,excluded);
   if(r.err){
-    if(old){old.rawPreview=true;old.sel=docLevelAgg(rawRows);old.count=rawRows.length;old.unit='row';old.error=r.err;old.cfg={...cfg};old.target=String(target??'');old.excludedRows=manual;old.manualSelectedRows=manualSelected;}
+    if(old){old.rawPreview=true;old.sel=sampleRawPreviewSelection(rawRows);old.count=rawRows.length;old.unit='row';old.error=r.err;old.cfg={...cfg};old.target=String(target??'');old.excludedRows=manual;old.manualSelectedRows=manualSelected;}
     renderStepper();return false;
   }
   const selectedRows=new Set(r.res.sel.flatMap(group=>group.rows||[]));let manualAdded=0;
@@ -8415,6 +8546,44 @@ function sampleTemplatePreparePrint(host,opts){
  }
  return pages;
 }
+function sampleUpdatePreviewPager(viewEl,item){
+ const nav=viewEl?.querySelector('.sample-preview-pagination');if(!nav)return;
+ const pages=item?.previewPages||[],current=Math.max(0,Math.min(pages.length-1,Number(item?.previewPageIndex)||0)),status=nav.querySelector('[data-preview-page-status]');
+ if(status)status.textContent=pages.length?`صفحه ${faNum(current+1)} از ${faNum(pages.length)}`:'در حال آماده‌سازی صفحه نخست…';
+ nav.querySelectorAll('[data-preview-page]').forEach(button=>{
+  const action=button.dataset.previewPage;button.disabled=!pages.length||(action==='first'||action==='prev'?current===0:(action==='last'||action==='next'?current>=pages.length-1:false));
+ });
+ nav.hidden=!!item?.rawPreview&&pages.length<=1;
+}
+function sampleShowPreviewPage(viewIndex,pageIndex){
+ const item=SHEET_OUT[viewIndex],view=document.querySelector(`.sheetwrap[data-view="${viewIndex}"]`),canvas=view?.querySelector('[data-sheet-canvas]'),pages=item?.previewPages||[];
+ if(!item||!canvas||!pages.length)return false;
+ const target=Math.max(0,Math.min(pages.length-1,Number(pageIndex)||0)),box=pages[target];if(!box)return false;
+ canvas.replaceChildren(box);canvas.dataset.paginated='1';item.previewPageIndex=target;
+ samplePositionEvidence(canvas);sampleFitPreviewToWidth(canvas);
+ if(item.w)installGroupRowHandles(canvas,'.sampling-template tr.item,.sampling-template tr.sample-continuation,.sampling-template tr.sample-page-total,.sampling-template tr.sample-brought-forward,.sampling-template .recap tr.sumrow',r=>r.matches('.sample-page-total,.sample-brought-forward,.sumrow'),item.w,()=>drawSheets(true));
+ sampleUpdatePreviewPager(view,item);
+ requestAnimationFrame(()=>{if(canvas.isConnected)samplePositionEvidence(canvas);});
+ return true;
+}
+function sampleExpandPreviewPagesForPrint(){
+ if(document.body.classList.contains('printing'))return;
+ document.querySelectorAll('#sheetViews .sheetwrap:not(.hide)').forEach(view=>{
+  const index=Number(view.dataset.view),item=SHEET_OUT[index],canvas=view.querySelector('[data-sheet-canvas]');
+  if(item?.previewPages?.length&&canvas){canvas.replaceChildren(...item.previewPages);canvas.dataset.samplePrintExpanded='1';}
+ });
+}
+function sampleRestorePreviewPageAfterPrint(){
+ document.querySelectorAll('#sheetViews [data-sheet-canvas][data-sample-print-expanded="1"]').forEach(canvas=>{
+  const index=Number(canvas.dataset.sheetCanvas),item=SHEET_OUT[index];delete canvas.dataset.samplePrintExpanded;
+  if(item?.previewPages?.length)sampleShowPreviewPage(index,item.previewPageIndex||0);
+ });
+}
+if(typeof window!=='undefined'&&!window.__samplePreviewPrintPagesBound){
+ window.__samplePreviewPrintPagesBound=true;
+ window.addEventListener('beforeprint',sampleExpandPreviewPagesForPrint);
+ window.addEventListener('afterprint',sampleRestorePreviewPageAfterPrint);
+}
 function samplePositionEvidence(root){
  root.querySelectorAll('.cp-ws-anchor .cp-ws-action').forEach(button=>{
   button.style.transform='';const cell=button.closest('td'),r=button.getBoundingClientRect(),c=cell?.getBoundingClientRect();
@@ -8451,7 +8620,7 @@ function sampleRenderOnScreenPages(viewEl){
  const lay=samplePrintLayout(ws);
  if(canvas.dataset.paginated==='1'){
   sampleFitPreviewToWidth(canvas);
-  const count=canvas.querySelectorAll('.sample-print-page').length;
+  const item=SHEET_OUT[Number(viewEl.dataset.view)];if(item)sampleUpdatePreviewPager(viewEl,item);
   const badge=viewEl.querySelector('[data-page-badge]');
   if(badge){badge.textContent='';badge.style.display='none';}
   return;
@@ -8464,9 +8633,11 @@ function sampleRenderOnScreenPages(viewEl){
  try{
   const pages=sampleTemplatePreparePrint(measure,{screenMode:true,worksheet:ws});
   if(!pages.length)throw new Error('هیچ صفحه‌ای ساخته نشد.');
-  canvas.replaceChildren(...measure.childNodes);canvas.dataset.paginated='1';samplePositionEvidence(canvas);sampleFitPreviewToWidth(canvas);
-  if(ws)installGroupRowHandles(canvas,'.sampling-template tr.item,.sampling-template tr.sample-continuation,.sampling-template tr.sample-page-total,.sampling-template tr.sample-brought-forward,.sampling-template .recap tr.sumrow',r=>r.matches('.sample-page-total,.sample-brought-forward,.sumrow'),ws,()=>drawSheets(true));
-  requestAnimationFrame(()=>{if(canvas.isConnected)samplePositionEvidence(canvas);});
+  const item=SHEET_OUT[viewIdx],pageBoxes=pages.map(page=>page.parentElement).filter(Boolean);
+  pageBoxes.forEach(box=>box.remove());
+  if(!item)throw new Error('حساب پیش‌نمایش دیگر در دسترس نیست.');
+  item.previewPages=pageBoxes;item.previewPageCount=pageBoxes.length;item.previewPageIndex=0;
+  canvas.dataset.paginated='1';sampleShowPreviewPage(viewIdx,0);
   const badge=viewEl.querySelector('[data-page-badge]');
   if(badge){badge.textContent='';badge.style.display='none';}
  }catch(e){
@@ -20031,22 +20202,22 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
   function openModule(module,step){activeViewKey='';document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view:'core'}}));if(step!==undefined)gotoModule(module,step);else gotoModule(module);drawer(false);}
   function openWorkspaceView(view,label){const key='view:'+view;if(view==='dashboard'){activeViewKey=key;activeKey=key;}else{let tab=tabs.find(x=>x.key===key);if(!tab){tab={key,view,label,module:'',step:''};tabs.push(tab);}else tab.label=label;activeViewKey=key;activeKey=key;}CUR_MODULE='home';if(view==='files'){ENTRY.phase='upload';renderModuleHome();}document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view}}));renderTabs();renderHeading();renderNavActive();drawer(false);}
   function drawer(open){drawerOpen=!!open;$('auditDesktopShell')?.classList.toggle('audit-nav-open',drawerOpen);}
-  let navTransitionId=0;
-  function clearNavigationLoading(id){if(id!==navTransitionId)return;const node=$('auditNavigationLoading');if(node)node.remove();}
+  let navTransitionId=0,navBusyToken=0;
+  function clearNavigationLoading(id){if(id!==navTransitionId)return;const token=navBusyToken;navBusyToken=0;if(token)window.auditBusyFinish(token,{hideDelay:0});}
   function showNavigationLoading(label){
-    $('auditNavigationLoading')?.remove();const main=$('auditShellMain');if(!main)return;
-    const overlay=document.createElement('div');overlay.id='auditNavigationLoading';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');
-    overlay.innerHTML=`<div class="audit-loader-card"><span class="audit-loader-spinner" aria-hidden="true"></span><b>در حال آماده‌سازی «${esc(label)}»</b><small>لطفاً صبر کنید…</small></div>`;main.appendChild(overlay);
+    if(typeof window.auditBusyStart!=='function')return 0;
+    navBusyToken=window.auditBusyStart('در حال آماده‌سازی «'+label+'»',{progress:false,detail:'در حال بارگذاری بخش؛ لطفاً چند لحظه صبر کنید.'});
+    const title=$('auditBusyOverlay')?.querySelector('.audit-busy-title');if(title)title.id='auditNavigationLoading';return navBusyToken;
   }
   function navigateAfterMenuClose(label,action,needsLoading=false){
     const id=++navTransitionId,waitForDrawer=innerWidth<=780&&drawerOpen,showLoading=waitForDrawer&&needsLoading;drawer(false);
     const start=()=>{
       if(id!==navTransitionId)return;
-      if(showLoading)showNavigationLoading(label);
+      const token=showLoading?showNavigationLoading(label):0;
       const run=()=>{
         if(id!==navTransitionId)return;
-        let result;try{result=action();}catch(error){if(showLoading){const node=$('auditNavigationLoading');if(node){node.querySelector('b').textContent='بازکردن بخش انجام نشد';node.querySelector('small').textContent=String(error?.message||'لطفاً دوباره تلاش کنید.');}setTimeout(()=>clearNavigationLoading(id),1200);}return;}
-        if(showLoading)Promise.resolve(result).then(()=>setTimeout(()=>clearNavigationLoading(id),220),()=>setTimeout(()=>clearNavigationLoading(id),900));
+        let result;try{result=action();}catch(error){if(token){navBusyToken=0;window.auditBusyFinish(token,{error:'بازکردن بخش انجام نشد؛ '+(error?.message||'لطفاً دوباره تلاش کنید.')});}return;}
+        if(token)Promise.resolve(result).then(()=>setTimeout(()=>clearNavigationLoading(id),220),error=>{if(id!==navTransitionId)return;navBusyToken=0;window.auditBusyFinish(token,{error:'بازکردن بخش انجام نشد؛ '+(error?.message||'لطفاً دوباره تلاش کنید.')});});
       };
       if(showLoading)requestAnimationFrame(()=>setTimeout(run,80));else run();
     };
@@ -20877,10 +21048,6 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       :root[data-theme="dark"] #auditAuthGate :is(input,button){background:#0b0b0b!important;color:#fff!important;border-color:#333!important}
       /* The sampling toolbar wraps inside the workspace; the paper scales to the available desktop width. */
       #auditShellMain{position:relative}
-      #auditNavigationLoading{position:absolute;z-index:20;inset:0;display:grid;place-items:center;padding:20px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:audit-loader-in .16s ease-out}
-      #auditNavigationLoading .audit-loader-card{display:grid;justify-items:center;gap:8px;max-width:min(92%,360px);padding:22px 26px;border:1px solid #d9e2e1;border-radius:14px;background:rgba(255,255,255,.9);color:#243638;text-align:center;box-shadow:0 12px 34px #14282924;font-size:13px}
-      #auditNavigationLoading .audit-loader-spinner{width:26px;height:26px;border:3px solid #d8e4e2;border-top-color:#246d65;border-radius:50%;animation:audit-loader-spin .75s linear infinite}
-      #auditNavigationLoading small{color:#667675;font-size:11px}
       @keyframes audit-loader-spin{to{transform:rotate(360deg)}}@keyframes audit-loader-in{from{opacity:0}to{opacity:1}}
       #auditDesktopShell #auditModuleNav{--audit-nav-caption:clamp(9px,2.45vw,10px);--audit-nav-body:clamp(11px,3vw,12px);--audit-nav-heading:clamp(12px,3.3vw,14px);}
       #auditModuleNav .audit-product-nav{font-size:var(--audit-nav-body);line-height:1.5}
@@ -20897,10 +21064,6 @@ button.app-dialog-close:disabled{opacity:.5;cursor:not-allowed!important}
       #auditDesktopShell #auditHeaderTools .audit-theme-control{font-size:clamp(10px,2.7vw,11px)!important;line-height:1.4!important;}
       .audit-top-nav-icon.audit-icon-upload{border-radius:50%!important;box-shadow:inset 0 0 0 1px #9eb4dd}
       .audit-top-nav-icon.audit-icon-workpaper{border-radius:4px!important;box-shadow:inset 0 0 0 1px #c4a56c}
-      :root[data-theme="dark"] #auditNavigationLoading{background:rgba(0,0,0,.64)}
-      :root[data-theme="dark"] #auditNavigationLoading .audit-loader-card{background:rgba(8,8,8,.94);border-color:#333;color:#f5f5f5;box-shadow:0 12px 34px #0009}
-      :root[data-theme="dark"] #auditNavigationLoading small{color:#c0c0c0}
-      :root[data-theme="dark"] #auditNavigationLoading .audit-loader-spinner{border-color:#333;border-top-color:#f5f5f5}
       .sample-output-settings{min-width:0;max-width:100%;}
       .sample-output-settings .btnrow{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;min-width:0;}
       .sample-output-settings .btnrow button{max-width:100%;white-space:normal;}

@@ -420,7 +420,7 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.match(html,/function sampleFitPreviewToWidth\(canvas\)[\s\S]*?canvas\.style\.zoom=/,'the completed sampling preview scales down to fit its desktop workspace');
   assert.match(html,/#sheetViews \.sheetwrap>\.btnrow\.no-print\{[^}]*flex-wrap:wrap/,'sampling controls wrap instead of overflowing the worksheet area');
   assert.doesNotMatch(html,/xfer-opt|xfer-chk|انتقال‌مانده‌ها و اسناد تسویه\/بستن حساب از جامعه نمونه‌گیری/,'automatic transfer and closing-document exclusion is removed from sampling settings');
-  assert.match(html,/#auditNavigationLoading\{[^}]*backdrop-filter:blur\(7px\)/,'navigation shows a soft blurred loading preview for the selected destination');
+  assert.match(html,/.audit-busy-overlay\{[^}]*backdrop-filter:blur\(7px\)/,'shared busy feedback blurs the whole application while work is running');
   assert.ok(shellStyle.includes('body.audit-shell-active #auditDesktopShell #auditModuleNav :is(.audit-product-dashboard,.audit-nav-shortcut,.audit-tree-open){box-sizing:border-box;min-height:34px'),'workpaper, dashboard and menu entries share consistent geometry');
   assert.ok(shellStyle.includes('var(--accent)!important}'),'menu item colors use the shared theme accent instead of a hard-coded blue');
   assert.equal(button.closest('.audit-nav-brand')!==null,true,'the theme switch is a separate control in the menu header, above the navigation items');
