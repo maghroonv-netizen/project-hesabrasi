@@ -32,8 +32,50 @@ function boot() {
   return { dom, window: dom.window, errors };
 }
 
+test('fractional ledger amounts remain exact in calculations, are not blocked, and round only for display', () => {
+  const sources = ['audit-google-auto-redesigned.html', 'audit-google-auto.html', 'hesabrasi-desktop-redesigned.html', 'hesabrasi-desktop.html']
+    .map(file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  for (const source of sources) {
+    assert.doesNotMatch(source, /محاسبات کاربرگ تحلیل برای مبالغ اعشاری هنوز تکمیل نشده است/);
+    assert.doesNotMatch(source, /Number\.isSafeInteger\(n0|Number\.isSafeInteger\(debit|Number\.isSafeInteger\(balance|Number\.isSafeInteger\(item\.amount/);
+    assert.ok(source.includes('function auditDecimalSumRows('), 'every shipped app version has exact decimal aggregation helpers');
+    assert.ok(source.includes("const referenceExtra=m.orientation==='landscape'?7:5;"));
+  }
+  const { window: w, errors } = boot();
+  w.eval(`
+    window.__decimalInput=auditDecimalParse('10.03');
+    window.__decimalTotal=auditDecimalRawString(auditDecimalAdd(auditDecimalRequired('10.03'),auditDecimalRequired('0.07')));
+    window.__decimalDisplay=auditDecimalIntegerDisplay(auditDecimalRequired('10.03'));
+    window.__analysisDisplay=fa(10.03);
+    window.__fractionBlocked=auditFractionAffected('analysis');
+    ACCOUNT_LEVELS=[{label:'معین',code:'کد حساب معین',title:'عنوان حساب معین'}];
+    FULL_ROWS=ACCOUNT_ROWS=[
+      {'کد حساب معین':'100','عنوان حساب معین':'حساب نمونه','شماره سند':'V-1','تاریخ':'۱۴۰۴/۰۱/۰۱','شرح سند':'سند آزمایشی','نوع سند':'روزانه','شرح ردیف':'ثبت بدهکار','بدهکار':'10.03','بستانکار':'0'},
+      {'کد حساب معین':'100','عنوان حساب معین':'حساب نمونه','شماره سند':'V-1','تاریخ':'۱۴۰۴/۰۱/۰۱','شرح سند':'سند آزمایشی','نوع سند':'روزانه','شرح ردیف':'ثبت بستانکار','بدهکار':'0','بستانکار':'10.03'}
+    ];
+    window.__decimalAnalysis=anaAnalyze({levelIdx:0,code:'100',title:'حساب نمونه'});
+    window.__balancedVoucherIssues=anaIssues({rows:FULL_ROWS,عنوان:'حساب نمونه'});
+    window.__fractionalYearResult=anaYValidate('{\"items\":[{\"row\":1,\"amount\":0.03}],\"explanation\":\"شاهد\"}',{ledger:[['افتتاحیه','1','0','1'],['گردش','0','0.05','0.95']],startExact:auditDecimalRequired('1')});
+    window.__fractionalYearText=anaYText({startExact:auditDecimalRequired('1'),end:0.95},window.__fractionalYearResult);
+  `);
+  assert.deepEqual(errors, []);
+  assert.equal(w.__decimalInput.ok, true);
+  assert.equal(w.__decimalInput.value, 1003n);
+  assert.equal(w.__decimalInput.scale, 2);
+  assert.equal(w.__decimalTotal, '10.10', 'decimal aggregation is exact before presentation');
+  assert.equal(w.__decimalDisplay, '۱۰', '10.03 is displayed as the rounded integer 10');
+  assert.equal(w.__analysisDisplay, '۱۰', 'analysis output also displays rounded whole amounts');
+  assert.equal(w.__fractionBlocked, false, 'fractions alone do not block the analysis workflow');
+  assert.equal(w.__decimalAnalysis.debit, 10.03);
+  assert.equal(w.__balancedVoucherIssues.length, 0, 'balanced decimal vouchers are not diagnosed as mismatches');
+  assert.equal(w.__fractionalYearResult.total.value, 3n);
+  assert.equal(w.__fractionalYearResult.total.scale, 2);
+  assert.match(w.__fractionalYearText, /۰ ریال/);
+  w.close();
+});
+
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-stage-recovery-20261218/);
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-dashboard-years-20261218/);
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -46,6 +88,19 @@ test('the root entry opens the user-supplied final application with the new visu
   assert.ok(!html.includes('\u0647\u0654')&&!html.includes('\u06c0'), 'application copy uses plain Persian heh, not heh-with-hamza variants');
   assert.ok(html.includes('.audit-login-brand h1{max-width:16ch')&&html.includes('font-size:clamp(21px,2.8vw,30px)'), 'login heading font size fits responsively');
   assert.doesNotMatch(html, /name="password"|data-password-toggle/);
+});
+
+test('sampling worksheet auto-fits by default while retaining small manual handles without a full-height guide', () => {
+  assert.ok(html.includes("function rowSizePanel(owner,summaryRows=false,section=''){\n return '';\n}"), 'row-height panel renderer no longer returns UI');
+  assert.doesNotMatch(html, /class="row-size-panel/);
+  assert.match(html, /function sampleAutoColumnVector\(source,m\)/, 'column widths are computed from displayed cell contents');
+  assert.match(html, /data-col-resize=/, 'the user can still drag a small handle at a column boundary');
+  assert.doesNotMatch(html, /col-resize-guide|col-resize-tooltip|sample-col-tools/, 'resizing has no full-height blue guide, tooltip, or extra toolbar button');
+});
+
+test('sampling preview hides the automatic-pagination status after pages are prepared', () => {
+  assert.doesNotMatch(html, /صفحه‌بندی خودکار:/);
+  assert.match(html, /badge\.textContent='';badge\.style\.display='none'/);
 });
 
 test('the standalone app opens a login gate first, then a real dashboard with no intake form', async t => {
@@ -221,11 +276,12 @@ test('confirmed ledger workpapers stay enabled while the manager is showing its 
   assert.ok(refreshedMain);
   assert.equal(refreshedMain.disabled,false,'a validated/confirmed ledger remains usable even when the manager view keeps ENTRY.phase at upload');
   refreshedMain.click();
+  await wait(120);
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the enabled worksheet opens its actual module');
   assert.equal(errors.length,0,errors.join('\n'));
 });
 
-test('mobile navigation closes before showing a blurred target-specific loading preview', async t => {
+test('mobile navigation skips the loading preview when the destination opens within two seconds', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await login(w);
@@ -240,11 +296,12 @@ test('mobile navigation closes before showing a blurred target-specific loading 
   assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'),false,'the drawer starts closing immediately on selection');
   assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'the loading preview waits until the drawer transition has finished');
   await wait(235);
-  assert.match(w.document.querySelector('#auditNavigationLoading')?.textContent||'',/هوش مصنوعی/,'the blurred preview identifies the selected destination');
+  assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'a brief drawer transition does not show a loading page');
+  assert.equal(w.document.querySelector('#auditBusyOverlay').hidden,true,'navigation shorter than two seconds leaves the page unobscured');
   await wait(110);
-  assert.equal(w.document.querySelector('#auditAIWorkspace').hidden,false,'the selected destination opens behind the short loading transition');
+  assert.equal(w.document.querySelector('#auditAIWorkspace').hidden,false,'the selected destination opens without an unnecessary loading overlay');
   await wait(260);
-  assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'the loading preview clears after navigation');
+  assert.equal(w.document.querySelector('#auditBusyOverlay').hidden,true,'the fast navigation does not flash a delayed loading screen');
   assert.equal(errors.length,0,errors.join('\\n'));
 });
 
@@ -270,7 +327,7 @@ test('end users cannot create workpapers or subgroups, while developer registry 
   assert.ok(item.title.includes('تأییدیه‌های نقد'), 'the workpaper exposes its taxonomy path');
   search.value = ''; search.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(15);
   assert.equal(generalBranch.open, false, 'clearing search restores the previously collapsed taxonomy tree');
-  assert.equal(w.HesabrasiWorkpaperRegistry.list()[0].categoryId, categoryId);
+  assert.equal(w.HesabrasiWorkpaperRegistry.list().find(item => item.id === 'dev-workpaper:cash-confirmation').categoryId, categoryId);
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
@@ -284,6 +341,7 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
     { 'کد حساب کل': '210', 'عنوان حساب کل': 'پرداختنی‌های تجاری و سایر پرداختنی‌ها', 'کد حساب معین': '2101', 'عنوان حساب معین': 'پرداختنی', 'بدهکار': '0', 'بستانکار': '100', 'شرح ردیف': '', 'شرح سند': '', 'تاریخ': '1404/01/02' }
   ];
   w.eval(`FULL_ROWS=${JSON.stringify(rows)};ACCOUNT_ROWS=FULL_ROWS;currentHeaders=Object.keys(FULL_ROWS[0]);currentRows=FULL_ROWS.map(row=>Object.values(row));renderAccountStep(FULL_ROWS);ENTRY.phase='ready';CUR_MODULE='home';renderModuleHome();paint();window.sharedOpeningRestoreImport({mappingSettings:{standard:[]},lastOpeningNumbers:null});gotoModule('mainWorkpaper')`);
+  await wait(120);
   assert.ok(w.document.querySelector('#mwMapDestination'), 'the final app’s genuine major-account mapping step is retained');
   for (let i = 0; i < rows.length; i++) {
     const destination = w.document.querySelector('#mwMapDestination');
@@ -295,6 +353,14 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   assert.equal(w.document.querySelector('#mwMapFinish').disabled, false, 'the app still requires and accepts explicit mapping confirmation');
   w.document.querySelector('#mwMapFinish').click();
   await wait(100);
+  const linkedBeforeSourceRefresh=w.HesabrasiMainWorkpaper.getSnapshot();
+  assert.equal(linkedBeforeSourceRefresh.mappingDone,true,'confirmed account links complete the mapping stage');
+  assert.ok(linkedBeforeSourceRefresh.accounts.every(account=>account.destination),'every account destination is recorded after confirmation');
+  assert.ok([...Array(w.localStorage.length)].some((_,index)=>w.localStorage.key(index)?.startsWith('hesabrasi.main-workpaper.account-links.v1:')),'the confirmed mappings are stored locally for this case');
+  w.eval('ACCOUNT_ROWS=ACCOUNT_ROWS.slice()');
+  const linkedAfterSourceRefresh=w.HesabrasiMainWorkpaper.getSnapshot();
+  assert.equal(linkedAfterSourceRefresh.mappingDone,true,'switching to a new ledger-row array for the same case restores the completed mapping');
+  assert.deepEqual(linkedAfterSourceRefresh.accounts.map(account=>[account.code,account.destination]),linkedBeforeSourceRefresh.accounts.map(account=>[account.code,account.destination]),'the user does not have to reconnect accounts after moving between workflow stages');
   w.document.querySelector('.audit-product-nav [data-product-view="dashboard"]').click();
   await wait(30);
   const status=w.document.querySelector('.audit-case-status');
@@ -313,15 +379,23 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab=>tab.dataset.auditTab==='mainWorkpaper')?.querySelector('[data-audit-open-tab]')?.click();
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the active module can be restored after visiting Excel upload');
   await wait(100);
-  const tree = w.document.querySelector('.audit-mw-tree');
-  assert.ok(tree, 'the searchable workpaper tree is mounted after the real module workflow');
-  assert.ok(tree.textContent.includes('صورت‌های مالی A-70 تا A-73'));
-  assert.ok(tree.querySelector('[data-audit-mw-search]'));
-  const search = tree.querySelector('[data-audit-mw-search]');
-  search.value = '110';
-  search.dispatchEvent(new w.Event('input', { bubbles: true }));
-  assert.ok([...tree.querySelectorAll('[data-audit-tree-pair]')].some(pair => !pair.hidden && pair.textContent.includes('موجودی نقد')),
-    'the tree filters the actual existing general-ledger workpapers using Latin digits');
+  const sheetPreview=w.document.querySelector('#mainWorkpaperModule #mwPreview'),sheetNav=w.document.querySelector('#mainWorkpaperModule .mw-nav-wrap');
+  assert.ok(sheetPreview&&sheetNav,'the main-workpaper selector is mounted with the rendered preview');
+  assert.equal(w.document.querySelector('.mw-layout-settings'),null,'the manual sizing settings panel has been removed');
+  assert.ok(sheetPreview.querySelector('.mw-row-resize'),'users can still adjust row heights directly with the worksheet row handles');
+  assert.ok(sheetPreview.querySelector('.mw-column-handle'),'users can still adjust column widths directly with the worksheet column handles');
+  assert.ok(sheetPreview.compareDocumentPosition(sheetNav)&w.Node.DOCUMENT_POSITION_FOLLOWING,'the horizontal selector is placed immediately after the preview');
+  const horizontalNav=sheetNav.querySelector('.mw-nav');
+  assert.equal(horizontalNav.getAttribute('aria-label'),'انتخاب کاربرگ؛ نوار افقی قابل پیمایش');
+  assert.ok(horizontalNav.querySelectorAll('[data-mw-view]').length>=6,'financial statements and ledger workpapers appear as selectable rail items');
+  assert.equal(sheetNav.querySelector('[data-mw-scroll="left"]').hidden,false,'the left scroll control remains visible');
+  assert.equal(sheetNav.querySelector('[data-mw-scroll="right"]').hidden,false,'the right scroll control remains visible');
+  assert.equal(w.document.querySelector('.audit-mw-tree'),null,'workpaper selection is no longer moved into a separate vertical tree');
+  const shellViewport=w.document.querySelector('#auditShellContent');shellViewport.scrollTop=137;let outerScrollByCalls=0;w.scrollBy=()=>{outerScrollByCalls++;};
+  const anotherWorkpaper=[...horizontalNav.querySelectorAll('[data-mw-view]')].find(button=>!button.hasAttribute('aria-current'));
+  assert.ok(anotherWorkpaper,'another workpaper is available to select');anotherWorkpaper.click();
+  assert.equal(shellViewport.scrollTop,137,'changing the selected workpaper preserves the app scroll position');
+  assert.equal(outerScrollByCalls,0,'changing the selected workpaper does not scroll the outer page');
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
@@ -351,7 +425,7 @@ test('theme selection persists globally and printed workpapers retain white A4 p
   assert.match(html,/function sampleFitPreviewToWidth\(canvas\)[\s\S]*?canvas\.style\.zoom=/,'the completed sampling preview scales down to fit its desktop workspace');
   assert.match(html,/#sheetViews \.sheetwrap>\.btnrow\.no-print\{[^}]*flex-wrap:wrap/,'sampling controls wrap instead of overflowing the worksheet area');
   assert.doesNotMatch(html,/xfer-opt|xfer-chk|انتقال‌مانده‌ها و اسناد تسویه\/بستن حساب از جامعه نمونه‌گیری/,'automatic transfer and closing-document exclusion is removed from sampling settings');
-  assert.match(html,/#auditNavigationLoading\{[^}]*backdrop-filter:blur\(7px\)/,'navigation shows a soft blurred loading preview for the selected destination');
+  assert.match(html,/.audit-busy-overlay\{[^}]*backdrop-filter:blur\(7px\)/,'shared busy feedback blurs the whole application while work is running');
   assert.ok(shellStyle.includes('body.audit-shell-active #auditDesktopShell #auditModuleNav :is(.audit-product-dashboard,.audit-nav-shortcut,.audit-tree-open){box-sizing:border-box;min-height:34px'),'workpaper, dashboard and menu entries share consistent geometry');
   assert.ok(shellStyle.includes('var(--accent)!important}'),'menu item colors use the shared theme accent instead of a hard-coded blue');
   assert.equal(button.closest('.audit-nav-brand')!==null,true,'the theme switch is a separate control in the menu header, above the navigation items');
@@ -406,6 +480,62 @@ test('ledger period detection silently proposes Jalali year and fiscal year end 
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
+test('manual sampling selection chooses a whole voucher and sample columns fit their cell contents automatically', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  await wait(350);
+  const groupedCount = w.eval(`(() => {
+    const rows = [
+      {'شماره سند':'۵۰','تاریخ':'۱۴۰۴/۰۱/۰۱','نوع سند':'عمومی','شرح سند':'پرداخت','شماره ردیف':'۱'},
+      {'شماره سند':'۵۰','تاریخ':'۱۴۰۴/۰۱/۰۱','نوع سند':'عمومی','شرح سند':'پرداخت','شماره ردیف':'۲'},
+      {'شماره سند':'۵۰','تاریخ':'۱۴۰۴/۰۱/۰۲','نوع سند':'عمومی','شرح سند':'پرداخت دیگر','شماره ردیف':'۱'}
+    ];
+    const item = {rawRows: rows, w: {}};
+    return sampleManualDocumentRows(item, rows[0], 0).length;
+  })()`);
+  assert.equal(groupedCount, 2, 'manual selection groups all lines of the same voucher, not a same-number document on another date');
+  const widths=w.eval(`(()=>{
+    const m=sampleBasePrintMetrics(),labels=['ردیف','سند','تاریخ','شرح','طرف حساب','عطف','بدهکار','بستانکار'];
+    const make=(description,counterparty)=>{const source=document.createElement('div');source.innerHTML='<table class=\"main\"><colgroup>'+Array.from({length:18},()=>'<col>').join('')+'</colgroup><thead><tr class=\"cols\">'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody><tr class=\"item\">'+['۱','۵۰','۱۴۰۴/۰۱/۰۱',description,counterparty,'','۱۰۰','۰',...Array(10).fill('')].map(x=>'<td>'+x+'</td>').join('')+'</tr></tbody></table>';return sampleAutoColumnVector(source,m);};
+    const short=make('خرید','فروشنده'),long=make('شرح '.repeat(80),'طرف حساب '.repeat(70));return {m,short,long};
+  })()`);
+  assert.ok(widths.long[3]>widths.short[3], 'description width increases as the displayed description grows');
+  assert.ok(widths.long[4]>widths.short[4], 'counterparty width increases as displayed account names grow');
+  for(const vector of [widths.short,widths.long])assert.ok(Math.abs(vector.reduce((a,b)=>a+b,0)-widths.m.table)<0.01,'automatic widths fit the printable table exactly');
+  assert.match(html,/data-col-resize=/);
+  assert.doesNotMatch(html,/col-resize-guide|col-resize-tooltip|sampleColumnToolsHTML/);
+  assert.match(html,/data-sample-columns-reset=/,'a dedicated reset-width button is available when manual sizing is active');
+  const resetResult=w.eval(`(()=>{SHEET_OUT=[{w:{_manualCols:{landscape:[10]}}}];SHEET_CFG.orientation='landscape';let redraws=0;drawSheets=()=>redraws++;sampleResetWorksheetColumns(0);return {manual:SHEET_OUT[0].w._manualCols,redraws};})()`);
+  assert.deepEqual(JSON.parse(JSON.stringify(resetResult)),{manual:{},redraws:1},'reset removes the manual override and restores automatic sizing');
+  assert.match(html,/گردش حساب و انتخاب دستی اسناد/);
+});
+
+test('manual document selection in the ledger adds every row of the voucher to the sample', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب کل',title:'عنوان حساب کل',label:'کل'}];
+    const account={levelIdx:0,keyPath:['10|حساب آزمایشی'],key:'10|حساب آزمایشی',code:'10',title:'حساب آزمایشی',pathLabel:'حساب آزمایشی'};
+    ACCOUNT_ROWS=[
+      {'کد حساب کل':'10','عنوان حساب کل':'حساب آزمایشی','شماره سند':'50','شماره ردیف':'1','تاریخ':'1404/01/01','نوع سند':'عمومی','شرح سند':'خرید','شرح ردیف':'قلم اول','بدهکار':10,'بستانکار':0},
+      {'کد حساب کل':'10','عنوان حساب کل':'حساب آزمایشی','شماره سند':'50','شماره ردیف':'2','تاریخ':'1404/01/01','نوع سند':'عمومی','شرح سند':'خرید','شرح ردیف':'قلم دوم','بدهکار':20,'بستانکار':0},
+      {'کد حساب کل':'10','عنوان حساب کل':'حساب آزمایشی','شماره سند':'50','شماره ردیف':'1','تاریخ':'1404/01/02','نوع سند':'عمومی','شرح سند':'خرید دیگر','شرح ردیف':'سند مستقل','بدهکار':30,'بستانکار':0}
+    ];
+    FULL_ROWS=ACCOUNT_ROWS;WORKSHEET_ACCOUNTS=[account];SHEET_OUT=[];SAMP_CFG={m:'top',base:'d',tmode:'p',xfer:false};SAMP_TARGET='100';
+    ensureRawPreviews();renderOutputStep();
+  `);
+  const launch=w.document.querySelector('[data-open-sample-ledger]');
+  assert.match(launch.textContent,/انتخاب دستی اسناد/);
+  launch.click();
+  assert.match(w.document.querySelector('#sampleLedgerTitle').textContent,/انتخاب دستی اسناد از گردش حساب/);
+  const first=w.document.querySelector('#sampleLedgerModal [data-manual-sample="0"]');
+  first.checked=true;first.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.equal(w.eval("SHEET_OUT[0].manualSelectedRows.length"),2,'selecting a voucher adds both of its ledger lines but not a same-number voucher on a different date');
+  assert.equal(w.document.querySelectorAll('#sampleLedgerModal [data-manual-sample]:checked').length,2);
+  assert.equal(errors.length,0,errors.join('\\n'));
+});
+
 test('sampling account picker is hierarchical and its live preview shares the same page', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
@@ -414,6 +544,7 @@ test('sampling account picker is hierarchical and its live preview shares the sa
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'101','عنوان حساب معین':'بانک','بدهکار':100,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'1','تاریخ':'1404/01/01','شرح سند':'','شرح ردیف':'رویداد'},
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'102','عنوان حساب معین':'صندوق','بدهکار':50,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'2','تاریخ':'1404/01/02','شرح سند':'','شرح ردیف':'رویداد'}
   ];FULL_ROWS=ACCOUNT_ROWS;renderAccountStep(ACCOUNT_ROWS);document.querySelector('#outputArea').replaceChildren();document.querySelector('#accountArea').replaceChildren();document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view:'core'}}));gotoModule('sample','4');`);
+  await wait(120);
   assert.equal(w.document.querySelectorAll('.stage[data-stage="5"]').length, 0);
   assert.equal(w.document.querySelector('#accountArea').closest('.stage'), w.document.querySelector('#outputArea').closest('.stage'));
   assert.equal(w.document.querySelector('.wrap').hidden,false,'opening the sampling module exposes the core application wrapper');
@@ -423,7 +554,7 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.ok(!w.eval("MODULE_STEPS.sample.some(step=>step.n==='5')"));
   assert.equal(w.document.querySelectorAll('#levelsHost .level-box').length, 0, 'sampling no longer presents fixed account-level boxes');
   assert.equal(w.document.querySelector('#levelsHost').children.length, 1, 'before opening the picker, sampling shows only the account-selection button in its action area');
-  assert.equal(w.document.querySelector('#wsAccountsArea').textContent.trim(), '');
+  assert.equal(w.document.querySelector('#wsAccountsArea'), null, 'selected accounts are not duplicated above the preview');
   assert.ok(w.document.querySelector('#outputArea .sample-workbench-card'), 'account selection and preview are combined in one sampling workbench');
   assert.equal(w.document.querySelector('#outputArea .sample-empty-state'), null, 'the former blank/empty screen is removed');
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'sampling settings remain visible before an account is selected');
@@ -436,6 +567,7 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.document.querySelectorAll('#sampleOutputSettings .sample-no-account-preview tr.item').length,0,'the illustrative mockup never fabricates account transactions');
   assert.equal(w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'), w.document.querySelector('#outputArea .sample-workbench-card'));
   w.document.querySelector('#sampleOpenPicker').click();
+  await wait(250);
   const search = w.document.querySelector('#sampleAcctSearch');
   search.value = 'دارایی';
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
@@ -447,15 +579,19 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 0, 'single-click does not leave the current account list');
   assert.ok(w.document.querySelector('#acctModal.open'));
   parentRow.dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }));
+  await wait(250);
   assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 1, 'double-clicking a parent account opens the next hierarchy level');
   assert.equal(w.eval('SELECTED_BY_LEVEL[0]'), '10|دارایی');
   w.document.querySelector('#sampleAcctBack').click();
+  await wait(250);
   assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 0, 'the picker can return to the previous level');
   w.document.querySelector('#modalTable tbody tr.modal-row').dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }));
+  await wait(250);
   const leaf = w.document.querySelector('#modalTable tbody tr.modal-row');
   const checkbox = leaf.querySelector('.wsCheck');
   checkbox.checked = true;
   checkbox.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await wait(180);
   assert.equal(w.eval('WORKSHEET_ACCOUNTS.length'), 1);
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'preview and sampling controls update in place after account selection');
   assert.ok(w.document.querySelector('#sheetTabs'), 'selected accounts immediately produce preview tabs in the same workbench');
@@ -468,6 +604,78 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.document.querySelector('#applyAllSamplesBtn').disabled,false,'sample generation becomes available when an account is selected');
   assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.sample-workbench-card'), w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'));
   assert.equal(w.document.querySelector('#sampleOutputSettings').closest('.stage'), w.document.querySelector('#accountArea').closest('.stage'));
+  assert.equal(errors.length, 0, errors.join('\\n'));
+});
+
+test('dashboard names only the annual years still missing from the case', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`SHEET_CFG.year='۱۴۰۴';SHARED_YEARS.prior={name:'prior.xlsx'};SHARED_YEARS.next=null;SHARED_YEARS.history=null;window.__missingYears=sharedYearMissingSummary();`);
+  assert.match(w.__missingYears,/۱۴۰۲|1402/);
+  assert.match(w.__missingYears,/۱۴۰۵|1405/);
+  assert.doesNotMatch(w.__missingYears,/۱۴۰۳|1403/,'an already uploaded year is not called missing');
+  w.eval(`SHARED_YEARS.history={name:'history.xlsx'};SHARED_YEARS.next={name:'next.xlsx'};window.__missingYears=sharedYearMissingSummary();`);
+  assert.equal(w.__missingYears,'فایل سالانه‌ای برای بارگذاری باقی نمانده است.');
+});
+
+test('multi-sheet Excel picker previews the selected sheet with horizontally scrollable full-width columns', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    const book=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['عنوان','کد حساب','بدهکار'],['بانک','101',250]]),'خلاصه');
+    const wideRows=[['شرح','کد','بدهکار','بستانکار','ستون پنجم'],['رویداد','101',100,0,'مقدار انتهایی']];
+    for(let row=3;row<=25;row++)wideRows.push(['رویداد '+row,'10'+row,100,0,'مقدار '+row]);
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(wideRows),'دفتر اصلی');
+    window.__previewBook=book;showSheetPicker(book);
+  `);
+  const previewTitle = w.document.querySelector('#auditSheetPreviewTitle');
+  assert.ok(previewTitle.textContent.includes(w.document.querySelector('input[name="sheetpick"]:checked').value), 'the recommended sheet has an initial preview');
+  const selected = [...w.document.querySelectorAll('input[name="sheetpick"]')].find(input => input.value === 'دفتر اصلی');
+  assert.ok(selected);
+  selected.checked = true;
+  selected.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(previewTitle.textContent, 'پیش‌نمایش برگه: دفتر اصلی');
+  const preview = w.document.querySelector('#auditSheetPreviewBody');
+  assert.ok(preview.querySelector('.audit-sheet-preview-scroll[tabindex="0"]'), 'the preview is keyboard-focusable and scrollable');
+  const headers = [...preview.querySelectorAll('thead th')].map(cell => cell.textContent.trim());
+  assert.ok(headers.includes('ستون E'), 'the preview includes columns beyond the initial viewport');
+  assert.ok(preview.textContent.includes('مقدار انتهایی'), 'the far-right cell content is visible in the preview');
+  assert.equal(preview.querySelectorAll('tbody tr').length, 20, 'the sheet preview shows the first 20 rows, including the header row');
+  assert.ok(preview.textContent.includes('مقدار 20'), 'the preview scrolls through the complete 20-row sample');
+  assert.match(w.document.querySelector('#auditSheetPreviewMeta').textContent,/۲۰ ردیف نخست/);
+  assert.match(html, /audit-sheet-preview-scroll\{[^}]*overflow:auto/);
+  assert.equal(errors.length, 0, errors.join('\\n'));
+});
+
+test('annual Excel sheet selection also shows the clicked sheet preview below its list', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    const book=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['عنوان','مبلغ'],['خلاصه','۱']]),'خلاصه');
+    const data=[['شرح','کد','بدهکار','بستانکار','ستون پنجم'],['رویداد','101',100,0,'مقدار انتهایی']];
+    for(let row=3;row<=25;row++)data.push(['رویداد '+row,'10'+row,100,0,'مقدار '+row]);
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(data),'دفتر سال بعد');
+    FULL_ROWS=[{'کد حساب کل':'10','عنوان حساب کل':'دارایی','بدهکار':1,'بستانکار':0}];ACCOUNT_ROWS=FULL_ROWS;
+    SHARED_YEARS.source=FULL_ROWS;SHARED_YEARS.draft={role:'next',name:'next.xlsx',source:FULL_ROWS,status:'choose-sheet',names:book.SheetNames,sheetInfos:book.SheetNames.map(name=>({name,rowCount:25,score:0})),selectedSheet:'خلاصه',previewWb:book};
+    ENTRY.phase='shared';CUR_MODULE='home';renderModuleHome();paint();
+  `);
+  assert.equal(w.document.querySelector('#sharedSheetPreviewTitle').textContent, 'پیش‌نمایش برگه: خلاصه');
+  const chosen = w.document.querySelector('[name="shared-sheetpick"][value="دفتر سال بعد"]');
+  assert.ok(chosen);
+  chosen.checked = true;
+  chosen.dispatchEvent(new w.Event('change', { bubbles: true }));
+  const preview = w.document.querySelector('#sharedSheetPreviewBody');
+  assert.equal(w.document.querySelector('#sharedSheetPreviewTitle').textContent, 'پیش‌نمایش برگه: دفتر سال بعد');
+  assert.equal(w.eval('SHARED_YEARS.draft.selectedSheet'), 'دفتر سال بعد', 'clicking the annual sheet also marks it as the current choice');
+  assert.ok([...preview.querySelectorAll('thead th')].some(cell => cell.textContent.includes('ستون E')));
+  assert.ok(preview.textContent.includes('مقدار انتهایی'));
+  assert.equal(preview.querySelectorAll('tbody tr').length, 20);
+  assert.ok(w.document.querySelector('#sharedYearSheetConfirm'));
   assert.equal(errors.length, 0, errors.join('\\n'));
 });
 
@@ -510,12 +718,15 @@ test('one global tab represents a module while its internal stage changes, witho
   const nav = w.document.querySelector('#auditModuleNav');
   for (const id of ['sample', 'analysis', 'variance', 'sr', 'mainWorkpaper']) assert.ok(nav.querySelector(`[data-shell-module="${id}"]`), `missing actual module ${id}`);
   nav.querySelector('[data-shell-module="sample"]').click();
+  await wait(120);
   assert.equal(w.eval('CUR_MODULE'), 'sample');
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1);
   w.eval("gotoModule('sample','4')");
+  await wait(120);
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1, 'a stage change stays inside the same module tab');
   assert.ok(w.document.querySelector('.audit-doc-tab.is-active').textContent.includes('نمونه‌گیری'));
   nav.querySelector('[data-shell-module="analysis"]').click();
+  await wait(120);
   assert.equal(w.eval('CUR_MODULE'), 'analysis');
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 2, 'a second real module creates one separate tab');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab => tab.dataset.auditTab === 'sample').querySelector('[data-audit-open-tab]').click();

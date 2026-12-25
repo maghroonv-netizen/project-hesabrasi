@@ -27,6 +27,149 @@ async function login(window) {
   form.requestSubmit();
 }
 
+test('short work skips the loading screen; long measured work shows a real progress chart, while generic waits stay spinner-only', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  const quickToken = w.auditBusyStart('کار سریع', { progress: false });
+  const overlay = w.document.querySelector('#auditBusyOverlay');
+  assert.ok(overlay && overlay.hidden, 'short work starts without covering the page');
+  await new Promise(resolve => setTimeout(resolve, 70));
+  w.auditBusyFinish(quickToken);
+  await new Promise(resolve => setTimeout(resolve, 2050));
+  assert.equal(overlay.hidden, true, 'finishing before two seconds cancels the delayed loading screen');
+
+  const token = w.auditBusyStart('آماده‌سازی کاربرگ', { progress: true, detail: 'در حال محاسبه' });
+  assert.equal(overlay.hidden, true, 'the loading screen waits for the two-second threshold');
+  await new Promise(resolve => setTimeout(resolve, 2050));
+  assert.equal(overlay.hidden, false, 'work lasting beyond two seconds displays the wait state');
+  assert.match(overlay.querySelector('.audit-busy-spinner').className, /audit-busy-spinner/);
+  w.auditBusyUpdate(token, 47, 'تقریباً نیمه‌راه');
+  assert.equal(overlay.querySelector('.audit-busy-progress-fill').style.width, '47%');
+  assert.equal(overlay.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '47');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent, 'تقریباً نیمه‌راه');
+  assert.equal(overlay.querySelector('.audit-busy-progress-note'),null,'the progress card no longer shows an estimated time remaining');
+  await new Promise(resolve => setTimeout(resolve, 250));
+  assert.equal(overlay.querySelector('.audit-busy-progress-fill').style.width, '47%', 'the chart stays at the last measured value; no timer invents progress');
+  w.auditBusyFinish(token);
+  await new Promise(resolve => setTimeout(resolve, 450));
+  assert.equal(overlay.hidden, true);
+
+  const spinnerToken=w.auditBusyStart('عملیات عمومی طولانی', { progress: false });
+  await new Promise(resolve => setTimeout(resolve, 2050));
+  assert.equal(overlay.hidden,false,'long generic work still shows the shared wait screen');
+  assert.equal(overlay.querySelector('.audit-busy-progress-wrap').hidden,true,'generic application waits use only the spinner, not a chart');
+  assert.ok(overlay.querySelector('.audit-busy-spinner'));
+  w.auditBusyFinish(spinnerToken);
+  await new Promise(resolve => setTimeout(resolve, 450));
+  assert.equal(overlay.hidden, true);
+  assert.equal(w.getComputedStyle(overlay).display, 'none', 'the transparent overlay must not block clicks when idle');
+});
+
+test('every long Excel read gets the shared blurred spinner overlay without replacing the current page', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  const originalPage=w.document.querySelector('#auditAuthGate')?.innerHTML;
+  w.eval(`auditParseWorkbook=()=>{const until=Date.now()+2100;while(Date.now()<until){};return {SheetNames:['اسناد'],Sheets:{اسناد:{}}};};`);
+  const file=new w.File(['slow import'],'slow.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const reading=w.auditReadWorkbookFile(file);
+  const workbook=await reading;
+  await new Promise(resolve=>setTimeout(resolve,30));
+  const overlay=w.document.querySelector('#auditBusyOverlay');
+  assert.deepEqual(Array.from(workbook.SheetNames),['اسناد']);
+  assert.equal(overlay.hidden,false,'the shared overlay appears after the two-second grace period');
+  assert.ok(overlay.querySelector('.audit-busy-spinner'),'the long file read uses the rotating spinner');
+  assert.equal(overlay.querySelector('.audit-busy-progress-wrap').hidden,true,'file reading does not invent a percentage');
+  assert.equal(w.document.querySelector('#auditAuthGate')?.innerHTML,originalPage,'the current screen remains visible beneath the blur');
+  await new Promise(resolve=>setTimeout(resolve,260));
+  assert.equal(overlay.hidden,true,'the wait overlay clears when Excel parsing finishes');
+});
+
+test('a large account-picker calculation shows the shared wait overlay before aggregation', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب'}];
+    ACCOUNT_ROWS=Array.from({length:1600},(_,i)=>({'کد حساب':String(i+1),'عنوان حساب':'حساب '+(i+1),'بدهکار':i+1,'بستانکار':0,'نوع سند':'عمومی'}));
+    WORKSHEET_ACCOUNTS=[];SORT_STATE={0:{col:'code',dir:1}};
+  `);
+  const started=Date.now(),preparing = w.eval('openAcctModal(0)');
+  const overlay = w.document.querySelector('#auditBusyOverlay');
+  assert.ok(overlay && overlay.hidden, 'the two-second grace period avoids flashing a loader for a fast calculation');
+  await preparing;
+  assert.ok(w.document.querySelector('#acctModal.open'), 'the account list opens after aggregation completes');
+  assert.equal(w.document.querySelectorAll('#modalTable tbody tr.modal-row').length, 100);
+  if(Date.now()-started<2000)assert.equal(overlay.hidden,true,'a calculation completed before two seconds never displayed the loading screen');
+});
+
+test('whole-account raw previews show up to about thirty pages without truncating the sampling population', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب'}];
+    const account={levelIdx:0,keyPath:['100|حساب جامع'],key:'100|حساب جامع',code:'100',title:'حساب جامع',pathLabel:'حساب جامع'};
+    const rows=Array.from({length:1200},(_,i)=>({
+      'کد حساب':'100','عنوان حساب':'حساب جامع','شماره سند':String(i+1),'شماره ردیف':'1','تاریخ':'1404/01/01',
+      'نوع سند':'عمومی','شرح سند':'سند '+(i+1),'شرح ردیف':'رویداد '+(i+1),'بدهکار':1,'بستانکار':0
+    }));
+    ACCOUNT_ROWS=rows;FULL_ROWS=rows;WORKSHEET_ACCOUNTS=[account];SHEET_OUT=[];
+    ensureRawPreviews();
+    const item=SHEET_OUT[0],previewRows=item.sel.flatMap(group=>group.rows);
+    window.__largeAccountFixture={account,rows,item,previewRows};
+  `);
+  const result = w.eval(`({
+    total:window.__largeAccountFixture.item.rawRows.length,
+    count:window.__largeAccountFixture.item.count,
+    preview:window.__largeAccountFixture.previewRows.length,
+    renderedRows:(sheetHTML(window.__largeAccountFixture.account,window.__largeAccountFixture.item.sel).match(/class="item /g)||[]).length,
+    fullSample:computeSample(0,{m:'top',base:'d',tmode:'p'},100,[]).res.count,
+    bannerLimit:SAMPLE_RAW_PREVIEW_LIMIT
+  })`);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)),{total:1200,count:1200,preview:540,renderedRows:540,fullSample:1200,bannerLimit:540});
+  assert.deepEqual(errors,[]);
+});
+
+test('sampling preview shows one page at a time with first, previous, next, last and account rail navigation', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب'}];
+    const account={levelIdx:0,keyPath:['100|حساب انتخابی'],key:'100|حساب انتخابی',code:'100',title:'حساب انتخابی',pathLabel:'حساب انتخابی'};
+    const second={levelIdx:0,keyPath:['200|حساب دوم'],key:'200|حساب دوم',code:'200',title:'حساب دوم',pathLabel:'حساب دوم'};
+    ACCOUNT_ROWS=[];FULL_ROWS=[];WORKSHEET_ACCOUNTS=[account,second];SHEET_OUT=[account,second].map((w,i)=>({i,w,sel:[],count:0,unit:'row',rawRows:[],rawPreview:false,cfg:{...SAMP_CFG},target:'',excludedRows:[],manualSelectedRows:[]}));
+    sampleTemplatePreparePrint=host=>{const source=host.querySelector('.sampling-template');host.replaceChildren();return Array.from({length:5},(_,i)=>{const box=document.createElement('div');box.className='sample-paper-box';box.style.setProperty('--sample-full-width','297mm');const page=source.cloneNode(true);page.classList.add('sample-print-page');const number=document.createElement('div');number.className='sample-page-num';number.textContent='صفحه '+faNum(i+1)+' از ۵';page.querySelector('.inner').append(number);box.append(page);host.append(box);return page;});};
+    renderOutputStep();
+  `);
+  const initial=w.eval(`(()=>{const view=document.querySelector('.sheetwrap:not(.hide)'),canvas=view.querySelector('[data-sheet-canvas]'),item=SHEET_OUT[0],rail=document.querySelector('#sampleAccountRail');return {visible:canvas.children.length,pages:item.previewPages.length,railAfterPreview:!!(document.querySelector('#sheetViews').compareDocumentPosition(rail)&Node.DOCUMENT_POSITION_FOLLOWING),pagerAfterRail:!!(rail.compareDocumentPosition(document.querySelector('#samplePreviewPagination'))&Node.DOCUMENT_POSITION_FOLLOWING),duplicateAccountStrip:!!document.querySelector('#wsAccountsArea'),railNames:[...document.querySelectorAll('#sheetTabs [data-tab]')].map(button=>button.textContent.trim()),removeControls:rail.querySelectorAll('[data-account-remove]').length,hasDecorativeX:rail.textContent.includes('×'),railArrows:rail.querySelectorAll('[data-account-scroll]').length,railHeight:getComputedStyle(rail).height,railHasHeading:!!rail.querySelector('.sample-account-rail-label'),status:document.querySelector('#samplePreviewPagination [data-preview-page-status]').textContent};})()`);
+  assert.equal(initial.visible,1,'only the current physical page is attached to the preview DOM');
+  assert.ok(initial.pages>1,'remaining pages are retained for page-by-page navigation');
+  assert.ok(initial.railAfterPreview,'selected account names are placed beneath the preview');
+  assert.deepEqual(Array.from(initial.railNames),['حساب انتخابی','حساب دوم']);
+  assert.equal(initial.pagerAfterRail,true,'page controls appear after the account tabs');
+  assert.equal(initial.duplicateAccountStrip,false,'the selected accounts are displayed only below the preview');
+  assert.equal(initial.removeControls,0,'the extra account close controls are removed');
+  assert.equal(initial.hasDecorativeX,false,'no stray close mark appears beside a truncated account name');
+  assert.equal(initial.railArrows,2,'scroll controls are available at both ends of the account rail');
+  assert.equal(initial.railHeight,'40px','the account rail is sized close to its buttons');
+  assert.equal(initial.railHasHeading,false,'the rail shows only the account buttons, without the explanatory heading');
+  assert.match(initial.status,/صفحه ۱ از/);
+  const navigation=w.eval(`(()=>{const view=document.querySelector('.sheetwrap:not(.hide)'),canvas=view.querySelector('[data-sheet-canvas]'),nav=document.querySelector('#samplePreviewPagination'),status=()=>nav.querySelector('[data-preview-page-status]').textContent;const first=status();nav.querySelector('[data-preview-page="next"]').click();const second=status(),onePage=canvas.children.length===1;nav.querySelector('[data-preview-page="last"]').click();const last=status();nav.querySelector('[data-preview-page="prev"]').click();const beforeLast=status();nav.querySelector('[data-preview-page="first"]').click();return {first,second,last,beforeLast,onePage,returned:status()};})()`);
+  assert.match(navigation.second,/صفحه ۲ از/);assert.match(navigation.last,/صفحه [۰-۹]+ از/);assert.notEqual(navigation.beforeLast,navigation.last);assert.ok(navigation.onePage);assert.equal(navigation.returned,navigation.first);
+  const accountSwitch=w.eval(`(()=>{const printable=document.createElement('div');sampleCopyPreviewForPrint(document.querySelector('.sheetwrap:not(.hide)'),printable);const printPages=printable.querySelectorAll('.sample-paper-box').length;document.querySelector('#sheetTabs [data-tab="1"]').click();const active=ACTIVE_SHEET,visible=document.querySelector('.sheetwrap:not(.hide) [data-sheet-canvas]').children.length;document.querySelector('#sheetTabs [data-tab="0"]').click();return {printPages,active,visible,firstRestored:ACTIVE_SHEET===0};})()`);
+  assert.deepEqual(JSON.parse(JSON.stringify(accountSwitch)),{printPages:5,active:1,visible:1,firstRestored:true});
+  const applied=await w.eval(`(()=>{const seen=[];runSampling=(index,cfg,target)=>{seen.push({index,percent:cfg.percent??SAMP_TARGET,target});return true;};SAMP_CFG={...SAMP_CFG,m:'top',tmode:'p'};document.querySelector('#sampleOutputSettings .samp-val').value='60';document.querySelector('#applyAllSamplesBtn').click();return new Promise(resolve=>setTimeout(()=>resolve(seen),180));})()`);
+  assert.equal(applied.length,2,'the shared apply action processes every selected account');
+  assert.ok(applied.every(call=>call.target==='60'&&call.percent==='60'),'the one 60 percent target is sent to every account');
+  const cappedPages=w.eval(`(()=>{SHEET_OUT[0].rawPreview=true;sampleTemplatePreparePrint=host=>{host.replaceChildren();return Array.from({length:35},(_,i)=>{const box=document.createElement('div');box.className='sample-paper-box';box.style.setProperty('--sample-full-width','297mm');const page=document.createElement('div');page.className='sample-print-page';const number=document.createElement('div');number.className='sample-page-num';number.textContent='صفحه '+faNum(i+1)+' از ۳۵';page.append(number);box.append(page);host.append(box);return page;});};renderOutputStep();return {count:SHEET_OUT[0].previewPages?.length,truncated:SHEET_OUT[0].previewPageTruncated,last:SHEET_OUT[0].previewPages?.at(-1)?.querySelector('.sample-page-num')?.textContent,banner:document.querySelector('.sheetwrap:not(.hide) .raw-preview-banner')?.textContent};})()`);
+  assert.equal(cappedPages.count,30,'a long raw preview never exposes more than thirty physical pages');
+  assert.equal(cappedPages.truncated,true);
+  assert.match(cappedPages.last,/صفحه ۳۰ از ۳۰/);
+  assert.match(cappedPages.banner,/پس از ۳۰ صفحه متوقف شده/);
+  assert.deepEqual(errors,[]);
+});
+
 test('sampling includes transfer, settlement and closing-text events unless the user manually excludes them', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
