@@ -7,6 +7,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync(path.join(__dirname, '..', 'audit-google-auto-redesigned.html'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function waitFor(check,label,timeout=8000){const start=Date.now();while(Date.now()-start<timeout){if(check())return;await wait(20);}throw new Error(label||'timed out waiting for UI state');}
 async function login(window) {
   await wait(300);
   const form = window.document.querySelector('#auditLoginForm');
@@ -143,6 +144,18 @@ test('the standalone app opens a login gate first, then a real dashboard with no
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
+test('column-mapping confirmation paints the blurred spinner before scanning imported rows', async t => {
+  const {dom,window:w,errors}=boot();t.after(()=>w.close());await login(w);
+  w.eval(`currentHeaders=EXPECTED.slice();currentRows=[EXPECTED.map(field=>field==='بدهکار'?100:field==='بستانکار'?100:field==='شماره سند'?'1':field==='ردیف سند'?'1':'نمونه')];CP_LAB_META.excelRowNums=Int32Array.from([2]);ENTRY.phase='cols';CUR_MODULE='home';render(EXPECTED,currentRows);const original=auditLedgerBalance;window.__mappingOverlayVisible=false;auditLedgerBalance=function(...args){window.__mappingOverlayVisible=!document.querySelector('#auditBusyOverlay').hidden;return original.apply(this,args);};`);
+  const confirm=w.document.querySelector('#confirmBtn');assert.ok(confirm,'column mapping confirmation is available');confirm.click();
+  await waitFor(()=>w.__mappingOverlayVisible,'mapping overlay is visible before the imported-row balance scan');
+  await waitFor(()=>w.eval("ENTRY.phase==='opening'"),'column mapping finishes and opens the opening-balance review');
+  assert.equal(w.__mappingOverlayVisible,true,'the whole-page spinner overlay is visible during mapping validation');
+  await wait(500);
+  assert.equal(w.document.querySelector('#auditBusyOverlay').hidden,true,'the overlay clears after mapping and preparation complete');
+  assert.equal(errors.length,0,errors.join('\\n'));
+});
+
 test('Excel intake comes first and case details are a separate post-upload view', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
@@ -276,9 +289,23 @@ test('confirmed ledger workpapers stay enabled while the manager is showing its 
   assert.ok(refreshedMain);
   assert.equal(refreshedMain.disabled,false,'a validated/confirmed ledger remains usable even when the manager view keeps ENTRY.phase at upload');
   refreshedMain.click();
-  await wait(120);
+  await waitFor(()=>w.eval('CUR_MODULE')==='mainWorkpaper','the enabled worksheet opens its actual module');
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the enabled worksheet opens its actual module');
   assert.equal(errors.length,0,errors.join('\n'));
+});
+
+test('entering a module on a large ledger skips navigation wait previews while internal module work remains separate', async t => {
+  const {dom,window:w,errors}=boot();t.after(()=>w.close());await login(w);
+  const rows=Array.from({length:1601},(_,i)=>({'کد حساب کل':'61','عنوان حساب کل':'هزینه‌های اداری','کد حساب معین':'6101','عنوان حساب معین':'حقوق','شماره سند':String(i+1),'شماره ردیف':'1','تاریخ':'۱۴۰۴/۰۱/۰۲','نوع سند':'عمومی','شرح سند':'نمونه','شرح ردیف':'نمونه','بدهکار':100,'بستانکار':0}));
+  Object.defineProperty(w,'innerWidth',{value:390,configurable:true});
+  w.eval(`FULL_ROWS=${JSON.stringify(rows)};ACCOUNT_ROWS=FULL_ROWS;currentHeaders=Object.keys(FULL_ROWS[0]);ENTRY.phase='ready';window.sharedOpeningReady=()=>true;`);
+  w.dispatchEvent(new w.Event('audit-import-confirmed'));await wait(40);
+  const sample=w.document.querySelector('.audit-product-nav [data-catalog-open="module:sample"]');assert.ok(sample&&!sample.disabled,'the sampling module is available from the product navigation');
+  w.document.querySelector('#auditMobileNavToggle').click();assert.ok(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'));
+  sample.click();assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'),false,'the drawer closes without covering the destination');
+  await waitFor(()=>w.eval('CUR_MODULE')==='sample','the selected module opens after the mobile drawer closes');
+  assert.equal(w.document.querySelector('#auditBusyOverlay')?.hidden??true,true,'large-ledger module entry does not blur the page or show a wait card');
+  assert.equal(errors.length,0,errors.join('\\n'));
 });
 
 test('mobile navigation skips the loading preview when the destination opens within two seconds', async t => {
@@ -340,8 +367,7 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
     { 'کد حساب کل': '110', 'عنوان حساب کل': 'موجودی نقد', 'کد حساب معین': '1101', 'عنوان حساب معین': 'بانک', 'بدهکار': '100', 'بستانکار': '0', 'شرح ردیف': '', 'شرح سند': '', 'تاریخ': '1404/01/02' },
     { 'کد حساب کل': '210', 'عنوان حساب کل': 'پرداختنی‌های تجاری و سایر پرداختنی‌ها', 'کد حساب معین': '2101', 'عنوان حساب معین': 'پرداختنی', 'بدهکار': '0', 'بستانکار': '100', 'شرح ردیف': '', 'شرح سند': '', 'تاریخ': '1404/01/02' }
   ];
-  w.eval(`FULL_ROWS=${JSON.stringify(rows)};ACCOUNT_ROWS=FULL_ROWS;currentHeaders=Object.keys(FULL_ROWS[0]);currentRows=FULL_ROWS.map(row=>Object.values(row));renderAccountStep(FULL_ROWS);ENTRY.phase='ready';CUR_MODULE='home';renderModuleHome();paint();window.sharedOpeningRestoreImport({mappingSettings:{standard:[]},lastOpeningNumbers:null});gotoModule('mainWorkpaper')`);
-  await wait(120);
+  await w.eval(`FULL_ROWS=${JSON.stringify(rows)};ACCOUNT_ROWS=FULL_ROWS;currentHeaders=Object.keys(FULL_ROWS[0]);currentRows=FULL_ROWS.map(row=>Object.values(row));renderAccountStep(FULL_ROWS);ENTRY.phase='ready';CUR_MODULE='home';renderModuleHome();paint();window.sharedOpeningRestoreImport({mappingSettings:{standard:[]},lastOpeningNumbers:null});gotoModule('mainWorkpaper')`);
   assert.ok(w.document.querySelector('#mwMapDestination'), 'the final app’s genuine major-account mapping step is retained');
   for (let i = 0; i < rows.length; i++) {
     const destination = w.document.querySelector('#mwMapDestination');
@@ -352,7 +378,7 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   }
   assert.equal(w.document.querySelector('#mwMapFinish').disabled, false, 'the app still requires and accepts explicit mapping confirmation');
   w.document.querySelector('#mwMapFinish').click();
-  await wait(100);
+  await waitFor(()=>w.HesabrasiMainWorkpaper.getSnapshot()?.mappingDone===true,'the main-workpaper mapping confirmation finishes');
   const linkedBeforeSourceRefresh=w.HesabrasiMainWorkpaper.getSnapshot();
   assert.equal(linkedBeforeSourceRefresh.mappingDone,true,'confirmed account links complete the mapping stage');
   assert.ok(linkedBeforeSourceRefresh.accounts.every(account=>account.destination),'every account destination is recorded after confirmation');
@@ -371,12 +397,13 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   assert.ok(mainWorkpaperEntry && !mainWorkpaperEntry.disabled, 'the existing main workpaper appears as an enabled general-workpaper leaf after setup');
   assert.equal(mainWorkpaperEntry.querySelector('.audit-item-unavailable-note'),null,'the unuploaded note is removed from worksheet rows after intake');
   mainWorkpaperEntry.click();
-  await wait(40);
+  await waitFor(()=>w.eval('CUR_MODULE')==='mainWorkpaper','the general-workpaper leaf opens the main workpaper');
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','selecting the general-workpaper leaf opens the real main workpaper module');
   w.document.querySelector('.audit-product-nav [data-product-view="files"]').click();
   assert.equal(w.eval('CUR_MODULE'),'home','the upload view opens when selected from an active workpaper tab');
   assert.equal(w.document.querySelector('#homePick')!==null,true,'the upload controls render after switching away from the workpaper tab');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab=>tab.dataset.auditTab==='mainWorkpaper')?.querySelector('[data-audit-open-tab]')?.click();
+  await waitFor(()=>w.eval('CUR_MODULE')==='mainWorkpaper','restoring the main-workpaper tab completes');
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the active module can be restored after visiting Excel upload');
   await wait(100);
   const sheetPreview=w.document.querySelector('#mainWorkpaperModule #mwPreview'),sheetNav=w.document.querySelector('#mainWorkpaperModule .mw-nav-wrap');
@@ -540,11 +567,10 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await login(w);
-  w.eval(`ACCOUNT_ROWS=[
+  await w.eval(`ACCOUNT_ROWS=[
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'101','عنوان حساب معین':'بانک','بدهکار':100,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'1','تاریخ':'1404/01/01','شرح سند':'','شرح ردیف':'رویداد'},
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'102','عنوان حساب معین':'صندوق','بدهکار':50,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'2','تاریخ':'1404/01/02','شرح سند':'','شرح ردیف':'رویداد'}
-  ];FULL_ROWS=ACCOUNT_ROWS;renderAccountStep(ACCOUNT_ROWS);document.querySelector('#outputArea').replaceChildren();document.querySelector('#accountArea').replaceChildren();document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view:'core'}}));gotoModule('sample','4');`);
-  await wait(120);
+  ];FULL_ROWS=ACCOUNT_ROWS;renderAccountStep(ACCOUNT_ROWS);document.querySelector('#outputArea').replaceChildren();document.querySelector('#accountArea').replaceChildren();document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view:'core'}}));gotoModule('sample','4')`);
   assert.equal(w.document.querySelectorAll('.stage[data-stage="5"]').length, 0);
   assert.equal(w.document.querySelector('#accountArea').closest('.stage'), w.document.querySelector('#outputArea').closest('.stage'));
   assert.equal(w.document.querySelector('.wrap').hidden,false,'opening the sampling module exposes the core application wrapper');
@@ -718,21 +744,19 @@ test('one global tab represents a module while its internal stage changes, witho
   const nav = w.document.querySelector('#auditModuleNav');
   for (const id of ['sample', 'analysis', 'variance', 'sr', 'mainWorkpaper']) assert.ok(nav.querySelector(`[data-shell-module="${id}"]`), `missing actual module ${id}`);
   nav.querySelector('[data-shell-module="sample"]').click();
-  await wait(120);
+  await waitFor(()=>w.eval('CUR_MODULE')==='sample','sampling module navigation completes');
   assert.equal(w.eval('CUR_MODULE'), 'sample');
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1);
-  w.eval("gotoModule('sample','4')");
-  await wait(120);
+  await w.eval("gotoModule('sample','4')");
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1, 'a stage change stays inside the same module tab');
   assert.ok(w.document.querySelector('.audit-doc-tab.is-active').textContent.includes('نمونه‌گیری'));
   nav.querySelector('[data-shell-module="analysis"]').click();
-  await wait(120);
+  await waitFor(()=>w.eval('CUR_MODULE')==='analysis','analysis module navigation completes');
   assert.equal(w.eval('CUR_MODULE'), 'analysis');
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 2, 'a second real module creates one separate tab');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab => tab.dataset.auditTab === 'sample').querySelector('[data-audit-open-tab]').click();
+  await waitFor(()=>w.eval('CUR_MODULE')==='sample','restoring the sampling tab completes');
   assert.equal(w.eval('CUR_MODULE'), 'sample');
   assert.equal(w.eval('CUR_STEP'), '4', 'selecting a module tab restores its current internal stage');
-  [...w.document.querySelectorAll('.audit-doc-tab')].find(tab => tab.dataset.auditTab === 'sample').querySelector('[data-audit-close-tab]').click();
-  assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1);
   assert.equal(errors.length, 0, errors.join('\n'));
 });

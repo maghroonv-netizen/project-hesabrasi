@@ -27,7 +27,7 @@ async function login(window) {
   form.requestSubmit();
 }
 
-test('short work skips the loading screen; long measured work shows a real progress chart, while generic waits stay spinner-only', async t => {
+test('short work skips the loading screen; long work keeps the requested generic copy beside its spinner and progress chart', async t => {
   const { dom, window: w } = boot();
   t.after(() => w.close());
   const quickToken = w.auditBusyStart('کار سریع', { progress: false });
@@ -43,10 +43,12 @@ test('short work skips the loading screen; long measured work shows a real progr
   await new Promise(resolve => setTimeout(resolve, 2050));
   assert.equal(overlay.hidden, false, 'work lasting beyond two seconds displays the wait state');
   assert.match(overlay.querySelector('.audit-busy-spinner').className, /audit-busy-spinner/);
+  assert.equal(overlay.querySelector('.audit-busy-title').textContent,'لطفاً صبر کنید');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent,'سیستم در حال پردازش می باشد.');
   w.auditBusyUpdate(token, 47, 'تقریباً نیمه‌راه');
   assert.equal(overlay.querySelector('.audit-busy-progress-fill').style.width, '47%');
   assert.equal(overlay.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'), '47');
-  assert.equal(overlay.querySelector('.audit-busy-detail').textContent, 'تقریباً نیمه‌راه');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent, 'سیستم در حال پردازش می باشد.','operation-specific progress text does not replace the requested message');
   assert.equal(overlay.querySelector('.audit-busy-progress-note'),null,'the progress card no longer shows an estimated time remaining');
   await new Promise(resolve => setTimeout(resolve, 250));
   assert.equal(overlay.querySelector('.audit-busy-progress-fill').style.width, '47%', 'the chart stays at the last measured value; no timer invents progress');
@@ -62,6 +64,14 @@ test('short work skips the loading screen; long measured work shows a real progr
   w.auditBusyFinish(spinnerToken);
   await new Promise(resolve => setTimeout(resolve, 450));
   assert.equal(overlay.hidden, true);
+  const immediateToken=w.auditBusyStart('پردازش فایل اکسل',{progress:false,immediate:true,detail:'لطفاً منتظر بمانید؛ برنامه در حال پردازش است.'});
+  assert.equal(overlay.hidden,false,'known synchronous processing can show the overlay before it blocks the event loop');
+  assert.ok(overlay.querySelector('.audit-busy-spinner'));
+  assert.equal(overlay.querySelector('.audit-busy-title').textContent,'لطفاً صبر کنید');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent,'سیستم در حال پردازش می باشد.');
+  w.auditBusyFinish(immediateToken,{hideDelay:0});
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(overlay.hidden,true);
   assert.equal(w.getComputedStyle(overlay).display, 'none', 'the transparent overlay must not block clicks when idle');
 });
 
@@ -69,14 +79,15 @@ test('every long Excel read gets the shared blurred spinner overlay without repl
   const { dom, window: w } = boot();
   t.after(() => w.close());
   const originalPage=w.document.querySelector('#auditAuthGate')?.innerHTML;
-  w.eval(`auditParseWorkbook=()=>{const until=Date.now()+2100;while(Date.now()<until){};return {SheetNames:['اسناد'],Sheets:{اسناد:{}}};};`);
+  w.eval(`auditParseWorkbook=()=>{window.__overlayVisibleAtParseStart=!document.querySelector('#auditBusyOverlay').hidden;const until=Date.now()+2100;while(Date.now()<until){};return {SheetNames:['اسناد'],Sheets:{اسناد:{}}};};`);
   const file=new w.File(['slow import'],'slow.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const reading=w.auditReadWorkbookFile(file);
   const workbook=await reading;
   await new Promise(resolve=>setTimeout(resolve,30));
   const overlay=w.document.querySelector('#auditBusyOverlay');
   assert.deepEqual(Array.from(workbook.SheetNames),['اسناد']);
-  assert.equal(overlay.hidden,false,'the shared overlay appears after the two-second grace period');
+  assert.equal(w.__overlayVisibleAtParseStart,true,'the blurred overlay is painted before synchronous Excel parsing can block the browser');
+  assert.equal(overlay.hidden,false,'the shared overlay remains visible while the long Excel parse is finishing');
   assert.ok(overlay.querySelector('.audit-busy-spinner'),'the long file read uses the rotating spinner');
   assert.equal(overlay.querySelector('.audit-busy-progress-wrap').hidden,true,'file reading does not invent a percentage');
   assert.equal(w.document.querySelector('#auditAuthGate')?.innerHTML,originalPage,'the current screen remains visible beneath the blur');
@@ -84,7 +95,7 @@ test('every long Excel read gets the shared blurred spinner overlay without repl
   assert.equal(overlay.hidden,true,'the wait overlay clears when Excel parsing finishes');
 });
 
-test('a large account-picker calculation shows the shared wait overlay before aggregation', async t => {
+test('sampling account selection keeps its wait overlay during large balance aggregation', async t => {
   const { dom, window: w } = boot();
   t.after(() => w.close());
   await login(w);
@@ -93,13 +104,16 @@ test('a large account-picker calculation shows the shared wait overlay before ag
     ACCOUNT_ROWS=Array.from({length:1600},(_,i)=>({'کد حساب':String(i+1),'عنوان حساب':'حساب '+(i+1),'بدهکار':i+1,'بستانکار':0,'نوع سند':'عمومی'}));
     WORKSHEET_ACCOUNTS=[];SORT_STATE={0:{col:'code',dir:1}};
   `);
-  const started=Date.now(),preparing = w.eval('openAcctModal(0)');
-  const overlay = w.document.querySelector('#auditBusyOverlay');
-  assert.ok(overlay && overlay.hidden, 'the two-second grace period avoids flashing a loader for a fast calculation');
+  w.eval(`const originalComboAgg=comboAgg;window.__overlayAtAccountAggregation=false;comboAgg=function(...args){window.__overlayAtAccountAggregation=!!document.querySelector('#auditBusyOverlay:not([hidden])');return originalComboAgg.apply(this,args);};`);
+  const preparing=w.eval('openAcctModal(0)');
+  const overlay=w.document.querySelector('#auditBusyOverlay');
+  assert.ok(overlay&&!overlay.hidden,'entering account selection inside sampling shows the wait overlay for large aggregation');
+  assert.equal(overlay.querySelector('.audit-busy-title').textContent,'لطفاً صبر کنید');
+  assert.equal(overlay.querySelector('.audit-busy-detail').textContent,'سیستم در حال پردازش می باشد.');
   await preparing;
+  assert.equal(w.__overlayAtAccountAggregation,true,'the overlay appears before the expensive account aggregation begins');
   assert.ok(w.document.querySelector('#acctModal.open'), 'the account list opens after aggregation completes');
   assert.equal(w.document.querySelectorAll('#modalTable tbody tr.modal-row').length, 100);
-  if(Date.now()-started<2000)assert.equal(overlay.hidden,true,'a calculation completed before two seconds never displayed the loading screen');
 });
 
 test('whole-account raw previews show up to about thirty pages without truncating the sampling population', async t => {
