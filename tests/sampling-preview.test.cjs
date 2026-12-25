@@ -96,7 +96,9 @@ const { PDFDocument } = require('pdf-lib');
     for(const [orientation,density] of [['landscape','normal'],['landscape','compact'],['portrait','normal'],['portrait','compact']]){
       await page.evaluate(([orientation,density])=>{
         SHEET_CFG.orientation=orientation;SHEET_CFG.density=density;drawSheets();
-        const vec=samplePrintLayout(SHEET_OUT[0].w).vector;if(Math.abs(vec.reduce((a,b)=>a+b,0)-sampleBasePrintMetrics().table)>.01)throw Error('Automatic column widths do not fit the print table');
+        const auto=samplePrintLayout(SHEET_OUT[0].w).vector.slice();if(Math.abs(auto.reduce((a,b)=>a+b,0)-sampleBasePrintMetrics().table)>.01)throw Error('Automatic column widths do not fit the print table');
+        const adjusted=auto.slice();adjusted[3]+=5;adjusted[4]-=5;sampleSetWorksheetColumns(0,adjusted);
+        if(Math.abs(samplePrintLayout(SHEET_OUT[0].w).vector[3]-adjusted[3])>.01||document.querySelector('.col-resize-guide'))throw Error('Manual handle adjustments should apply smoothly without a full-height guide');
       },[orientation,density]);
       const screenRowHeight=await page.evaluate(()=>document.querySelector('.sheetwrap:not(.hide) tr.item').getBoundingClientRect().height);
       const expected=await page.evaluate(()=>{

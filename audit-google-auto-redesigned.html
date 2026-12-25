@@ -1804,7 +1804,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sample-account-rail .tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 2px 7px}
 .sample-account-rail .tabs button{flex:0 0 auto;max-width:min(260px,75vw);white-space:nowrap}
 @media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:-4px;padding:10px}}
-.sampling-template .sample-column-edge{position:absolute;left:-1px;top:50%;width:2px;height:13px;transform:translateY(-50%);border-radius:2px;background:#0070c060;pointer-events:none}
+.sampling-template .col-resize-handle{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:8px;height:18px;cursor:col-resize;z-index:6;touch-action:none;user-select:none}
+.sampling-template .col-resize-handle::after{content:"";position:absolute;left:3px;top:2px;bottom:2px;width:1px;border-radius:2px;background:#0070c060;transition:background .12s,width .12s}
+.sampling-template .col-resize-handle:hover::after,.sampling-template .col-resize-handle.is-active::after{left:2.5px;width:2px;background:#0070c0}
+body.is-col-resizing,body.is-col-resizing *{cursor:col-resize!important;user-select:none!important}
 .sheet.sampling-template[data-sample-density="compact"]{line-height:1.28}
 .sheet.sampling-template[data-sample-density="compact"] .meta{padding:1.2mm 2mm;gap:1.5mm;grid-template-columns:16mm minmax(0,1fr) minmax(0,82mm)}
 .sheet.sampling-template[data-sample-density="compact"] .meta .ref-oval{width:16mm;height:12mm}
@@ -1830,7 +1833,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sampling-template .sample-number-overflow{outline:2px solid #9e0000}
 
 @media print{
- #appVersionBar,#projectMeta,.topbar,#modbar,#stepper,#globalBackBtn,.sample-print-controls,.sample-page-badge,.sample-column-edge,.sample-pdf-progress,.direct-pdf-btn,.no-print,dialog{display:none!important}
+ #appVersionBar,#projectMeta,.topbar,#modbar,#stepper,#globalBackBtn,.sample-print-controls,.sample-page-badge,.col-resize-handle,.sample-pdf-progress,.direct-pdf-btn,.no-print,dialog{display:none!important}
  body.printing>*:not(#printHost){display:none!important}
  body.printing #printHost{display:block!important;width:100%!important;margin:0!important;padding:0!important;overflow:visible!important}
  .sample-paper-box{width:var(--sample-full-width,297mm)!important;max-width:100%!important;height:auto!important;min-height:0!important;padding:16mm 0 14mm 0!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;display:block!important;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;overflow:visible!important}
@@ -4255,7 +4258,7 @@ function sheetHTML(w, sel, excludedRows=[]){
   const nums=Array.from({length:n},(_,i)=>`<th class="n cn">${faNum(i+1)}</th>`).join('');
   const controlFont=Math.max(8.5,Math.min(11,(perCtrlMm*96/25.4-1.5)/1.2));
   const headLabels=['ردیف','سند','تاریخ','شرح','طرف حساب','عطف','بدهکار (ریال)','بستانکار (ریال)'];
-  const headerCells=headLabels.map(lbl=>`<th rowspan="2">${lbl}<span class="sample-column-edge no-print" aria-hidden="true"></span></th>`).join('');
+  const headerCells=headLabels.map((lbl,i)=>`<th rowspan="2">${lbl}<span class="col-resize-handle no-print" data-col-resize="${i}" role="separator" aria-orientation="vertical" aria-label="تغییر عرض ستون ${lbl}" title="برای تغییر عرض بکشید؛ دوبار کلیک برای بازگشت به تنظیم خودکار"></span></th>`).join('');
   return `<div class="sheet sampling-template paper" data-sample-orientation="${layout.orientation}" data-sample-density="${layout.density||'normal'}" style="--sample-full-width:${layout.paperWidth}mm;--sample-full-height:${layout.paperHeight}mm;--sample-paper-width:${layout.width}mm;--sample-paper-height:${layout.height}mm;--sample-table-width:${layout.table}mm;--sample-control-font:${controlFont.toFixed(2)}px;${rowSizeVars(w)}"><div class="inner"><div class="frame sample-main-frame"><table class="main"><colgroup>${cols}</colgroup><thead>
   <tr><th colspan="${SPAN}" class="sample-header-cell"><div class="meta"><div class="ref-oval" aria-label="محل عطف دستی"></div><div class="sample-meta-main"><div class="big"><span class="k">نام واحد مورد رسیدگی :</span> <span class="v">${esc(c.company)}</span></div><div class="big"><span class="k">موضوع :</span> <span class="v">کاربرگ نمونه‌گیری — ${esc(subjectText)}</span></div><div class="big"><span class="k">سال مالی مورد رسیدگی :</span> <span class="v">${esc(sampleDisplayDigits(c.year))}</span></div></div><div class="sample-meta-prep"><div><span class="k">تاریخ تهیه :</span> <span class="v">${esc(sampleDisplayDigits(c.date))}</span></div><div><span class="k">تهیه‌کننده :</span> <span class="v">${esc(c.prep)}</span></div><div><span class="k">بررسی‌کننده :</span> <span class="v">${esc(c.rev)}</span></div></div></div></th></tr>
   <tr class="cols">${headerCells}<th class="sample-controls-title" colspan="${n}">کنترل‌های حسابرسی</th></tr><tr class="cols">${nums}</tr></thead><tbody>${body}${total}</tbody></table></div>
@@ -4321,7 +4324,7 @@ function sampleCopyPreviewForPrint(host,target){
  const viewIndex=Number(host.dataset.view),item=SHEET_OUT[viewIndex],boxes=item?.previewPages?.length?item.previewPages:[...canvas.children].filter(e=>e.classList.contains('sample-paper-box'));
  if(!boxes.length)throw new Error('صفحات پیش‌نمایش در دسترس نیست؛ چاپ متوقف شد.');
  target.replaceChildren(...boxes.map(box=>box.cloneNode(true)));
- target.querySelectorAll('.sample-column-edge,.cp-ws-anchor,.sample-row-remove,.group-row-handle').forEach(el=>el.remove());
+ target.querySelectorAll('.col-resize-handle,.cp-ws-anchor,.sample-row-remove,.group-row-handle').forEach(el=>el.remove());
  if(typeof cpWorksheetPreparePrint==='function')cpWorksheetPreparePrint(target);
 }
 function printSheet(host){
@@ -4341,7 +4344,7 @@ function printSheet(host){
   try{
   if(isSampling)sampleCopyPreviewForPrint(host,ph);
   else ph.innerHTML=host.querySelector('.sheet').outerHTML;
-  ph.querySelectorAll('.sample-column-edge').forEach(el=>el.remove());
+  ph.querySelectorAll('.col-resize-handle').forEach(el=>el.remove());
 // <<<CP-WS-PRINT-BEGIN>>>
   if(typeof cpWorksheetPreparePrint==='function')cpWorksheetPreparePrint(ph);
 // <<<CP-WS-PRINT-END>>>
@@ -8198,11 +8201,48 @@ function sampleNormalizeColumnVector(vec,m){
  }
  return out;
 }
+function sampleSetWorksheetColumns(viewIdx,vec){
+ const item=SHEET_OUT[viewIdx];if(!item?.w)return;
+ const m=sampleBasePrintMetrics();item.w._manualCols??={};item.w._manualCols[m.orientation]=sampleNormalizeColumnVector(vec,m);drawSheets(true);
+}
+function sampleResetWorksheetColumns(viewIdx){
+ const item=SHEET_OUT[viewIdx],orientation=SHEET_CFG.orientation==='portrait'?'portrait':'landscape';
+ if(item?.w?._manualCols)delete item.w._manualCols[orientation];drawSheets(true);
+}
+function sampleComputeResizedVector(startVec,dividerIdx,dxMm,minVec){
+ const next=startVec.map(Number);if(!Number.isFinite(dxMm)||Math.abs(dxMm)<.02||dividerIdx<0||dividerIdx>=next.length-1)return next;
+ if(dxMm>0){let rem=dxMm,gained=0;for(let j=dividerIdx;j>=0&&rem>1e-6;j--){const take=Math.min(Math.max(0,next[j]-minVec[j]),rem);next[j]=+(next[j]-take).toFixed(3);rem-=take;gained+=take;}next[dividerIdx+1]=+(next[dividerIdx+1]+gained).toFixed(3);}
+ else{let rem=-dxMm,gained=0;for(let j=dividerIdx+1;j<next.length&&rem>1e-6;j++){const take=Math.min(Math.max(0,next[j]-minVec[j]),rem);next[j]=+(next[j]-take).toFixed(3);rem-=take;gained+=take;}next[dividerIdx]=+(next[dividerIdx]+gained).toFixed(3);}
+ const target=startVec.reduce((a,b)=>a+b,0),sum=next.reduce((a,b)=>a+b,0),fix=+(target-sum).toFixed(3);if(Math.abs(fix)>.001)next[dividerIdx===3||dividerIdx===4?4:dividerIdx]=+(next[dividerIdx===3||dividerIdx===4?4:dividerIdx]+fix).toFixed(3);return next;
+}
+function sampleApplyLiveVectorToDOM(wrap,vector,n){
+ if(!wrap||!Array.isArray(vector)||vector.length<9)return;
+ const perControl=vector[8]/n,controlFont=Math.max(8.5,Math.min(11,(perControl*96/25.4-1.5)/1.2));
+ wrap.querySelectorAll('.sheet.sampling-template').forEach(sheet=>sheet.style.setProperty('--sample-control-font',controlFont.toFixed(2)+'px'));
+ wrap.querySelectorAll('table.main colgroup,table.sample-page-footer colgroup').forEach(group=>{[...group.children].forEach((col,i)=>col.style.width=(i<8?vector[i]:perControl).toFixed(6)+'mm');});
+}
+if(typeof window!=='undefined'&&!window.__sampleColResizeBound){
+ window.__sampleColResizeBound=true;let drag=null;
+ const cleanup=()=>{if(!drag)return;document.body.classList.remove('is-col-resizing');drag.handle?.classList.remove('is-active');drag=null;};
+ document.addEventListener('dblclick',event=>{const handle=event.target.closest?.('[data-col-resize]');if(!handle)return;const wrap=handle.closest('.sheetwrap');if(!wrap)return;event.preventDefault();sampleResetWorksheetColumns(Number(wrap.dataset.view));});
+ document.addEventListener('pointerdown',event=>{
+  const handle=event.target.closest?.('[data-col-resize]');if(!handle||(event.button!==undefined&&event.button!==0))return;
+  const wrap=handle.closest('.sheetwrap'),viewIdx=Number(wrap?.dataset.view),item=SHEET_OUT[viewIdx];if(!wrap||!item)return;
+  event.preventDefault();event.stopPropagation();const layout=samplePrintLayout(item.w),metrics=sampleBasePrintMetrics(),table=handle.closest('table.main'),rect=table?.getBoundingClientRect()||{width:0};
+  const pxPerMm=rect.width>20?rect.width/layout.table:96/25.4,dividerIdx=Number(handle.dataset.colResize);
+  try{if(handle.setPointerCapture&&event.pointerId!==undefined)handle.setPointerCapture(event.pointerId);}catch(_){}
+  document.body.classList.add('is-col-resizing');handle.classList.add('is-active');
+  drag={handle,wrap,viewIdx,dividerIdx,startX:event.clientX,pxPerMm,startVec:layout.vector.slice(),curVec:layout.vector.slice(),minVec:sampleMinColumnVector(metrics.orientation,metrics.n),n:metrics.n,moved:false};
+ });
+ document.addEventListener('pointermove',event=>{if(!drag)return;const dx=event.clientX-drag.startX;if(Math.abs(dx)>1)drag.moved=true;drag.curVec=sampleComputeResizedVector(drag.startVec,drag.dividerIdx,dx/drag.pxPerMm,drag.minVec);sampleApplyLiveVectorToDOM(drag.wrap,drag.curVec,drag.n);});
+ const finish=()=>{if(!drag)return;const {viewIdx,curVec,moved}=drag;cleanup();if(moved)sampleSetWorksheetColumns(viewIdx,curVec);};
+ document.addEventListener('pointerup',finish);document.addEventListener('pointercancel',cleanup);
+}
 function samplePrintLayout(w){
  const m=sampleBasePrintMetrics();
  const target=w||(SHEET_OUT[ACTIVE_SHEET]?.w)||null;
- const rawVec=target?._autoCols?.[m.orientation]||null;
- const vec=rawVec?sampleNormalizeColumnVector(rawVec,m):sampleDefaultColumnVector(m);
+ const manualVec=target?._manualCols?.[m.orientation],autoVec=target?._autoCols?.[m.orientation]||null;
+ const vec=manualVec?sampleNormalizeColumnVector(manualVec,m):autoVec?sampleNormalizeColumnVector(autoVec,m):sampleDefaultColumnVector(m);
  return {orientation:m.orientation,density:m.density,paperWidth:m.paperWidth,paperHeight:m.paperHeight,width:m.width,height:m.height,table:m.table,columns:vec.slice(0,8),controls:vec[8],vector:vec,minControl:m.minControl};
 }
 function sampleHasVoucherRowSeq(){
@@ -8273,10 +8313,10 @@ function sampleAutoColumnVector(source,m){
  return [...widths.map(v=>+v.toFixed(3)),+(m.n*m.minControl).toFixed(3)];
 }
 function sampleApplyAutoColumnSizing(source,layout,worksheet){
- const metrics=sampleBasePrintMetrics(),vector=sampleAutoColumnVector(source,metrics),cols=source.querySelector('table.main colgroup')?.children;
+ const metrics=sampleBasePrintMetrics(),manual=worksheet?._manualCols?.[layout.orientation],vector=manual?sampleNormalizeColumnVector(manual,metrics):sampleAutoColumnVector(source,metrics),cols=source.querySelector('table.main colgroup')?.children;
  if(cols)for(let i=0;i<cols.length;i++)cols[i].style.width=(i<8?vector[i]:vector[8]/metrics.n).toFixed(6)+'mm';
  layout.columns=vector.slice(0,8);layout.controls=vector[8];layout.vector=vector;
- if(worksheet){worksheet._autoCols??={};worksheet._autoCols[layout.orientation]=vector.slice();}
+ if(worksheet&&!manual){worksheet._autoCols??={};worksheet._autoCols[layout.orientation]=vector.slice();}
 }
 function sampleTemplatePreparePrint(host,opts){
  const source=host.querySelector('.sampling-template');if(!source)return [];

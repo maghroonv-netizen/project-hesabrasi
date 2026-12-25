@@ -75,7 +75,7 @@ ok(!document.querySelector('#sampleOutputSettings .help')&&document.querySelecto
 ok(document.querySelector('#sampleOutputSettings .m-sel')&&document.querySelector('#sampleOutputSettings #applyAllSamplesBtn')&&document.querySelector('#sampleOutputSettings .samp-val'),'preview includes editable sampling controls');
 const automaticColumns=SHEET_OUT.map(item=>samplePrintLayout(item.w).vector);
 ok(automaticColumns.every(vector=>Math.abs(vector.reduce((a,b)=>a+b,0)-sampleBasePrintMetrics().table)<0.01),'automatic column widths fit the printable table for every account');
-ok(!document.querySelector('.col-resize-handle')&&!document.querySelector('.sample-col-tools'),'manual resize handles and reset controls are not shown');
+ok(document.querySelector('.col-resize-handle')&&!document.querySelector('.sample-col-tools'),'manual drag handle remains available without an extra toolbar or reset button');
 ok(document.querySelector('.sheetwrap[data-view="0"] [data-open-sample-ledger]'),'account with transfer candidates has a ledger button');
 ok(document.querySelector('.sheetwrap[data-view="1"] [data-open-sample-ledger]'),'ledger button remains available for an account without a detected transfer');
 document.querySelector('.sheetwrap[data-view="0"] [data-open-sample-ledger]').click();

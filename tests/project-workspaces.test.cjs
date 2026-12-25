@@ -90,11 +90,12 @@ test('the root entry opens the user-supplied final application with the new visu
   assert.doesNotMatch(html, /name="password"|data-password-toggle/);
 });
 
-test('sampling worksheet sizing is automatic and the manual resize affordances are absent', () => {
+test('sampling worksheet auto-fits by default while retaining small manual handles without a full-height guide', () => {
   assert.ok(html.includes("function rowSizePanel(owner,summaryRows=false,section=''){\n return '';\n}"), 'row-height panel renderer no longer returns UI');
   assert.doesNotMatch(html, /class="row-size-panel/);
   assert.match(html, /function sampleAutoColumnVector\(source,m\)/, 'column widths are computed from displayed cell contents');
-  assert.doesNotMatch(html, /data-col-resize=|col-resize-guide|sample-col-tools|function sampleSetWorksheetColumns/, 'no manual resize control or full-screen drag guide remains');
+  assert.match(html, /data-col-resize=/, 'the user can still drag a small handle at a column boundary');
+  assert.doesNotMatch(html, /col-resize-guide|col-resize-tooltip|sample-col-tools/, 'resizing has no full-height blue guide, tooltip, or extra toolbar button');
 });
 
 test('sampling preview hides the automatic-pagination status after pages are prepared', () => {
@@ -499,7 +500,8 @@ test('manual sampling selection chooses a whole voucher and sample columns fit t
   assert.ok(widths.long[3]>widths.short[3], 'description width increases as the displayed description grows');
   assert.ok(widths.long[4]>widths.short[4], 'counterparty width increases as displayed account names grow');
   for(const vector of [widths.short,widths.long])assert.ok(Math.abs(vector.reduce((a,b)=>a+b,0)-widths.m.table)<0.01,'automatic widths fit the printable table exactly');
-  assert.doesNotMatch(html,/data-col-resize=|col-resize-guide|sampleColumnToolsHTML|sampleSetWorksheetColumns/);
+  assert.match(html,/data-col-resize=/);
+  assert.doesNotMatch(html,/col-resize-guide|col-resize-tooltip|sampleColumnToolsHTML/);
   assert.match(html,/گردش حساب و انتخاب دستی اسناد/);
 });
 
