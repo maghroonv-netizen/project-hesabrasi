@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>نرم‌افزار حسابرسی | نسخه پیش‌نمایش جدید</title>
-<meta name="application-version" content="hesabrasi-account-confirm-20261218-r3">
+<meta name="application-version" content="hesabrasi-sampling-columns-reset-20261218-r4">
 <script>try{const savedTheme=localStorage.getItem('audit-theme');if(savedTheme==='dark'||savedTheme==='light')document.documentElement.setAttribute('data-theme',savedTheme);}catch(_){}</script>
 <style id="audit-boot-style">
   html,body{min-height:100%;margin:0}#auditAuthGate{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;overflow:auto;padding:20px;box-sizing:border-box;background:#102e30;color:#20383a;font-family:"B Nazanin","BNazanin","Nazanin","HesabrasiVazir",Tahoma,sans-serif}#auditAuthGate[hidden]{display:none!important}body.audit-booting>:not(#auditAuthGate){visibility:hidden!important}.audit-login-backdrop{display:grid;place-items:center;width:min(100%,1000px);min-height:min(640px,calc(100dvh - 40px));border-radius:18px;background:radial-gradient(circle at 15% 18%,#1f5550 0,transparent 34%),linear-gradient(130deg,#102e30,#173f40 55%,#1b4b47)}.audit-login-layout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(300px,420px);gap:clamp(22px,5vw,68px);align-items:center;width:100%;box-sizing:border-box;padding:clamp(22px,5vw,60px)}.audit-login-brand{color:#eef7f4}.audit-login-mark{display:grid;place-items:center;width:52px;height:52px;border:1px solid #b0ddd35c;border-radius:14px;color:#c0e9de;font-size:24px}.audit-eyebrow,.audit-login-eyebrow{color:#b6d8d0;font-size:11px;font-weight:800}.audit-login-brand h1{max-width:16ch;margin-block:12px;font-size:clamp(21px,2.8vw,30px);line-height:1.45;overflow-wrap:normal;word-break:normal}.audit-login-brand p,.audit-login-brand li{color:#d0e4df;line-height:1.9}.audit-login-panel{padding:clamp(22px,4vw,38px);border:1px solid #ffffffc2;border-radius:15px;background:#fff;box-shadow:0 28px 70px #06171955}.audit-login-panel h2{margin:8px 0}.audit-login-panel>p{color:#667a7c;line-height:1.8}.audit-login-panel form{display:grid;gap:13px}.audit-login-panel form>label{display:grid;gap:7px;font-size:12px;font-weight:700}.audit-login-panel input{box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #d6e1e0;border-radius:7px}.audit-login-error{min-height:20px;margin:0;color:#176c64;font-size:12px}.audit-login-submit{min-height:44px;border:0;border-radius:7px;background:#176c64;color:#fff;font:inherit;font-weight:750;cursor:pointer}.audit-login-submit:disabled{opacity:.7;cursor:wait}.audit-demo-hint{margin-top:15px;color:#667a7c;font-size:11px}.audit-field-optional{color:#7b8988;font-size:10px}@media(max-width:650px){#auditAuthGate{padding:0}.audit-login-backdrop{min-height:100dvh;border-radius:0}.audit-login-layout{grid-template-columns:1fr;padding:18px}.audit-login-brand{display:none}}
@@ -1806,7 +1806,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sample-account-scroll{display:grid;place-items:center;flex:0 0 27px;width:27px;min-width:27px;height:27px;min-height:27px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);font:700 17px/1 sans-serif;cursor:pointer}
 .sample-account-scroll:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
 .sample-column-reset-btn{min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}
-.sample-column-reset-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sample-column-reset-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.sample-column-reset-btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:680px){.sample-preview-heading .sample-column-reset-btn{min-height:38px;padding:5px 8px;font-size:.72rem}}
 @media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:0;padding:3px 4px}.sample-account-scroll{flex-basis:25px;width:25px;min-width:25px;height:25px;min-height:25px}.sample-account-rail .tabs button[data-tab]{max-width:none}}
 .sampling-template .col-resize-handle{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:8px;height:18px;cursor:col-resize;z-index:6;touch-action:none;user-select:none}
 .sampling-template .col-resize-handle::after{content:"";position:absolute;left:3px;top:2px;bottom:2px;width:1px;border-radius:2px;background:#0070c060;transition:background .12s,width .12s}
@@ -2042,7 +2044,7 @@ body.meta-stage-active .wrap{display:none!important;}
 .sample-selected-accounts .restore-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:0;padding:3px 7px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.78rem}
 .sample-selected-accounts .restore-btn{min-height:27px;padding:2px 8px!important;border-radius:999px!important;font-size:.78rem}
 .sample-output-settings{padding:0}.sample-output-settings>h2,.sample-preview-heading h2{margin:0 0 7px;font-size:1rem}.sample-output-settings .sample-settings-row{padding:9px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 75%,var(--bg))}
-.sample-preview-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sample-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.sample-preview-heading h2{margin:0}.sample-preview-heading .sub{margin:0;color:var(--muted)}.sample-live-badge{flex:none;padding:3px 8px;border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--ok-bg) 72%,var(--panel));color:var(--ok);font-size:.8rem;font-weight:700}
+.sample-preview-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sample-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}.sample-preview-heading h2{margin:0}.sample-preview-heading .sub{margin:0;color:var(--muted)}.sample-live-badge{flex:none;padding:3px 8px;border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--ok-bg) 72%,var(--panel));color:var(--ok);font-size:.8rem;font-weight:700}
 .sample-no-account-preview{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 3%,var(--panel))}.sample-demo-caption{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px;color:var(--muted);font-size:.86rem}.sample-demo-caption b{color:var(--ink);font-size:.94rem}.sample-demo-paper-scroll{max-width:100%;max-height:420px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:9px;background:#e8edeb}.sample-no-account-preview .sheet{margin:0 auto 10px!important;box-shadow:0 3px 12px #10252618!important}@media(max-width:680px){.sample-no-account-preview{padding:8px}.sample-demo-paper-scroll{max-height:340px;padding:7px}.sample-demo-caption{display:grid;gap:3px}}.sample-empty-state{display:flex;align-items:center;gap:16px;min-height:104px;padding:18px;border:1px dashed color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--panel))}.sample-empty-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);font-size:28px;line-height:1}.sample-empty-state strong{font-size:1rem}.sample-empty-state p{margin:3px 0 0;color:var(--muted);line-height:1.75}
 @media(max-width:680px){.sample-workbench-card{padding:16px!important}.sample-workbench-head{align-items:stretch;flex-direction:column;gap:12px}.sample-workbench-head .sample-picker-launch{align-items:stretch}.sample-workbench-head #sampleOpenPicker{width:100%}.sample-preview-heading{align-items:flex-start}.sample-live-badge{font-size:.72rem}.sample-empty-state{align-items:flex-start;padding:14px}.sample-settings-row{padding:10px!important}}
 .ana-picker-path{padding:8px 20px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);}
@@ -4506,7 +4508,7 @@ function renderOutputStep(){
     </div>
     <div class="btnrow"><button type="button" class="confirm" id="applyAllSamplesBtn" ${hasAccounts?'':'disabled'}>اعمال و بازسازی همه کاربرگ‌ها</button></div>
     <div class="sample-preview-section">
-      <div class="sample-preview-heading"><div><h2>پیش‌نمایش</h2></div><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
+      <div class="sample-preview-heading"><div><h2>پیش‌نمایش</h2></div><button type="button" class="sample-column-reset-btn" id="sampleResetAllColumns" title="حذف همه تغییرات دستی و بازگشت عرض ستون‌ها به حالت خودکار پیش‌فرض" disabled>بازنشانی همه ستون‌ها</button><span class="sample-live-badge">${hasAccounts?'پیش‌نمایش زنده':'در انتظار انتخاب حساب'}</span></div>
       <div id="staleBox"></div>
       ${hasAccounts?'':sampleEmptyPreviewHTML()}
       <div id="sheetViews"></div>
@@ -4518,6 +4520,7 @@ function renderOutputStep(){
     <div class="modal-box sample-ledger-modal"><div class="modal-head"><b id="sampleLedgerTitle">انتخاب دستی اسناد از گردش حساب</b><button type="button" class="modal-close app-dialog-close" id="sampleLedgerClose" aria-label="بستن">×</button></div><div class="sample-ledger-body" id="sampleLedgerBody"></div></div>
   </div>`;
   area.querySelector('#sampleOpenPicker').addEventListener('click',()=>{SELECTED_BY_LEVEL=ACCOUNT_LEVELS.map(()=>null);openAcctModal(0);});
+  area.querySelector('#sampleResetAllColumns').addEventListener('click',sampleResetAllWorksheetColumns);
   area.querySelectorAll('[data-account-scroll]').forEach(button=>button.addEventListener('click',()=>{const tabs=area.querySelector('#sheetTabs');if(!tabs)return;const rail=tabs.parentElement,dir=button.dataset.accountScroll,items=[...tabs.querySelectorAll('[data-tab]')],rr=rail.getBoundingClientRect();const target=dir==='right'?items.find(item=>item.getBoundingClientRect().right>rr.right+1):[...items].reverse().find(item=>item.getBoundingClientRect().left<rr.left-1);if(target?.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});else tabs.scrollBy({left:(dir==='right'?1:-1)*Math.max(120,tabs.clientWidth*.75),behavior:'smooth'});}));
   const settings=area.querySelector('#sampleOutputSettings');
   if(!settings)return;
@@ -4561,6 +4564,7 @@ function checkStale(){
   box.innerHTML=stale?'<div class="err" style="margin-bottom:12px">تنظیمات کلی تغییر کرده است؛ برای بازسازی همه کاربرگ‌ها دکمه «اعمال و بازسازی همه کاربرگ‌ها» را بزنید.</div>':'';
 }
 function drawSheets(preserveScroll){
+  sampleSyncAllColumnResetButton();
   const prevY=preserveScroll?window.scrollY:null;
   const prevX=preserveScroll?(document.querySelector('#sheetViews .sheetwrap:not(.hide) [data-sheet-canvas]')?.scrollLeft||0):0;
 // <<<CP-WS-RENDER-BEGIN>>>
@@ -8252,6 +8256,12 @@ function sampleSetWorksheetColumns(viewIdx,vec){
 function sampleResetWorksheetColumns(viewIdx){
  const item=SHEET_OUT[viewIdx],orientation=SHEET_CFG.orientation==='portrait'?'portrait':'landscape';
  if(item?.w?._manualCols)delete item.w._manualCols[orientation];drawSheets(true);
+}
+function sampleHasManualColumnOverrides(){return SHEET_OUT.some(item=>Object.values(item.w?._manualCols||{}).some(vector=>Array.isArray(vector)&&vector.length===9));}
+function sampleSyncAllColumnResetButton(){const button=document.getElementById('sampleResetAllColumns');if(button)button.disabled=!sampleHasManualColumnOverrides();}
+function sampleResetAllWorksheetColumns(){
+ for(const item of SHEET_OUT){const manual=item?.w?._manualCols;if(!manual)continue;delete manual.landscape;delete manual.portrait;}
+ drawSheets(true);
 }
 function sampleComputeResizedVector(startVec,dividerIdx,dxMm,minVec){
  const next=startVec.map(Number);if(!Number.isFinite(dxMm)||Math.abs(dxMm)<.02||dividerIdx<0||dividerIdx>=next.length-1)return next;
