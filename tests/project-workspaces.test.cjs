@@ -276,6 +276,7 @@ test('confirmed ledger workpapers stay enabled while the manager is showing its 
   assert.ok(refreshedMain);
   assert.equal(refreshedMain.disabled,false,'a validated/confirmed ledger remains usable even when the manager view keeps ENTRY.phase at upload');
   refreshedMain.click();
+  await wait(120);
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','the enabled worksheet opens its actual module');
   assert.equal(errors.length,0,errors.join('\n'));
 });
@@ -340,6 +341,7 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
     { 'کد حساب کل': '210', 'عنوان حساب کل': 'پرداختنی‌های تجاری و سایر پرداختنی‌ها', 'کد حساب معین': '2101', 'عنوان حساب معین': 'پرداختنی', 'بدهکار': '0', 'بستانکار': '100', 'شرح ردیف': '', 'شرح سند': '', 'تاریخ': '1404/01/02' }
   ];
   w.eval(`FULL_ROWS=${JSON.stringify(rows)};ACCOUNT_ROWS=FULL_ROWS;currentHeaders=Object.keys(FULL_ROWS[0]);currentRows=FULL_ROWS.map(row=>Object.values(row));renderAccountStep(FULL_ROWS);ENTRY.phase='ready';CUR_MODULE='home';renderModuleHome();paint();window.sharedOpeningRestoreImport({mappingSettings:{standard:[]},lastOpeningNumbers:null});gotoModule('mainWorkpaper')`);
+  await wait(120);
   assert.ok(w.document.querySelector('#mwMapDestination'), 'the final app’s genuine major-account mapping step is retained');
   for (let i = 0; i < rows.length; i++) {
     const destination = w.document.querySelector('#mwMapDestination');
@@ -542,6 +544,7 @@ test('sampling account picker is hierarchical and its live preview shares the sa
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'101','عنوان حساب معین':'بانک','بدهکار':100,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'1','تاریخ':'1404/01/01','شرح سند':'','شرح ردیف':'رویداد'},
     {'کد حساب کل':'10','عنوان حساب کل':'دارایی','کد حساب معین':'102','عنوان حساب معین':'صندوق','بدهکار':50,'بستانکار':0,'نوع سند':'عمومی','شماره سند':'2','تاریخ':'1404/01/02','شرح سند':'','شرح ردیف':'رویداد'}
   ];FULL_ROWS=ACCOUNT_ROWS;renderAccountStep(ACCOUNT_ROWS);document.querySelector('#outputArea').replaceChildren();document.querySelector('#accountArea').replaceChildren();document.dispatchEvent(new CustomEvent('audit-product-view-switch',{detail:{view:'core'}}));gotoModule('sample','4');`);
+  await wait(120);
   assert.equal(w.document.querySelectorAll('.stage[data-stage="5"]').length, 0);
   assert.equal(w.document.querySelector('#accountArea').closest('.stage'), w.document.querySelector('#outputArea').closest('.stage'));
   assert.equal(w.document.querySelector('.wrap').hidden,false,'opening the sampling module exposes the core application wrapper');
@@ -564,6 +567,7 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.document.querySelectorAll('#sampleOutputSettings .sample-no-account-preview tr.item').length,0,'the illustrative mockup never fabricates account transactions');
   assert.equal(w.document.querySelector('#sampleOpenPicker').closest('.sample-workbench-card'), w.document.querySelector('#outputArea .sample-workbench-card'));
   w.document.querySelector('#sampleOpenPicker').click();
+  await wait(250);
   const search = w.document.querySelector('#sampleAcctSearch');
   search.value = 'دارایی';
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
@@ -575,15 +579,19 @@ test('sampling account picker is hierarchical and its live preview shares the sa
   assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 0, 'single-click does not leave the current account list');
   assert.ok(w.document.querySelector('#acctModal.open'));
   parentRow.dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }));
+  await wait(250);
   assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 1, 'double-clicking a parent account opens the next hierarchy level');
   assert.equal(w.eval('SELECTED_BY_LEVEL[0]'), '10|دارایی');
   w.document.querySelector('#sampleAcctBack').click();
+  await wait(250);
   assert.equal(w.eval('CURRENT_MODAL_LEVEL'), 0, 'the picker can return to the previous level');
   w.document.querySelector('#modalTable tbody tr.modal-row').dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }));
+  await wait(250);
   const leaf = w.document.querySelector('#modalTable tbody tr.modal-row');
   const checkbox = leaf.querySelector('.wsCheck');
   checkbox.checked = true;
   checkbox.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await wait(180);
   assert.equal(w.eval('WORKSHEET_ACCOUNTS.length'), 1);
   assert.ok(w.document.querySelector('#sampleOutputSettings'), 'preview and sampling controls update in place after account selection');
   assert.ok(w.document.querySelector('#sheetTabs'), 'selected accounts immediately produce preview tabs in the same workbench');
@@ -710,12 +718,15 @@ test('one global tab represents a module while its internal stage changes, witho
   const nav = w.document.querySelector('#auditModuleNav');
   for (const id of ['sample', 'analysis', 'variance', 'sr', 'mainWorkpaper']) assert.ok(nav.querySelector(`[data-shell-module="${id}"]`), `missing actual module ${id}`);
   nav.querySelector('[data-shell-module="sample"]').click();
+  await wait(120);
   assert.equal(w.eval('CUR_MODULE'), 'sample');
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1);
   w.eval("gotoModule('sample','4')");
+  await wait(120);
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 1, 'a stage change stays inside the same module tab');
   assert.ok(w.document.querySelector('.audit-doc-tab.is-active').textContent.includes('نمونه‌گیری'));
   nav.querySelector('[data-shell-module="analysis"]').click();
+  await wait(120);
   assert.equal(w.eval('CUR_MODULE'), 'analysis');
   assert.equal(w.document.querySelectorAll('.audit-doc-tab').length, 2, 'a second real module creates one separate tab');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab => tab.dataset.auditTab === 'sample').querySelector('[data-audit-open-tab]').click();

@@ -65,6 +65,25 @@ test('short work skips the loading screen; long measured work shows a real progr
   assert.equal(w.getComputedStyle(overlay).display, 'none', 'the transparent overlay must not block clicks when idle');
 });
 
+test('every long Excel read gets the shared blurred spinner overlay without replacing the current page', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  const originalPage=w.document.querySelector('#auditAuthGate')?.innerHTML;
+  w.eval(`auditParseWorkbook=()=>{const until=Date.now()+2100;while(Date.now()<until){};return {SheetNames:['اسناد'],Sheets:{اسناد:{}}};};`);
+  const file=new w.File(['slow import'],'slow.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const reading=w.auditReadWorkbookFile(file);
+  const workbook=await reading;
+  await new Promise(resolve=>setTimeout(resolve,30));
+  const overlay=w.document.querySelector('#auditBusyOverlay');
+  assert.deepEqual(Array.from(workbook.SheetNames),['اسناد']);
+  assert.equal(overlay.hidden,false,'the shared overlay appears after the two-second grace period');
+  assert.ok(overlay.querySelector('.audit-busy-spinner'),'the long file read uses the rotating spinner');
+  assert.equal(overlay.querySelector('.audit-busy-progress-wrap').hidden,true,'file reading does not invent a percentage');
+  assert.equal(w.document.querySelector('#auditAuthGate')?.innerHTML,originalPage,'the current screen remains visible beneath the blur');
+  await new Promise(resolve=>setTimeout(resolve,260));
+  assert.equal(overlay.hidden,true,'the wait overlay clears when Excel parsing finishes');
+});
+
 test('a large account-picker calculation shows the shared wait overlay before aggregation', async t => {
   const { dom, window: w } = boot();
   t.after(() => w.close());
@@ -123,14 +142,15 @@ test('sampling preview shows one page at a time with first, previous, next, last
     sampleTemplatePreparePrint=host=>{const source=host.querySelector('.sampling-template');host.replaceChildren();return Array.from({length:5},(_,i)=>{const box=document.createElement('div');box.className='sample-paper-box';box.style.setProperty('--sample-full-width','297mm');const page=source.cloneNode(true);page.classList.add('sample-print-page');const number=document.createElement('div');number.className='sample-page-num';number.textContent='صفحه '+faNum(i+1)+' از ۵';page.querySelector('.inner').append(number);box.append(page);host.append(box);return page;});};
     renderOutputStep();
   `);
-  const initial=w.eval(`(()=>{const view=document.querySelector('.sheetwrap:not(.hide)'),canvas=view.querySelector('[data-sheet-canvas]'),item=SHEET_OUT[0],rail=document.querySelector('#sampleAccountRail');return {visible:canvas.children.length,pages:item.previewPages.length,railAfterPreview:!!(document.querySelector('#sheetViews').compareDocumentPosition(rail)&Node.DOCUMENT_POSITION_FOLLOWING),pagerAfterRail:!!(rail.compareDocumentPosition(document.querySelector('#samplePreviewPagination'))&Node.DOCUMENT_POSITION_FOLLOWING),duplicateAccountStrip:!!document.querySelector('#wsAccountsArea'),railNames:[...document.querySelectorAll('#sheetTabs [data-tab]')].map(button=>button.textContent.trim()),removeControls:rail.querySelectorAll('[data-account-remove]').length,railArrows:rail.querySelectorAll('[data-account-scroll]').length,railHeight:getComputedStyle(rail).height,railHasHeading:!!rail.querySelector('.sample-account-rail-label'),status:document.querySelector('#samplePreviewPagination [data-preview-page-status]').textContent};})()`);
+  const initial=w.eval(`(()=>{const view=document.querySelector('.sheetwrap:not(.hide)'),canvas=view.querySelector('[data-sheet-canvas]'),item=SHEET_OUT[0],rail=document.querySelector('#sampleAccountRail');return {visible:canvas.children.length,pages:item.previewPages.length,railAfterPreview:!!(document.querySelector('#sheetViews').compareDocumentPosition(rail)&Node.DOCUMENT_POSITION_FOLLOWING),pagerAfterRail:!!(rail.compareDocumentPosition(document.querySelector('#samplePreviewPagination'))&Node.DOCUMENT_POSITION_FOLLOWING),duplicateAccountStrip:!!document.querySelector('#wsAccountsArea'),railNames:[...document.querySelectorAll('#sheetTabs [data-tab]')].map(button=>button.textContent.trim()),removeControls:rail.querySelectorAll('[data-account-remove]').length,hasDecorativeX:rail.textContent.includes('×'),railArrows:rail.querySelectorAll('[data-account-scroll]').length,railHeight:getComputedStyle(rail).height,railHasHeading:!!rail.querySelector('.sample-account-rail-label'),status:document.querySelector('#samplePreviewPagination [data-preview-page-status]').textContent};})()`);
   assert.equal(initial.visible,1,'only the current physical page is attached to the preview DOM');
   assert.ok(initial.pages>1,'remaining pages are retained for page-by-page navigation');
   assert.ok(initial.railAfterPreview,'selected account names are placed beneath the preview');
   assert.deepEqual(Array.from(initial.railNames),['حساب انتخابی','حساب دوم']);
   assert.equal(initial.pagerAfterRail,true,'page controls appear after the account tabs');
   assert.equal(initial.duplicateAccountStrip,false,'the selected accounts are displayed only below the preview');
-  assert.equal(initial.removeControls,2,'account removal remains available beside each account tab');
+  assert.equal(initial.removeControls,0,'the extra account close controls are removed');
+  assert.equal(initial.hasDecorativeX,false,'no stray close mark appears beside a truncated account name');
   assert.equal(initial.railArrows,2,'scroll controls are available at both ends of the account rail');
   assert.equal(initial.railHeight,'40px','the account rail is sized close to its buttons');
   assert.equal(initial.railHasHeading,false,'the rail shows only the account buttons, without the explanatory heading');
@@ -139,7 +159,7 @@ test('sampling preview shows one page at a time with first, previous, next, last
   assert.match(navigation.second,/صفحه ۲ از/);assert.match(navigation.last,/صفحه [۰-۹]+ از/);assert.notEqual(navigation.beforeLast,navigation.last);assert.ok(navigation.onePage);assert.equal(navigation.returned,navigation.first);
   const accountSwitch=w.eval(`(()=>{const printable=document.createElement('div');sampleCopyPreviewForPrint(document.querySelector('.sheetwrap:not(.hide)'),printable);const printPages=printable.querySelectorAll('.sample-paper-box').length;document.querySelector('#sheetTabs [data-tab="1"]').click();const active=ACTIVE_SHEET,visible=document.querySelector('.sheetwrap:not(.hide) [data-sheet-canvas]').children.length;document.querySelector('#sheetTabs [data-tab="0"]').click();return {printPages,active,visible,firstRestored:ACTIVE_SHEET===0};})()`);
   assert.deepEqual(JSON.parse(JSON.stringify(accountSwitch)),{printPages:5,active:1,visible:1,firstRestored:true});
-  const applied=w.eval(`(()=>{const seen=[];runSampling=(index,cfg,target)=>{seen.push({index,percent:cfg.percent??SAMP_TARGET,target});return true;};SAMP_CFG={...SAMP_CFG,m:'top',tmode:'p'};document.querySelector('#sampleOutputSettings .samp-val').value='60';document.querySelector('#applyAllSamplesBtn').click();return seen;})()`);
+  const applied=await w.eval(`(()=>{const seen=[];runSampling=(index,cfg,target)=>{seen.push({index,percent:cfg.percent??SAMP_TARGET,target});return true;};SAMP_CFG={...SAMP_CFG,m:'top',tmode:'p'};document.querySelector('#sampleOutputSettings .samp-val').value='60';document.querySelector('#applyAllSamplesBtn').click();return new Promise(resolve=>setTimeout(()=>resolve(seen),180));})()`);
   assert.equal(applied.length,2,'the shared apply action processes every selected account');
   assert.ok(applied.every(call=>call.target==='60'&&call.percent==='60'),'the one 60 percent target is sent to every account');
   const cappedPages=w.eval(`(()=>{SHEET_OUT[0].rawPreview=true;sampleTemplatePreparePrint=host=>{host.replaceChildren();return Array.from({length:35},(_,i)=>{const box=document.createElement('div');box.className='sample-paper-box';box.style.setProperty('--sample-full-width','297mm');const page=document.createElement('div');page.className='sample-print-page';const number=document.createElement('div');number.className='sample-page-num';number.textContent='صفحه '+faNum(i+1)+' از ۳۵';page.append(number);box.append(page);host.append(box);return page;});};renderOutputStep();return {count:SHEET_OUT[0].previewPages?.length,truncated:SHEET_OUT[0].previewPageTruncated,last:SHEET_OUT[0].previewPages?.at(-1)?.querySelector('.sample-page-num')?.textContent,banner:document.querySelector('.sheetwrap:not(.hide) .raw-preview-banner')?.textContent};})()`);
@@ -147,10 +167,6 @@ test('sampling preview shows one page at a time with first, previous, next, last
   assert.equal(cappedPages.truncated,true);
   assert.match(cappedPages.last,/صفحه ۳۰ از ۳۰/);
   assert.match(cappedPages.banner,/پس از ۳۰ صفحه متوقف شده/);
-  w.confirm=()=>true;
-  w.document.querySelector('#sheetTabs [data-account-remove="1"]').click();
-  assert.equal(w.eval('WORKSHEET_ACCOUNTS.length'),1,'the compact rail keeps account removal available');
-  assert.equal(w.document.querySelectorAll('#sheetTabs [data-tab]').length,1,'removing an account refreshes the only account selector');
   assert.deepEqual(errors,[]);
 });
 

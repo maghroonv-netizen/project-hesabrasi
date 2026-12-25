@@ -1802,12 +1802,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sample-account-rail{display:flex;align-items:center;gap:4px;height:40px;min-height:40px;box-sizing:border-box;margin:7px 0 2px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .sample-account-tabs-window{flex:1 1 auto;min-width:0;overflow:hidden}
 .sample-account-rail .tabs{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;overflow-x:auto;overscroll-behavior-inline:contain;margin:0;padding:0 1px;scrollbar-width:thin;direction:rtl;-webkit-overflow-scrolling:touch}
-.sample-account-tab{display:flex;align-items:center;gap:2px;flex:0 0 auto;height:30px}.sample-account-rail .tabs button[data-tab]{flex:0 0 auto;max-width:min(210px,66vw);min-height:28px;padding:3px 9px;border-radius:7px;font-size:.78rem;white-space:nowrap}.sample-account-rail .tabs button[data-account-remove]{flex:0 0 23px;width:23px;min-width:23px;min-height:23px;height:23px;padding:0;border-radius:50%;color:var(--bad);font:700 15px/1 sans-serif}
+.sample-account-rail .tabs button[data-tab]{flex:0 0 auto;max-width:none;min-height:28px;padding:3px 9px;border-radius:7px;font-size:.78rem;white-space:nowrap;overflow:visible;text-overflow:clip}
 .sample-account-scroll{display:grid;place-items:center;flex:0 0 27px;width:27px;min-width:27px;height:27px;min-height:27px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--accent);font:700 17px/1 sans-serif;cursor:pointer}
 .sample-account-scroll:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
 .sample-column-reset-btn{min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}
 .sample-column-reset-btn:hover{border-color:var(--accent);color:var(--accent)}
-@media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:0;padding:3px 4px}.sample-account-scroll{flex-basis:25px;width:25px;min-width:25px;height:25px;min-height:25px}.sample-account-rail .tabs button[data-tab]{max-width:min(170px,58vw)}}
+@media(max-width:650px){.sample-preview-pagination{gap:5px;padding:8px}.sample-preview-pagination button{min-height:34px;padding:5px 8px;font-size:.82rem}.sample-account-rail{margin-inline:0;padding:3px 4px}.sample-account-scroll{flex-basis:25px;width:25px;min-width:25px;height:25px;min-height:25px}.sample-account-rail .tabs button[data-tab]{max-width:none}}
 .sampling-template .col-resize-handle{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:8px;height:18px;cursor:col-resize;z-index:6;touch-action:none;user-select:none}
 .sampling-template .col-resize-handle::after{content:"";position:absolute;left:3px;top:2px;bottom:2px;width:1px;border-radius:2px;background:#0070c060;transition:background .12s,width .12s}
 .sampling-template .col-resize-handle:hover::after,.sampling-template .col-resize-handle.is-active::after{left:2.5px;width:2px;background:#0070c0}
@@ -2665,6 +2665,18 @@ async function auditBusyRun(label,task,options={}){
   const token=auditBusyStart(label,options);try{await auditBusyYield(options.paintDelay??60);const result=await task((percent,detail)=>auditBusyUpdate(token,percent,detail),token);auditBusyFinish(token);return result;}catch(error){auditBusyFinish(token,{error:'انجام عملیات با خطا روبه‌رو شد؛ '+(error?.message||'لطفاً دوباره تلاش کنید.')});throw error;}
 }
 window.auditBusyStart=auditBusyStart;window.auditBusyUpdate=auditBusyUpdate;window.auditBusyFinish=auditBusyFinish;window.auditBusyRun=auditBusyRun;
+function auditBindWorkbookBusy(target,key,label){
+  if(!target||typeof target[key]!=='function'||target[key]._auditBusyBound)return;
+  const original=target[key];
+  const wrapped=function(...args){
+    const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN;
+    const token=ownsBusy?auditBusyStart(label,{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال پردازش داده‌های اکسل است.'}):0;
+    try{const result=original.apply(this,args);if(token)setTimeout(()=>auditBusyFinish(token,{hideDelay:220}),0);return result;}
+    catch(error){if(token)setTimeout(()=>auditBusyFinish(token,{error:'پردازش اکسل ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900}),0);throw error;}
+  };
+  Object.defineProperty(wrapped,'_auditBusyBound',{value:true});target[key]=wrapped;
+}
+if(typeof XLSX!=='undefined'){auditBindWorkbookBusy(XLSX,'read','در حال خواندن و پردازش فایل اکسل');auditBindWorkbookBusy(XLSX.utils,'sheet_to_json','در حال آماده‌سازی داده‌های برگه اکسل');}
 const EXPECTED = [
   "شماره سند","ردیف سند","تاریخ","شرح سند","شرح ردیف","بدهکار","بستانکار",
   "کد حساب کل","عنوان حساب کل","کد حساب معین","عنوان حساب معین",
@@ -3520,7 +3532,7 @@ function render(headers, dataRows){
   }
 }
 
-function confirmMapping(){
+async function confirmMapping(){
   const selects = document.querySelectorAll('#mapRowsHost select[data-field]');
   const mapping = {}; // expected label -> file column index (-1 = skipped)
   let missingRequired = [];
@@ -3555,12 +3567,18 @@ function confirmMapping(){
   if(customMapping.some(cf=>EXPECTED.includes(cf.name))){previewArea.textContent='نام فیلد سفارشی نباید با فیلدهای استاندارد یکسان باشد.';return;}
   const activeFields = EXPECTED.filter(c => mapping.hasOwnProperty(c) && mapping[c] !== -1);
 
-  FULL_ROWS = currentRows.map(r=>{
-    const obj = {};
-    activeFields.forEach(c => obj[c] = auditMappedValue(r,mapping[c],c==='بدهکار'||c==='بستانکار'));
-    customMapping.forEach(cf => obj[cf.name] = r[cf.colIdx] ?? '');
-    return obj;
-  });
+  const mappedRows=[];
+  for(let start=0;start<currentRows.length;start+=5000){
+    const end=Math.min(currentRows.length,start+5000);
+    for(let i=start;i<end;i++){
+      const r=currentRows[i],obj={};
+      activeFields.forEach(c=>obj[c]=auditMappedValue(r,mapping[c],c==='بدهکار'||c==='بستانکار'));
+      customMapping.forEach(cf=>obj[cf.name]=r[cf.colIdx]??'');
+      mappedRows.push(obj);
+    }
+    if(end<currentRows.length)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  FULL_ROWS=mappedRows;
   document.dispatchEvent(new Event('audit-ledger-loaded'));
 
   // داده‌ها آماده‌اند؛ کاربر اکنون وارد محیط نرم‌افزار می‌شود
@@ -3810,7 +3828,7 @@ let CURRENT_MODAL_PAGE=0,AUDIT_ACCT_PICKER_BUSY=false;
 // The previous 200-row cap displayed roughly eleven pages; retain its observed ~18 events/page ratio for a 30-page raw-preview budget.
 const SAMPLE_ACCOUNT_PAGE_SIZE=100,SAMPLE_RAW_PREVIEW_PAGE_LIMIT=30,SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE=18,SAMPLE_RAW_PREVIEW_LIMIT=SAMPLE_RAW_PREVIEW_PAGE_LIMIT*SAMPLE_RAW_PREVIEW_ROWS_PER_PAGE,sampleAccountCollator=new Intl.Collator('fa',{numeric:true});
 function openAcctModal(levelIdx,mode='sample'){
-  if(ACCOUNT_ROWS.length>1500&&!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
+  if(!AUDIT_ACCT_PICKER_BUSY&&typeof auditBusyRun==='function'){
     return auditBusyRun('آماده‌سازی فهرست حساب‌ها',async progress=>{AUDIT_ACCT_PICKER_BUSY=true;try{progress(8,'در حال جمع‌بندی مانده‌ها و حساب‌ها…');await auditBusyYield();progress(42,'در حال مرتب‌سازی فهرست حساب‌ها…');openAcctModal(levelIdx,mode);progress(94,'فهرست آماده شد؛ در حال نمایش…');}finally{AUDIT_ACCT_PICKER_BUSY=false;}},{progress:false,detail:'در حال آماده‌سازی فهرست حساب‌ها؛ لطفاً صبر کنید.'}).catch(error=>console.error('Account picker preparation failed',error));
   }
   CURRENT_MODAL_MODE=mode;ensureAcctModal();if(mode==='bank-cutoff'){BANK_MODAL_TREE_CACHE=null;BANK_MODAL_ROWS_CACHE=null;}
@@ -3944,7 +3962,6 @@ function renderModalTable(){
         return;
       }
       const preparePreview=()=>{ensureRawPreviews();renderOutputStep();checkStale();renderStepper();};
-      if(ACCOUNT_ROWS.length<=1500){preparePreview();return;}
             void auditBusyRun('ساخت پیش‌نمایش حساب انتخاب‌شده',async progress=>{
         progress(10,'حفظ جامعه کامل و آماده‌سازی پیش‌نمایش محدود…');await auditBusyYield();ensureRawPreviews();
         progress(62,'آماده‌سازی صفحه‌ها و اطلاعات کاربرگ…');renderOutputStep();checkStale();renderStepper();progress(96,'پیش‌نمایش آماده شد.');
@@ -4480,7 +4497,6 @@ function renderOutputStep(){
   ledgerModal.addEventListener('click',event=>{if(event.target===ledgerModal)ledgerModal.classList.remove('open');});
   settings.querySelector('#applyAllSamplesBtn').addEventListener('click',()=>{
     const rowCount=SHEET_OUT.reduce((sum,item)=>sum+(item.rawRows?.length||0),0);
-    if(rowCount<=1500){SAMP_TARGET=settings.querySelector('.samp-val').value;let ok=0,fail=0;WORKSHEET_ACCOUNTS.forEach((_,i)=>runSampling(i,SAMP_CFG,SAMP_TARGET)?ok++:fail++);if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);renderOutputStep();return;}
     void auditBusyRun('نمونه‌گیری و ساخت کاربرگ‌ها',async progress=>{
       SAMP_TARGET=settings.querySelector('.samp-val').value;let ok=0,fail=0,completedRows=0;
       progress(0,'پیشرفت پس از تکمیل پردازش هر حساب به‌روز می‌شود.');await auditBusyYield();
@@ -4495,7 +4511,7 @@ function renderOutputStep(){
       progress(92,'محاسبات همه حساب‌ها انجام شد؛ پیش‌نمایش‌ها در حال ساخت‌اند.');await auditBusyYield();
       renderOutputStep();progress(100,'همه کاربرگ‌ها آماده شدند.');
       if(fail)window.alert(`${faNum(ok)} کاربرگ به‌روز شد؛ ${faNum(fail)} حساب نیاز به بررسی مقدار یا مبنای هدف دارد.`);
-    },{progress:true,detail:'نمودار پس از تکمیل هر بخش واقعی از داده‌ها به‌روز می‌شود؛ لطفاً صبر کنید.'}).catch(error=>window.alert(error.message||'ساخت کاربرگ‌ها انجام نشد.'));
+    },{progress:rowCount>0,detail:'لطفاً منتظر بمانید؛ برنامه در حال انجام نمونه‌گیری و ساخت کاربرگ‌هاست.'}).catch(error=>window.alert(error.message||'ساخت کاربرگ‌ها انجام نشد.'));
   });
   checkStale();
   area.querySelectorAll('[data-cfg]').forEach(el=>el.addEventListener('input',()=>{
@@ -4523,7 +4539,7 @@ function drawSheets(preserveScroll){
   if(!tabs||!views||!pageNav)return;
   if(!SHEET_OUT.length){tabs.replaceChildren();views.replaceChildren();pageNav.hidden=true;return;}
   tabs.innerHTML=SHEET_OUT.map((x,k)=>
-    `<span class="sample-account-tab"><button type="button" class="${k===ACTIVE_SHEET?'active':''}" data-tab="${k}" title="${esc(x.w.pathLabel)}">${esc(accLabel(x.w))}</button><button type="button" data-account-remove="${k}" aria-label="حذف حساب ${esc(accLabel(x.w))}" title="حذف حساب">×</button></span>`).join('');
+    `<button type="button" class="${k===ACTIVE_SHEET?'active':''}" data-tab="${k}" title="${esc(x.w.pathLabel)}">${esc(accLabel(x.w))}</button>`).join('');
   views.innerHTML=SHEET_OUT.map((x,k)=>
     `<div class="sheetwrap ${k===ACTIVE_SHEET?'':'hide'}" data-view="${k}" data-raw-preview="${x.rawPreview?'1':'0'}">
       <div class="btnrow no-print" style="justify-content:flex-start;margin:0 0 10px">${samplePrintControls(x.w)}<span class="sample-page-badge" data-page-badge="${k}"></span>${x.rawPreview?'<span class="raw-preview-tag">پیش‌نمایش خام</span>':'<button class="confirm print-btn native-print-btn">چاپ / ذخیره PDF</button>'}${x.w?._manualCols?.[SHEET_CFG.orientation]?`<button type="button" class="sample-column-reset-btn" data-sample-columns-reset="${k}" title="بازگشت عرض ستون‌ها به تنظیم خودکار بر اساس محتوا">بازگشت به پیش‌فرض</button>`:''}</div>
@@ -4538,7 +4554,6 @@ function drawSheets(preserveScroll){
   document.querySelectorAll('select[data-sample-orientation]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.orientation=el.value;drawSheets(true);}));
   document.querySelectorAll('select[data-sample-density]').forEach(el=>el.addEventListener('change',()=>{SHEET_CFG.density=el.value;drawSheets(true);}));
   document.querySelectorAll('[data-sample-columns-reset]').forEach(button=>button.addEventListener('click',()=>sampleResetWorksheetColumns(Number(button.dataset.sampleColumnsReset))));
-  tabs.querySelectorAll('[data-account-remove]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();removeWorksheetAccount(Number(button.dataset.accountRemove));}));
   document.querySelectorAll('[data-preview-page]').forEach(button=>button.addEventListener('click',()=>{
     const view=Number(button.closest('[data-sample-pagination]')?.dataset.samplePagination),item=SHEET_OUT[view],pages=item?.previewPages||[];if(!item||!pages.length)return;
     const current=Math.max(0,Math.min(pages.length-1,Number(item.previewPageIndex)||0));
@@ -6918,7 +6933,9 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
    state.confirmed=false;ENTRY.phase='opening';CUR_MODULE='home';renderModuleHome();paint();return;
   }
   const roundChoice=true;
-  state.mappingPending=true;button.disabled=true;const oldLabel=button.textContent;button.textContent='در حال آماده‌سازی افتتاحیه…';const progress=feedback('ستون‌ها پذیرفته شدند؛ در حال آماده‌سازی مرحله افتتاحیه. برای فایل بزرگ کمی صبر کنید.','busy');
+  const mappingBusyToken=auditBusyStart('در حال پردازش نگاشت ستون‌ها',{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال اتصال ستون‌ها و آماده‌سازی اسناد است.'});let mappingBusyFinished=false;
+  const finishMappingBusy=options=>{if(mappingBusyFinished)return;mappingBusyFinished=true;auditBusyFinish(mappingBusyToken,options||{hideDelay:220});};
+  state.mappingPending=true;button.disabled=true;const oldLabel=button.textContent;button.textContent='در حال آماده‌سازی افتتاحیه…';const progress=feedback('ستون‌ها پذیرفته شدند؛ برنامه در حال آماده‌سازی داده‌هاست.','busy');
   try{
    await new Promise(resolve=>setTimeout(resolve,60));
    if(headers!==currentHeaders||rows!==currentRows){feedback('فایل یا برگه عوض شده است؛ ستون‌های فایل فعلی را تأیید کنید.');return;}
@@ -6926,7 +6943,7 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
    const oldDecisions=editing?new Map(CLOSING_REVIEW.decisions):null,oldRejected=editing?new Map(CLOSING_REVIEW.rejected||[]):null;
    const docIndex=m=>String((m?.standard||[]).find(([k])=>Number(k)===EXPECTED.indexOf('شماره سند'))?.[1]??'-1');
    const oldRoundDisplay=AUDIT_ROUND_DISPLAY;AUDIT_ROUND_DISPLAY=roundChoice;
-   try{state.mappingError=false;baseMapping();}catch(error){AUDIT_ROUND_DISPLAY=oldRoundDisplay;throw error;}
+   try{state.mappingError=false;await baseMapping();}catch(error){AUDIT_ROUND_DISPLAY=oldRoundDisplay;throw error;}
    if(FULL_ROWS===previous||!ACCOUNT_ROWS.length)throw Error('نگاشت به داده قابل استفاده نرسید؛ انتخاب ستون‌ها را بررسی کنید.');
    if(editing){
     if(docIndex(oldSettings)===docIndex(mappingSettings)){
@@ -6938,12 +6955,13 @@ if(typeof window!=='undefined'&&window.AUDIT_EVIDENCE_LAB===true){
     if(fieldsChanged)for(const role of ['next','prior','history'])if(SHARED_YEARS[role])SHARED_YEARS[role]={...SHARED_YEARS[role],needsMappingReview:true};
     sharedYearSyncAnalysis();
    }
-   AUDIT_IMPORT_DECISION=check.summary;state.source=FULL_ROWS;state.mappingSettings=mappingSettings;state.confirmed=false;state.signature='';state.lastOpeningNumbers=null;clearOutputs();ENTRY.phase='opening';CUR_MODULE='home';renderModuleHome();paint();progress.textContent='نگاشت تأیید شد؛ وضعیت افتتاحیه را مشخص کنید.';progress.dataset.state='ready';
+   AUDIT_IMPORT_DECISION=check.summary;state.source=FULL_ROWS;state.mappingSettings=mappingSettings;state.confirmed=false;state.signature='';state.lastOpeningNumbers=null;clearOutputs();ENTRY.phase='opening';CUR_MODULE='home';renderModuleHome();paint();progress.textContent='نگاشت تأیید شد؛ وضعیت افتتاحیه را مشخص کنید.';progress.dataset.state='ready';finishMappingBusy({hideDelay:220});
   }catch(error){
    state.mappingError=true;state.confirmed=false;
    if(!button.isConnected){park();ENTRY.phase='cols';CUR_MODULE='home';const host=document.getElementById('moduleHome');host.innerHTML=entryCols();host.querySelector('#colHost').replaceChildren(...state.mappingNodes);button=document.getElementById('confirmBtn');host.querySelector('#entryBack').onclick=()=>openOpening();paint();}
    feedback('انتقال به مرحله افتتاحیه انجام نشد: '+(error?.message||'خطای اجرا')+'\nانتخاب ستون‌ها حفظ شده است. از همین پیام عکس بگیرید.');
-  }finally{state.mappingPending=false;if(button){button.disabled=false;button.textContent=oldLabel;}}
+   finishMappingBusy({error:'پردازش نگاشت ناموفق بود؛ '+(error?.message||'لطفاً انتخاب ستون‌ها را بررسی کنید.'),hideDelay:900});
+  }finally{state.mappingPending=false;if(!mappingBusyFinished)finishMappingBusy({hideDelay:220});if(button){button.disabled=false;button.textContent=oldLabel;}}
  };
  handleFile=function(file){park();state.source=null;state.mappingSettings=null;state.mappingNodes=[];state.confirmed=false;state.signature='';state.lastOpeningNumbers=null;state.mappingError=false;state.editing=false;state.editSnapshot=null;ANA.aiBy={};return baseFile(file);};
  // ماژول «اقلام سنواتی و راکد» فایل‌ها و تأیید افتتاحیه مستقل خود را دارد و از این دروازه عبور می‌کند.
@@ -7155,6 +7173,19 @@ async function auditExtractSheetRows(sheet,onProgress=()=>{}){
   pool.clear();
   return {headers,dataRows,excelRowNums:Int32Array.from(rowNums)};
 }
+const auditExtractSheetRowsCore=auditExtractSheetRows;
+auditExtractSheetRows=async function(sheet,onProgress=()=>{}){
+  const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN;
+  const token=ownsBusy?auditBusyStart('در حال پردازش ردیف‌های اکسل',{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال آماده‌سازی ردیف‌های فایل است.'}):0;
+  try{
+    const result=await auditExtractSheetRowsCore(sheet,(percent,label)=>{onProgress(percent,label);if(token)auditBusyUpdate(token,0,label||'در حال استخراج ردیف‌های فایل…');});
+    if(token){await new Promise(resolve=>setTimeout(resolve,0));auditBusyFinish(token,{hideDelay:220});}
+    return result;
+  }catch(error){
+    if(token){await new Promise(resolve=>setTimeout(resolve,0));auditBusyFinish(token,{error:'پردازش ردیف‌های اکسل ناموفق بود؛ '+(error?.message||'لطفاً دوباره تلاش کنید.'),hideDelay:900});}
+    throw error;
+  }
+};
 function auditParseWorkbook(buffer,name){
   if(typeof XLSX==='undefined'||typeof XLSX.read!=='function')throw auditWorkbookFailure('LIBRARY','ابزار خواندن اکسل در این نسخه بارگذاری نشده است؛ این خطا مربوط به فرمت فایل شما نیست. فایل کامل برنامه را دوباره باز کنید.');
   let bytes=new Uint8Array(buffer);
@@ -7182,17 +7213,21 @@ function auditParseWorkbook(buffer,name){
   return headWb;
 }
 function auditReadWorkbookFile(file,onProgress=()=>{}){
+  const ownsBusy=!AUDIT_BUSY_PENDING?.token||AUDIT_BUSY_PENDING.token!==AUDIT_BUSY_TOKEN;
+  const token=ownsBusy?auditBusyStart('در حال خواندن فایل اکسل',{progress:false,detail:'لطفاً منتظر بمانید؛ برنامه در حال خواندن و پردازش فایل است.'}):0;
+  let finishScheduled=false;
+  const finish=(options)=>{if(!token||finishScheduled)return;finishScheduled=true;setTimeout(()=>auditBusyFinish(token,options||{hideDelay:220}),0);};
   return new Promise((resolve,reject)=>{
-    if(!file){reject(auditWorkbookFailure('NO_FILE','فایلی انتخاب نشده است.'));return;}
+    if(!file){const error=auditWorkbookFailure('NO_FILE','فایلی انتخاب نشده است.');finish({error:error.message,hideDelay:900});reject(error);return;}
     const reader=new FileReader();
     reader.onprogress=e=>{if(e.lengthComputable&&e.total)onProgress(Math.max(2,Math.round(e.loaded/e.total*60)),'در حال خواندن فایل از روی دستگاه');};
-    reader.onerror=()=>reject(auditWorkbookFailure('FILE_READ','دسترسی به محتوای فایل روی دستگاه کامل نشد. اگر فایل در فضای ابری است، ابتدا آن را روی دستگاه دانلود و دوباره انتخاب کنید.'));
-    reader.onabort=()=>reject(auditWorkbookFailure('ABORT','خواندن فایل لغو شد.'));
+    reader.onerror=()=>{const error=auditWorkbookFailure('FILE_READ','دسترسی به محتوای فایل روی دستگاه کامل نشد. اگر فایل در فضای ابری است، ابتدا آن را روی دستگاه دانلود و دوباره انتخاب کنید.');finish({error:error.message,hideDelay:900});reject(error);};
+    reader.onabort=()=>{const error=auditWorkbookFailure('ABORT','خواندن فایل لغو شد.');finish({error:error.message,hideDelay:900});reject(error);};
     reader.onload=e=>{
       onProgress(70,'در حال خواندن ساختار فایل');
-      setTimeout(()=>{try{resolve(auditParseWorkbook(e.target.result,file.name));}catch(error){reject(auditWorkbookFailure(error?.auditWorkbookCode||'PARSE',auditWorkbookMessage(error)));}},0);
+      setTimeout(()=>{try{const workbook=auditParseWorkbook(e.target.result,file.name);resolve(workbook);finish({hideDelay:220});}catch(error){const failure=auditWorkbookFailure(error?.auditWorkbookCode||'PARSE',auditWorkbookMessage(error));reject(failure);finish({error:failure.message,hideDelay:900});}},0);
     };
-    try{reader.readAsArrayBuffer(file);}catch(error){reject(auditWorkbookFailure('FILE_READ','دسترسی مرورگر به فایل کامل نشد؛ فایل را روی دستگاه ذخیره و دوباره انتخاب کنید.'));}
+    try{reader.readAsArrayBuffer(file);}catch(error){const failure=auditWorkbookFailure('FILE_READ','دسترسی مرورگر به فایل کامل نشد؛ فایل را روی دستگاه ذخیره و دوباره انتخاب کنید.');finish({error:failure.message,hideDelay:900});reject(failure);}
   });
 }
 // <<<WORKBOOK-IMPORT-END>>>
