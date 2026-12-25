@@ -76,8 +76,8 @@ test('fractional ledger amounts remain exact in calculations, are not blocked, a
 });
 
 test('the root entry opens the user-supplied final application with the new visual shell', () => {
-  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-account-confirm-20261218-r3/);
-  assert.match(html, /<meta name="application-version" content="hesabrasi-account-confirm-20261218-r3">/, 'the account-confirmation fix has a distinct application version');
+  assert.match(indexHtml, /audit-google-auto-redesigned\.html\?build=hesabrasi-sampling-columns-reset-20261218-r4/);
+  assert.match(html, /<meta name="application-version" content="hesabrasi-sampling-columns-reset-20261218-r4">/, 'the latest sampling workspace has a distinct application version');
   assert.ok(html.includes('hesabrasi-import-backup'), 'the redesigned source retains the final app backup/restore flow');
   assert.ok(html.includes('yearFilesContinue'), 'the final app yearly-file review logic remains present');
   assert.ok(html.includes('id="audit-redesign-shell-style"') || html.includes('audit-redesign-shell-style'), 'the presentation layer is installed');
@@ -536,6 +536,22 @@ test('manual sampling selection chooses a whole voucher and sample columns fit t
   const resetResult=w.eval(`(()=>{SHEET_OUT=[{w:{_manualCols:{landscape:[10]}}}];SHEET_CFG.orientation='landscape';let redraws=0;drawSheets=()=>redraws++;sampleResetWorksheetColumns(0);return {manual:SHEET_OUT[0].w._manualCols,redraws};})()`);
   assert.deepEqual(JSON.parse(JSON.stringify(resetResult)),{manual:{},redraws:1},'reset removes the manual override and restores automatic sizing');
   assert.match(html,/گردش حساب و انتخاب دستی اسناد/);
+});
+
+test('sampling offers one global reset that restores every manually resized sheet to automatic defaults', async t => {
+  const { dom, window: w } = boot();
+  t.after(() => w.close());
+  await wait(100);
+  assert.match(html, /id="sampleResetAllColumns"/, 'the preview heading exposes a dedicated reset-all button');
+  const result = w.eval(`(()=>{
+    const button=document.createElement('button');button.id='sampleResetAllColumns';button.disabled=true;document.body.append(button);
+    SHEET_OUT=[{w:{_manualCols:{landscape:Array(9).fill(20),portrait:Array(9).fill(18)}}},{w:{_manualCols:{landscape:Array(9).fill(16)}}}];
+    let redraws=0;drawSheets=()=>{redraws++;sampleSyncAllColumnResetButton();};
+    sampleSyncAllColumnResetButton();const enabledBefore=!button.disabled;
+    sampleResetAllWorksheetColumns();
+    return {enabledBefore,disabledAfter:button.disabled,manual:SHEET_OUT.map(item=>item.w._manualCols),redraws};
+  })()`);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)),{enabledBefore:true,disabledAfter:true,manual:[{},{}],redraws:1},'one action removes manual widths for all worksheets and orientations');
 });
 
 test('manual document selection in the ledger adds every row of the voucher to the sample', async t => {
