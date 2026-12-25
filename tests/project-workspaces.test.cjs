@@ -279,7 +279,7 @@ test('confirmed ledger workpapers stay enabled while the manager is showing its 
   assert.equal(errors.length,0,errors.join('\n'));
 });
 
-test('mobile navigation closes before showing a blurred target-specific loading preview', async t => {
+test('mobile navigation skips the loading preview when the destination opens within two seconds', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
   await login(w);
@@ -294,11 +294,12 @@ test('mobile navigation closes before showing a blurred target-specific loading 
   assert.equal(w.document.querySelector('#auditDesktopShell').classList.contains('audit-nav-open'),false,'the drawer starts closing immediately on selection');
   assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'the loading preview waits until the drawer transition has finished');
   await wait(235);
-  assert.match(w.document.querySelector('#auditNavigationLoading')?.textContent||'',/هوش مصنوعی/,'the blurred preview identifies the selected destination');
+  assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'a brief drawer transition does not show a loading page');
+  assert.equal(w.document.querySelector('#auditBusyOverlay').hidden,true,'navigation shorter than two seconds leaves the page unobscured');
   await wait(110);
-  assert.equal(w.document.querySelector('#auditAIWorkspace').hidden,false,'the selected destination opens behind the short loading transition');
+  assert.equal(w.document.querySelector('#auditAIWorkspace').hidden,false,'the selected destination opens without an unnecessary loading overlay');
   await wait(260);
-  assert.equal(w.document.querySelector('#auditNavigationLoading'),null,'the loading preview clears after navigation');
+  assert.equal(w.document.querySelector('#auditBusyOverlay').hidden,true,'the fast navigation does not flash a delayed loading screen');
   assert.equal(errors.length,0,errors.join('\\n'));
 });
 

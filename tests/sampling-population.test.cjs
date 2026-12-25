@@ -30,9 +30,18 @@ async function login(window) {
 test('shared busy feedback provides a blurred wait state and an accessible progress estimate', async t => {
   const { dom, window: w } = boot();
   t.after(() => w.close());
-  const token = w.auditBusyStart('آماده‌سازی کاربرگ', { progress: true, estimateMs: 2400, detail: 'در حال محاسبه' });
+  const quickToken = w.auditBusyStart('کار سریع', { progress: false });
   const overlay = w.document.querySelector('#auditBusyOverlay');
-  assert.ok(overlay && !overlay.hidden);
+  assert.ok(overlay && overlay.hidden, 'short work starts without covering the page');
+  await new Promise(resolve => setTimeout(resolve, 70));
+  w.auditBusyFinish(quickToken);
+  await new Promise(resolve => setTimeout(resolve, 2050));
+  assert.equal(overlay.hidden, true, 'finishing before two seconds cancels the delayed loading screen');
+
+  const token = w.auditBusyStart('آماده‌سازی کاربرگ', { progress: true, estimateMs: 3200, detail: 'در حال محاسبه' });
+  assert.equal(overlay.hidden, true, 'the loading screen waits for the two-second threshold');
+  await new Promise(resolve => setTimeout(resolve, 2050));
+  assert.equal(overlay.hidden, false, 'work lasting beyond two seconds displays the wait state');
   assert.match(overlay.querySelector('.audit-busy-spinner').className, /audit-busy-spinner/);
   w.auditBusyUpdate(token, 47, 'تقریباً نیمه‌راه');
   assert.equal(overlay.querySelector('.audit-busy-progress-fill').style.width, '47%');
@@ -53,14 +62,13 @@ test('a large account-picker calculation shows the shared wait overlay before ag
     ACCOUNT_ROWS=Array.from({length:1600},(_,i)=>({'کد حساب':String(i+1),'عنوان حساب':'حساب '+(i+1),'بدهکار':i+1,'بستانکار':0,'نوع سند':'عمومی'}));
     WORKSHEET_ACCOUNTS=[];SORT_STATE={0:{col:'code',dir:1}};
   `);
-  const preparing = w.eval('openAcctModal(0)');
+  const started=Date.now(),preparing = w.eval('openAcctModal(0)');
   const overlay = w.document.querySelector('#auditBusyOverlay');
-  assert.ok(overlay && !overlay.hidden, 'the user sees a blocking wait state immediately');
-  assert.equal(overlay.querySelector('.audit-busy-progress-wrap').hidden, false);
+  assert.ok(overlay && overlay.hidden, 'the two-second grace period avoids flashing a loader for a fast calculation');
   await preparing;
   assert.ok(w.document.querySelector('#acctModal.open'), 'the account list opens after aggregation completes');
   assert.equal(w.document.querySelectorAll('#modalTable tbody tr.modal-row').length, 100);
-  assert.deepEqual(w.document.querySelector('#auditBusyOverlay').hidden, false, 'completion feedback remains briefly visible');
+  if(Date.now()-started<2000)assert.equal(overlay.hidden,true,'a calculation completed before two seconds never displayed the loading screen');
 });
 
 test('large whole-account raw previews are capped without truncating the sampling population', async t => {

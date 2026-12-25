@@ -2616,7 +2616,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 </script>
 
 <script>
-let AUDIT_BUSY_SEQ=0,AUDIT_BUSY_TIMER=0,AUDIT_BUSY_STARTED=0,AUDIT_BUSY_ESTIMATE=0,AUDIT_BUSY_PROGRESS=0,AUDIT_BUSY_TOKEN=0;
+let AUDIT_BUSY_SEQ=0,AUDIT_BUSY_TIMER=0,AUDIT_BUSY_DELAY_TIMER=0,AUDIT_BUSY_STARTED=0,AUDIT_BUSY_ESTIMATE=0,AUDIT_BUSY_PROGRESS=0,AUDIT_BUSY_TOKEN=0,AUDIT_BUSY_PENDING=null,AUDIT_BUSY_DETAIL='';
 function auditBusyText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function auditBusyNode(){
   let overlay=document.getElementById('auditBusyOverlay');
@@ -2630,18 +2630,28 @@ function auditBusyRenderProgress(percent,detail){
   if(fill)fill.style.width=AUDIT_BUSY_PROGRESS+'%';if(track){track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(Math.round(AUDIT_BUSY_PROGRESS)));}if(pct)pct.textContent=Math.round(AUDIT_BUSY_PROGRESS).toLocaleString('fa-IR')+'٪';if(detail&&copy)copy.textContent=detail;
   if(left){const remain=Math.max(0,AUDIT_BUSY_ESTIMATE-(performance.now()-AUDIT_BUSY_STARTED));left.textContent=AUDIT_BUSY_PROGRESS>=99?'پایان':'حدود '+Math.ceil(remain/1000).toLocaleString('fa-IR')+' ثانیه باقی‌مانده';}
 }
+function auditBusyShow(token){
+  const pending=AUDIT_BUSY_PENDING;if(!pending||pending.token!==token||token!==AUDIT_BUSY_TOKEN)return;
+  clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_DELAY_TIMER=0;clearInterval(AUDIT_BUSY_TIMER);AUDIT_BUSY_TIMER=0;
+  const {label,options}=pending,overlay=auditBusyNode();
+  overlay.hidden=false;overlay.classList.remove('is-done','has-estimated-progress');overlay.classList.toggle('has-estimated-progress',!!options.progress);overlay.style.setProperty('--audit-busy-estimate',AUDIT_BUSY_ESTIMATE+'ms');overlay.dataset.token=String(token);
+  overlay.innerHTML=`<div class="audit-busy-card"><span class="audit-busy-spinner" aria-hidden="true"></span><b class="audit-busy-title">${auditBusyText(label||'در حال انجام عملیات')}</b><small class="audit-busy-detail">${auditBusyText(AUDIT_BUSY_DETAIL||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.')}</small><div class="audit-busy-progress-wrap" ${options.progress?'':'hidden'}><div class="audit-busy-progress-track"><div class="audit-busy-progress-fill"></div></div><div class="audit-busy-progress-line"><span data-busy-percent>۳٪</span><span data-busy-left>برآورد تقریبی</span></div><small class="audit-busy-progress-note">درصد و زمان باقی‌مانده تقریبی است.</small></div></div>`;
+  requestAnimationFrame(()=>{if(AUDIT_BUSY_TOKEN===token&&!overlay.hidden)overlay.classList.add('is-visible');});
+  if(options.progress){auditBusyRenderProgress(AUDIT_BUSY_PROGRESS,AUDIT_BUSY_DETAIL);AUDIT_BUSY_TIMER=setInterval(()=>{if(AUDIT_BUSY_TOKEN!==token)return;const elapsed=performance.now()-AUDIT_BUSY_STARTED;const projected=Math.min(90,Math.max(AUDIT_BUSY_PROGRESS,3+elapsed/AUDIT_BUSY_ESTIMATE*87));auditBusyRenderProgress(projected);},180);}
+}
 function auditBusyStart(label,options={}){
-  const token=++AUDIT_BUSY_SEQ;AUDIT_BUSY_TOKEN=token;clearInterval(AUDIT_BUSY_TIMER);AUDIT_BUSY_PROGRESS=options.progress?3:0;AUDIT_BUSY_STARTED=performance.now();AUDIT_BUSY_ESTIMATE=Math.max(900,Number(options.estimateMs)||2200);
-  const overlay=auditBusyNode();overlay.hidden=false;overlay.classList.remove('is-done','has-estimated-progress');overlay.classList.toggle('has-estimated-progress',!!options.progress);overlay.style.setProperty('--audit-busy-estimate',AUDIT_BUSY_ESTIMATE+'ms');overlay.dataset.token=String(token);
-  overlay.innerHTML=`<div class="audit-busy-card"><span class="audit-busy-spinner" aria-hidden="true"></span><b class="audit-busy-title">${auditBusyText(label||'در حال انجام عملیات')}</b><small class="audit-busy-detail">${auditBusyText(options.detail||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.')}</small><div class="audit-busy-progress-wrap" ${options.progress?'':'hidden'}><div class="audit-busy-progress-track"><div class="audit-busy-progress-fill"></div></div><div class="audit-busy-progress-line"><span data-busy-percent>۳٪</span><span data-busy-left>برآورد تقریبی</span></div><small class="audit-busy-progress-note">درصد و زمان باقی‌مانده تقریبی است.</small></div></div>`;
-  requestAnimationFrame(()=>{if(AUDIT_BUSY_TOKEN===token)overlay.classList.add('is-visible');});
-  if(options.progress){auditBusyRenderProgress(AUDIT_BUSY_PROGRESS,options.detail);AUDIT_BUSY_TIMER=setInterval(()=>{if(AUDIT_BUSY_TOKEN!==token)return;const elapsed=performance.now()-AUDIT_BUSY_STARTED;const projected=Math.min(90,Math.max(AUDIT_BUSY_PROGRESS,3+elapsed/AUDIT_BUSY_ESTIMATE*87));auditBusyRenderProgress(projected);},180);}
+  const token=++AUDIT_BUSY_SEQ;AUDIT_BUSY_TOKEN=token;clearInterval(AUDIT_BUSY_TIMER);clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_TIMER=0;AUDIT_BUSY_PROGRESS=options.progress?3:0;AUDIT_BUSY_STARTED=performance.now();AUDIT_BUSY_ESTIMATE=Math.max(900,Number(options.estimateMs)||2200);AUDIT_BUSY_DETAIL=options.detail||'لطفاً صبر کنید؛ اطلاعات شما حفظ می‌شود.';
+  const overlay=auditBusyNode(),wasVisible=!overlay.hidden&&overlay.classList.contains('is-visible');
+  overlay.classList.remove('is-done','has-estimated-progress');overlay.innerHTML='';
+  AUDIT_BUSY_PENDING={token,label,options};
+  if(wasVisible)auditBusyShow(token);
+  else{overlay.classList.remove('is-visible');overlay.hidden=true;AUDIT_BUSY_DELAY_TIMER=setTimeout(()=>auditBusyShow(token),2000);}
   return token;
 }
-function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;auditBusyRenderProgress(percent,detail);}
+function auditBusyUpdate(token,percent,detail){if(token!==AUDIT_BUSY_TOKEN)return;if(detail)AUDIT_BUSY_DETAIL=detail;auditBusyRenderProgress(percent,detail);}
 function auditBusyFinish(token,options={}){
-  if(token!==AUDIT_BUSY_TOKEN)return;clearInterval(AUDIT_BUSY_TIMER);AUDIT_BUSY_TIMER=0;
-  const overlay=document.getElementById('auditBusyOverlay');if(!overlay)return;
+  if(token!==AUDIT_BUSY_TOKEN)return;clearInterval(AUDIT_BUSY_TIMER);clearTimeout(AUDIT_BUSY_DELAY_TIMER);AUDIT_BUSY_TIMER=0;AUDIT_BUSY_DELAY_TIMER=0;AUDIT_BUSY_PENDING=null;
+  const overlay=document.getElementById('auditBusyOverlay');if(!overlay||overlay.hidden)return;
   if(options.error){const copy=overlay.querySelector('.audit-busy-detail');if(copy)copy.textContent=options.error;}
   else{overlay.classList.add('is-done');auditBusyRenderProgress(100,'کار با موفقیت انجام شد.');}
   const hideDelay=Number.isFinite(options.hideDelay)?Math.max(0,options.hideDelay):options.error?900:380;
