@@ -27,6 +27,29 @@ const fixture=`
  window.HesabrasiBankCutoff.restore({version:1,sourceKey:'',selected:[],order:[],active:'',step:1,period:{start:'۱۴۰۴/۰۱/۰۱',end:'۱۴۰۴/۱۲/۲۹',nextStart:'۱۴۰۵/۰۱/۰۱',nextEnd:'',confirmed:true,sourceEnd:'۱۴۰۴/۱۲/۲۹',sourceYear:'1404'},accounts:{}});
  window.__bankFixture={rows};
 `;
+test('account 101 remains confirmable on mobile-sized layouts and accepting it closes the balance dialog',async()=>{
+ const {dom,w,errors}=boot();Object.defineProperty(w,'innerWidth',{value:390,configurable:true});await new Promise(r=>setTimeout(r,50));w.eval(fixture);
+ const rows=w.__bankFixture.rows,base=rows[1];
+ rows.push(
+  {...base,'کد حساب کل':'101','عنوان حساب کل':'بانک دوم','کد حساب معین':'210','عنوان حساب معین':'حساب جاری','کد حساب تفصیلی':'01','عنوان حساب تفصیلی':'شعبه یک'},
+  {...base,'کد حساب کل':'101','عنوان حساب کل':'بانک دوم','کد حساب معین':'210','عنوان حساب معین':'حساب جاری','کد حساب تفصیلی':'02','عنوان حساب تفصیلی':'شعبه دو'}
+ );
+ const api=w.HesabrasiBankCutoff,host=w.document.createElement('div');w.document.body.append(host);api.open(host,{});
+ host.querySelector('#bankCutoffOpenPicker').click();
+ const modal=w.document.querySelector('#acctModal'),account101=[...modal.querySelectorAll('#modalTable tr.modal-row')].find(row=>row.dataset.key.startsWith('101|'));
+ assert.ok(account101,'account 101 is present in the top-level balance list');
+ account101.querySelector('input.wsCheck').click();
+ const accept=modal.querySelector('#bankModalAccept');
+ assert.equal(account101.querySelector('input.wsCheck').checked,true,'the selected account remains visibly checked after rerender');
+ assert.equal(accept.disabled,false,'selecting account 101 never leaves confirmation disabled');
+ assert.equal(api.snapshot().selected.length,2,'the selected major account resolves to its two detail accounts');
+ accept.click();
+ assert.equal(modal.hidden,true,'confirmation dismisses the entire account-balance dialog');
+ assert.equal(modal.getAttribute('aria-hidden'),'true');
+ assert.equal(host.querySelectorAll('.bc-paper-account').length,2,'both details are accepted into the module');
+ assert.deepEqual(errors,[]);dom.window.close();
+});
+
 test('bank cut-off workpaper registers independently and extracts exact account-level year-end vouchers',async()=>{
  const {dom,w,errors}=boot();await new Promise(r=>setTimeout(r,50));
  w.eval(fixture);
