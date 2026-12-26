@@ -24,3 +24,16 @@ test('main workpaper print keeps the preview background colours (header tint, ze
   assert.match(match[0], /\.mw-paper,\.mw-paper \*\{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important\}/,
     'print forces exact colour printing so backgrounds are not stripped by the browser');
 });
+
+test('shell styles do not leak into the main workpaper preview (the print clone sits outside the shell)', () => {
+  assert.ok(html.includes('#auditShellContent button:not(.sheet button):not(.mw-paper button)'), 'shell button rule skips main workpaper buttons');
+  assert.ok(html.includes('#auditShellContent table:not(.sheet table):not(.mw-paper table)'), 'shell table rules skip main workpaper tables');
+  assert.doesNotMatch(html, /#auditShellContent table:not\(\.sheet table\)(?!:not\(\.mw-paper table\))/, 'no shell table rule still reaches the workpaper');
+});
+
+test('main workpaper print keeps the description button and total-edit class, so its geometry equals the preview', () => {
+  const match = html.match(/function printPaper\(\)\{[\s\S]*?\n\}/) || html.match(/function printPaper\(\)\{[^\n]*\}/);
+  assert.doesNotMatch(match[0], /replaceWith\(document\.createTextNode/, 'the title button is not swapped for plain text in print');
+  assert.doesNotMatch(match[0], /mw-paper-total-edit/, 'the total-edit class is not removed in print');
+  assert.doesNotMatch(html, /@media print\{\.mw-paper-table \.mw-paper-total-edit\{padding-left:3px!important\}\}/, 'no print-only padding override for total-edit cells');
+});
