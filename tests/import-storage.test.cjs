@@ -88,10 +88,14 @@ test('all main-workpaper columns enforce cell and header boundaries and use dens
     'account titles must fit fully in one line before a narrower column is accepted');
   assert.match(html, /!cell\.classList\.contains\('mw-number'\)\|\|next\.clearance>=/,
     'numeric text keeps physical clearance from cell borders while resizing');
-  assert.match(html, /\.mw-paper-table td\{height:3\.8mm/,
-    'ordinary main-workpaper rows use a dense height without changing their cell font size');
-  assert.match(html, /\.mw-paper\.mw-analysis \.mw-paper-table td\{height:3\.8mm/);
-  assert.match(html, /\.mw-summary \.mw-paper-table td\{height:4\.3mm/);
+  assert.match(html, /\.mw-paper-table td\{height:3\.4mm/,
+    'ordinary main-workpaper rows are shorter while their cell font size stays unchanged');
+  assert.match(html, /\.mw-paper\.mw-analysis \.mw-paper-table td\{height:3\.4mm/);
+  assert.match(html, /\.mw-summary \.mw-paper-table td\{height:4mm/);
+  assert.match(html, /function fitMainWorkpaperHeaderTitles\(page\)[\s\S]*?if\(tops\.length<2\)return[\s\S]*?cell\.style\.fontSize=/,
+    'only main-workpaper headers that wrap are proportionally reduced to fit their cells');
+  assert.match(html, /heights\[kind\]=Math\.max\(3\.4,/,
+    'manual row resizing can reach the new compact default');
   assert.match(html, /\.mw-control-items\{padding:1\.5mm 4mm;font-size:11pt;line-height:6\.5mm\}/,
     'the standard control list remains full-size rather than being compressed to compensate for row height');
 });

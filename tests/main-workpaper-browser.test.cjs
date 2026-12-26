@@ -474,8 +474,10 @@ test("all A-family sheets use the A-70 layout and produce complete PDFs", {skip:
       const pages=page.locator('#mwPreview .mw-paper');
       const count=await pages.count();assert(count>=1);
       const table=pages.first().locator('.mw-paper-table');assert.equal(await table.locator('col').count(),13);
-      assert(await pages.locator('tbody tr').evaluateAll(rows=>rows.every(row=>row.getBoundingClientRect().height>=23)),`${id} rows should be at least 6.2 mm`);
+      assert(await pages.locator('tbody tr').evaluateAll(rows=>rows.every(row=>row.offsetHeight>=12)),`${id} rows should keep readable text and clear borders at the compact print-matched height`);
       assert.equal((await table.locator('thead th').first().innerText()).trim(),'شرح');
+      const wrappedHeaders=await table.locator('thead th').evaluateAll(cells=>cells.filter(cell=>{const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT),tops=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.textContent.trim())continue;const range=document.createRange();range.selectNodeContents(node);for(const rect of range.getClientRects())if(rect.width&&!tops.some(top=>Math.abs(top-rect.top)<1))tops.push(rect.top);}return tops.length>1;}).every(cell=>cell.style.fontSize.endsWith('px')&&cell.style.lineHeight==='1'));
+      assert(wrappedHeaders,`${id} two-line column titles should use a proportionally smaller font inside their cells`);
       for(const term of terms)assert.match((await pages.allInnerTexts()).join(" "),new RegExp(term));
       assert.equal(await pages.locator('.mw-summary-note, .mw-balance-print').count(),0);
       assert(await pages.locator('.mw-reference').evaluateAll(cells=>cells.every(c=>c.textContent.trim()==='')));
