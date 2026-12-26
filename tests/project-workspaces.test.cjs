@@ -55,7 +55,7 @@ test('main workpaper keeps long linked account titles on one line and compresses
       `${file}: linked account titles cannot wrap to a second line`);
     assert.match(source, /\.mw-paper-table thead tr:nth-child\(2\) th\{white-space:nowrap;overflow-wrap:normal;word-break:keep-all/,
       `${file}: debit and credit header words cannot break between letters`);
-    assert.match(source, /function fitWorkpaperTitles\(root\)[\s\S]*?title\.style\.fontSize=next\+'px'/,
+    assert.match(source, /function fitWorkpaperTitles\(root(?:,allowSubMinimum=false)?\)[\s\S]*?title\.style\.fontSize=next\+'px'/,
       `${file}: only an overlong title is reduced to fit its available width`);
     assert.match(source, /\.mw-paper-table td\{height:5\.2mm/,
       `${file}: normal rows use a compact single-line height`);

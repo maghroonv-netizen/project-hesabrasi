@@ -73,9 +73,11 @@ test('asset and liability account titles stay on one line and shrink with manual
     'account titles in the asset/liability workpaper are not allowed to wrap');
   assert.match(html, /dataset\.mwBaseFontSize/,
     'the title keeps its original font size so widening a column restores readable text');
-  assert.match(html, /Math\.max\(2,current\*available\/needed\*\.97\)/,
+  assert.match(html, /const minFont=allowSubMinimum\?0\.5:6\*96\/72/,
+    'automatic layouts preserve a readable minimum, while deliberate resizing may go smaller');
+  assert.match(html, /Math\.max\(minFont,current\*available\/needed\*\.97\)/,
     'when the user narrows a column below its automatic fit, the title font scales down proportionally instead of clipping');
-  assert.match(html, /tables\.forEach\(fitWorkpaperTitles\)/,
+  assert.match(html, /tables\.forEach\(table=>fitWorkpaperTitles\(table,true\)\)/,
     'the title is refitted during pointer and keyboard column resizing');
 });
 
