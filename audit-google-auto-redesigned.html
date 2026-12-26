@@ -19778,7 +19778,6 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
  const detail=()=>window.sharedOpeningImportSnapshot?.();
  function capture(){
   const opening=detail();if(!window.sharedOpeningReady?.()||!opening?.mappingSettings||!FULL_ROWS.length)throw new Error('ابتدا نگاشت و افتتاحیه را تأیید کنید.');
-  if(!String(SHEET_CFG.company||'').trim())throw new Error('نام واحد مورد رسیدگی نمی‌تواند خالی باشد؛ آخرین نسخه معتبر حفظ شده است.');
   let mainWorkpaperMapping=null;try{if(MW.mappingIdentity){const raw=localStorage.getItem(MW_MAPPING_STORAGE_PREFIX+MW.mappingIdentity);if(raw)mainWorkpaperMapping={identity:MW.mappingIdentity,state:JSON.parse(raw)};}}catch(_){}
   const loc=CP_LAB_META.locations;
   return {schema:1,sharedYears:{next:SHARED_YEARS.next,prior:SHARED_YEARS.prior,history:SHARED_YEARS.history},file:auditCurrentImportFile,headers:currentHeaders,decimalReview:AUDIT_IMPORT_DECISION,roundDisplay:AUDIT_ROUND_DISPLAY,sourceRows:currentRows,sourceNumeric:currentRows.map(r=>{const m=AUDIT_RAW_NUMERIC.get(r);return m?[...m]:null;}),precheck:currentPrecheckColumns,rows:FULL_ROWS,
@@ -19787,7 +19786,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
    bankCutoff:window.HesabrasiBankCutoff?.snapshot?.()||null,
    config:{company:SHEET_CFG.company,year:SHEET_CFG.year,prep:SHEET_CFG.prep,rev:SHEET_CFG.rev,date:SHEET_CFG.date}};
  }
- function valid(s){return s?.schema===1&&Array.isArray(s.headers)&&s.headers.length&&Array.isArray(s.sourceRows)&&Array.isArray(s.rows)&&s.rows.length&&s.opening?.mappingSettings&&Array.isArray(s.typeOverrides)&&Array.isArray(s.closingDecisions)&&s.config&&typeof s.config.company==='string'&&s.config.company.trim();}
+ function valid(s){return s?.schema===1&&Array.isArray(s.headers)&&s.headers.length&&Array.isArray(s.sourceRows)&&Array.isArray(s.rows)&&s.rows.length&&s.opening?.mappingSettings&&Array.isArray(s.typeOverrides)&&Array.isArray(s.closingDecisions)&&s.config&&typeof s.config.company==='string';}
  async function save(){
   if(saving||!pending||!restoreDone||blocked)return;
   if(!window.sharedOpeningReady?.()){pending=false;message('تغییرات این فایل هنوز تأیید نشده‌اند؛ نسخه ذخیره‌شده قبلی دست‌نخورده است.');return;}
@@ -19798,8 +19797,8 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
   }catch(error){failed=true;unsaved=true;blocked=error.code==='CONFLICT';retry.hidden=blocked;message(error.code==='CONFLICT'?'پرونده در زبانه دیگری تغییر کرده؛ برای جلوگیری از جایگزینی، ذخیره متوقف شد. پس از نگهداری تغییرات لازم، این زبانه را بازخوانی کنید.':'ذخیره در مرورگر ناموفق بود؛ فایل اصلی و نگاشت جدید ممکن است پس از رفرش از دست بروند. '+(error.message||''));}
   finally{saving=false;if(pending&&!blocked&&!failed)save();}
  }
- function schedule(){if(!restoreDone||!window.sharedOpeningReady?.())return;unsaved=true;if(blocked){message('تغییرات ذخیره نشده‌اند؛ پرونده در زبانه دیگری تغییر کرده است. ابتدا نسخه پشتیبان بگیرید.');return;}pending=true;message('تغییرات فایل‌ها در انتظار ذخیره در مرورگر…');clearTimeout(timer);timer=setTimeout(save,500);}
- window.addEventListener('audit-import-confirmed',()=>{sharedYearResetForSource();schedule();});
+ function schedule(delay=500){if(!restoreDone||!window.sharedOpeningReady?.())return;unsaved=true;if(blocked){message('تغییرات ذخیره نشده‌اند؛ پرونده در زبانه دیگری تغییر کرده است. ابتدا نسخه پشتیبان بگیرید.');return;}pending=true;message('تغییرات فایل‌ها در انتظار ذخیره در مرورگر…');clearTimeout(timer);timer=setTimeout(save,delay);}
+ window.addEventListener('audit-import-confirmed',()=>{sharedYearResetForSource();schedule(0);});
  window.addEventListener('audit-shared-years-changed',schedule);
  window.addEventListener('audit-main-workpaper-mapping-changed',schedule);
  window.addEventListener('audit-bank-cutoff-change',schedule);

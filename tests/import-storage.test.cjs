@@ -115,6 +115,16 @@ test('main-workpaper links are autosaved with imports and included in portable b
     'the UI explains that browser storage is local rather than cross-device sync');
 });
 
+test('a confirmed Excel import can be saved even before the case name is entered', () => {
+  const captureBody = html.match(/function capture\(\)\{([\s\S]*?)\n \}/)?.[1] || '';
+  assert.doesNotMatch(captureBody, /SHEET_CFG\.company[\s\S]*?throw/,
+    'case metadata must not block persistence of an already confirmed workbook');
+  assert.match(html, /function valid\(s\)[\s\S]*?typeof s\.config\.company==='string';\}/,
+    'a saved import with an empty company name remains valid and can be restored');
+  assert.match(html, /audit-import-confirmed',\(\)=>\{sharedYearResetForSource\(\);schedule\(0\);\}/,
+    'the confirmed Excel file is queued for storage immediately rather than waiting for the normal debounce');
+});
+
 test('the UI reports persistence-request outcomes and never claims data survives site-data deletion', () => {
   assert.ok(html.includes('requestStoragePersistence()'), 'the browser persistence API is requested');
   assert.ok(html.includes('ماندگاری ویژه در این مرورگر پشتیبانی نمی‌شود'));
