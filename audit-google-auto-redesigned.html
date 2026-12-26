@@ -19346,7 +19346,7 @@ function installColumnResizing(host){
  const snapshot=()=>({money:tables.flatMap(t=>[...t.querySelectorAll('td.mw-number .mw-number-text')].map(text=>({text,fit:workpaperAmountFits(text)}))),cells:tables.filter(t=>t.querySelectorAll('colgroup col').length===cols).flatMap(t=>[...t.querySelectorAll('tbody tr')].flatMap(row=>{let col=0;return [...row.cells].filter(cell=>{const first=col,last=col+cell.colSpan;col=last;return (first<=idx&&idx<last)!==(first<=idx+1&&idx+1<last);}).map(cell=>({cell,overflow:Math.max(0,cell.scrollWidth-cell.clientWidth),content:contentBounds(cell),height:row.getBoundingClientRect().height}));}))});
  const permitted=state=>state.money.every(({text,fit})=>!fit||workpaperAmountFits(text))&&state.cells.every(({cell,overflow,content,height})=>{const next=contentBounds(cell);return Math.max(0,cell.scrollWidth-cell.clientWidth)<=overflow+0.5&&next.lines<=content.lines&&next.outside<=content.outside+0.5&&(!cell.classList.contains('mw-number')||next.clearance>=Math.min(content.clearance,2*96/25.4*(cell.getBoundingClientRect().width/(cell.offsetWidth||1))-0.1)-0.02)&&cell.parentElement.getBoundingClientRect().height<=height+0.5;});
  const actualWidths=()=>{const c=[...table.querySelectorAll('colgroup col')],total=c.reduce((n,x)=>n+x.getBoundingClientRect().width,0);return {total,widths:c.map(x=>x.getBoundingClientRect().width*100/total)};};
- const resize=(initial,delta,state)=>{const pair=initial[idx]+initial[idx+1],target=Math.max(2.8,Math.min(pair-2.8,initial[idx]+delta)),set=value=>{const w=[...initial];w[idx]=value;w[idx+1]=pair-value;apply(w);return w;};let result=set(target);if(!permitted(state)){let good=0,bad=1;for(let n=0;n<10;n++){const middle=(good+bad)/2;set(initial[idx]+(target-initial[idx])*middle);if(permitted(state))good=middle;else bad=middle;}result=set(initial[idx]+(target-initial[idx])*good);}MW.columnWidths.set(columnLayoutKey(cols),result);};
+ const resize=(initial,delta,state)=>{const pair=initial[idx]+initial[idx+1],target=Math.max(2.8,Math.min(pair-2.8,initial[idx]+delta)),set=value=>{const w=[...initial];w[idx]=value;w[idx+1]=pair-value;apply(w);tables.forEach(fitWorkpaperTitles);return w;};let result=set(target);if(!permitted(state)){let good=0,bad=1;for(let n=0;n<10;n++){const middle=(good+bad)/2;set(initial[idx]+(target-initial[idx])*middle);if(permitted(state))good=middle;else bad=middle;}result=set(initial[idx]+(target-initial[idx])*good);}MW.columnWidths.set(columnLayoutKey(cols),result);};
  handle.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();event.stopPropagation();const start=event.clientX,{total,widths}=actualWidths(),state=snapshot();handle.setPointerCapture(event.pointerId);handle.onpointermove=ev=>resize(widths,-(ev.clientX-start)*100/total,state);handle.onpointerup=()=>{handle.onpointermove=null;paginate();};handle.onpointercancel=()=>{handle.onpointermove=null;paginate();};};
  handle.onkeydown=event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const {widths}=actualWidths(),state=snapshot();resize(widths,event.key==='ArrowLeft'?0.5:-0.5,state);paginate();host.querySelector(`[data-mw-column-index="${idx}"]`)?.focus({preventScroll:true});};
  }});}
@@ -19487,14 +19487,14 @@ function paginateContent(){
 // Keep linked account titles on one line; shrink only the title that exceeds its cell.
 function fitWorkpaperTitles(root){
  for(const title of root.querySelectorAll('.mw-paper-table .mw-description .mw-detail-open')){
-  title.style.whiteSpace='nowrap';title.style.maxWidth='100%';title.style.overflow='hidden';title.style.overflowWrap='normal';
-  const cell=title.closest('td'),base=parseFloat(getComputedStyle(cell||title).fontSize)||12;
+  title.style.whiteSpace='nowrap';title.style.maxWidth='100%';title.style.overflow='hidden';title.style.overflowWrap='normal';title.style.wordBreak='normal';
+  const cell=title.closest('td');let base=Number(title.dataset.mwBaseFontSize);if(!Number.isFinite(base)||base<=0){base=parseFloat(getComputedStyle(cell||title).fontSize)||12;title.dataset.mwBaseFontSize=String(base);}
   title.style.fontSize=base+'px';
-  for(let pass=0;pass<8&&title.scrollWidth>title.clientWidth+1;pass++){
+  for(let pass=0;pass<10&&title.scrollWidth>title.clientWidth+0.5;pass++){
    const available=title.clientWidth,needed=title.scrollWidth;
    if(available<1||needed<1)break;
-   const next=Math.max(6*96/72,parseFloat(title.style.fontSize)*available/needed*.97);
-   if(next>=parseFloat(title.style.fontSize)-.05)break;
+   const current=parseFloat(title.style.fontSize)||base,next=Math.max(2,current*available/needed*.97);
+   if(next>=current-.02)break;
    title.style.fontSize=next+'px';
   }
  }

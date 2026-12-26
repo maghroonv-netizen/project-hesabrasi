@@ -68,6 +68,17 @@ test('startup blocks the screen with a blurred restore message until saved files
     'the blocking screen is removed only after restore succeeds or reports its completion/failure');
 });
 
+test('asset and liability account titles stay on one line and shrink with manually narrowed columns', () => {
+  assert.match(html, /\.mw-detail-open\{[^}]*white-space:nowrap[^}]*word-break:normal/,
+    'account titles in the asset/liability workpaper are not allowed to wrap');
+  assert.match(html, /dataset\.mwBaseFontSize/,
+    'the title keeps its original font size so widening a column restores readable text');
+  assert.match(html, /Math\.max\(2,current\*available\/needed\*\.97\)/,
+    'when the user narrows a column below its automatic fit, the title font scales down proportionally instead of clipping');
+  assert.match(html, /tables\.forEach\(fitWorkpaperTitles\)/,
+    'the title is refitted during pointer and keyboard column resizing');
+});
+
 test('the current case restores its open module, step, and main-workpaper location after reload', () => {
   assert.match(html, /hesabrasi\.workspace-session\.v1/,
     'the workspace route has a stable localStorage key');
