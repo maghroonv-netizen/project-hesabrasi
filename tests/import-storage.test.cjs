@@ -88,10 +88,12 @@ test('all main-workpaper columns enforce cell and header boundaries and use dens
     'account titles must fit fully in one line before a narrower column is accepted');
   assert.match(html, /!cell\.classList\.contains\('mw-number'\)\|\|next\.clearance>=/,
     'numeric text keeps physical clearance from cell borders while resizing');
-  assert.match(html, /\.mw-paper-table td\{height:4\.5mm/,
-    'ordinary main-workpaper rows are shorter than the previous default');
-  assert.match(html, /\.mw-paper\.mw-analysis \.mw-paper-table td\{height:4\.4mm/);
-  assert.match(html, /\.mw-summary \.mw-paper-table td\{height:5\.2mm/);
+  assert.match(html, /\.mw-paper-table td\{height:3\.8mm/,
+    'ordinary main-workpaper rows use a dense height without changing their cell font size');
+  assert.match(html, /\.mw-paper\.mw-analysis \.mw-paper-table td\{height:3\.8mm/);
+  assert.match(html, /\.mw-summary \.mw-paper-table td\{height:4\.3mm/);
+  assert.match(html, /\.mw-control-items\{padding:1\.5mm 4mm;font-size:11pt;line-height:6\.5mm\}/,
+    'the standard control list remains full-size rather than being compressed to compensate for row height');
 });
 
 test('the current case restores its open module, step, and main-workpaper location after reload', () => {
