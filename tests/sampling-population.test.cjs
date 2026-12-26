@@ -211,3 +211,35 @@ test('sampling includes transfer, settlement and closing-text events unless the 
   assert.equal(w.document.querySelector('#sampleOutputSettings .xfer-opt'), null);
   assert.deepEqual(errors, []);
 });
+
+test('explicitly selected temporary and permanent closing vouchers are omitted from pre-closing sampling populations', async t => {
+  const { dom, window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  const data = [
+    {'کد حساب':'100','عنوان حساب':'حساب آزمایشی','شماره سند':'1','شماره ردیف':'1','تاریخ':'1404/01/01','نوع سند':'عمومی','شرح سند':'گردش عادی','شرح ردیف':'عادی','بدهکار':'60','بستانکار':'0'},
+    {'کد حساب':'100','عنوان حساب':'حساب آزمایشی','شماره سند':'2','شماره ردیف':'2','تاریخ':'1404/01/02','نوع سند':'عمومی','شرح سند':'گردش عادی دوم','شرح ردیف':'عادی','بدهکار':'30','بستانکار':'0'},
+    {'کد حساب':'100','عنوان حساب':'حساب آزمایشی','شماره سند':'3','شماره ردیف':'3','تاریخ':'1404/01/03','نوع سند':'عمومی','شرح سند':'بستن حساب','شرح ردیف':'بستن حساب‌های موقت','بدهکار':'10','بستانکار':'0'},
+  ];
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب',label:'معین'}];
+    const account={levelIdx:0,keyPath:['100|حساب آزمایشی'],key:'100|حساب آزمایشی',code:'100',title:'حساب آزمایشی',pathLabel:'حساب آزمایشی'};
+    const rows=${JSON.stringify(data)};FULL_ROWS=ACCOUNT_ROWS=rows;
+    CLOSING_REVIEW={source:rows,decisions:new Map([['3','temporary']]),suggestions:new Map()};
+    WORKSHEET_ACCOUNTS=[account];SHEET_OUT=[];SAMP_CFG={m:'top',base:'d',tmode:'p',xfer:false};
+    window.__closeFixture={account,rows};
+  `);
+  const rows = w.__closeFixture.rows;
+  const excluded = w.eval('sampleEffectiveExcluded([],[],window.__closeFixture.rows)');
+  assert.deepEqual(Array.from(excluded), [rows[2]], 'the explicitly classified closing voucher is excluded even when automatic text heuristics are off');
+  const result = w.eval("computeSample(0,SAMP_CFG,'60',[])");
+  assert.equal(result.res.count,1,'sample size is calculated using only pre-closing movements');
+  assert.deepEqual(Array.from(result.res.sel.flatMap(group=>group.rows),row=>row['شماره سند']),['1'],'the selected close document cannot be sampled');
+  const html=w.eval(`sampleLedgerTableHTML({i:0,w:window.__closeFixture.account,rawRows:window.__closeFixture.rows,excludedRows:[],manualSelectedRows:[]})`);
+  assert.match(html,/class="excluded /,'the closing voucher is visibly marked out of the pre-closing population');
+  const manuallyKept=w.eval('sampleEffectiveExcluded([], [window.__closeFixture.rows[2]], window.__closeFixture.rows)');
+  assert.deepEqual(Array.from(manuallyKept),[rows[2]],'manually selecting a closing voucher as a sample does not override its confirmed close type');
+  const permanent=w.eval("CLOSING_REVIEW.decisions=new Map([['3','permanent']]);sampleEffectiveExcluded([],[],window.__closeFixture.rows)");
+  assert.deepEqual(Array.from(permanent),[rows[2]],'the same pre-close rule applies to explicitly selected permanent-closing documents');
+  assert.deepEqual(errors,[]);
+});

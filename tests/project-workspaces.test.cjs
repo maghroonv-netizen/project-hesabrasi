@@ -33,6 +33,80 @@ function boot() {
   return { dom, window: dom.window, errors };
 }
 
+test('company research is manual-only and never runs automatically during nature drafting', () => {
+  const shippedSources = ['audit-google-auto-redesigned.html', 'audit-google-auto.html', 'hesabrasi-desktop-redesigned.html']
+    .map(file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  for (const source of shippedSources) {
+    assert.doesNotMatch(source, /anaAutoCompanySearch|anaAutoCompanySearchParam|autoCompanySearch|anaCompanyAccountName|anaCompanySearch\(\{automatic:true\}\)/);
+    assert.doesNotMatch(source, /جست‌وجوی خودکار نام شرکت|جست‌وجوی خودکار شرکت|جست‌وجو هنگام تهیه شرح ماهیت به‌صورت خودکار/);
+    assert.doesNotMatch(source, /const natureWithoutCompanySearch=anaAIAuto/);
+    assert.match(source, /جست‌وجو فقط با درخواست صریح شما و پس از تأیید ارسال انجام می‌شود/);
+    assert.match(source, /id="anaCompanySearch"/, 'the separate experimental company-search control remains available');
+    assert.match(source, /if\(!confirm\('فقط نام «'\+name\+/, 'manual search still requires the explicit cost/privacy confirmation');
+    assert.match(source, /box\.querySelector\('#anaCompanySearch'\).*anaCompanySearch\(\)/, 'company research is initiated only from its manual control');
+  }
+});
+
+test('main workpaper keeps long linked account titles on one line and compresses rows and controls safely', () => {
+  const files = ['audit-google-auto-redesigned.html', 'audit-google-auto.html', 'hesabrasi-desktop-redesigned.html'];
+  for (const file of files) {
+    const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    assert.match(source, /\.mw-detail-open\{[^}]*white-space:nowrap/,
+      `${file}: linked account titles cannot wrap to a second line`);
+    assert.match(source, /\.mw-paper-table thead tr:nth-child\(2\) th\{white-space:nowrap;overflow-wrap:normal;word-break:keep-all/,
+      `${file}: debit and credit header words cannot break between letters`);
+    assert.match(source, /function fitWorkpaperTitles\(root\)[\s\S]*?title\.style\.fontSize=next\+'px'/,
+      `${file}: only an overlong title is reduced to fit its available width`);
+    assert.match(source, /\.mw-paper-table td\{height:5\.2mm/,
+      `${file}: normal rows use a compact single-line height`);
+    assert.match(source, /Math\.max\(5,Math\.min\(20,Math\.round\(value\*2\)\/2\)\)/,
+      `${file}: manual row resizing remains available with a safe five-millimeter lower bound`);
+    assert.match(source, /\.mw-controls-compact \.mw-control-items\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,
+      `${file}: compact audit controls sit side by side in one row`);
+  }
+});
+
+test('counterparty evidence shows debit and credit movements clearly and permits manual choice when unresolved', () => {
+  const { window: w, errors } = boot();
+  w.eval(`
+    ACCOUNT_LEVELS=[{code:'کد حساب',title:'عنوان حساب'}];
+    const voucher=(code,title,debit,credit,description)=>({'شماره سند':'E-500','تاریخ':'1404/02/03','شرح سند':'خرید آزمایشی','کد حساب':code,'عنوان حساب':title,'شرح ردیف':description,'بدهکار':debit,'بستانکار':credit});
+    FULL_ROWS=ACCOUNT_ROWS=[
+      voucher('100','حساب نمونه','500000000','0','ردیف حساب نمونه'),
+      voucher('201','فروشنده الف','0','100000000','بخش نخست بستانکار'),
+      voucher('201','فروشنده الف','0','200000000','بخش دوم همان حساب'),
+      voucher('202','فروشنده ب','0','150000000','حساب دوم بستانکار')
+    ];
+    const ctx=CP_WS_CONTEXT=cpWorksheetBeginRender(),sample=FULL_ROWS[0];
+    window.__cpModel=cpWorksheetModel(sample,ctx);
+    cpWorksheetOpen(sample,ctx);
+    const d=document.querySelector('#cpWorksheetDialog');
+    window.__cpLedger={rows:d.querySelectorAll('.cp-ws-ledger-table tbody tr').length,accounts:[...d.querySelectorAll('.cp-ledger-account>b')].map(x=>x.textContent),debit:[...d.querySelectorAll('.cp-ws-ledger-table tbody tr')].map(x=>x.cells[1].textContent),credit:[...d.querySelectorAll('.cp-ws-ledger-table tbody tr')].map(x=>x.cells[2].textContent),totals:[...d.querySelectorAll('.cp-ws-ledger-table tfoot td')].map(x=>x.textContent),highlightedCandidates:d.querySelectorAll('.cp-ws-ledger-table tr.is-counterpart').length,checks:d.querySelectorAll('input[name=account]').length,checksInsideLedger:d.querySelectorAll('.cp-ws-ledger-table input[name=account]').length,legacyCards:d.querySelectorAll('.cp-ws-option').length,legacyReconcile:d.querySelectorAll('.cp-ws-reconcile').length,hasManualNote:d.textContent.includes('طرف حساب این سند خودکار مشخص نشده است'),tableHeaders:[...d.querySelectorAll('.cp-ws-ledger-table thead th')].map(x=>x.textContent.trim())};
+    const choices=[...d.querySelectorAll('input[name=account]')];
+    choices[0].checked=true;choices[0].dispatchEvent(new Event('change',{bubbles:true}));
+    window.__cpSynced=choices.map(x=>x.checked);
+    d.querySelector('[data-ledger-sort=credit]').click();
+    window.__cpSortedCredit=[...d.querySelectorAll('.cp-ws-ledger-table tbody tr')].map(x=>x.cells[2].textContent);
+    window.__cpSortedChecks=[...d.querySelectorAll('input[name=account]')].map(x=>x.checked);
+    [...d.querySelectorAll('input[name=account]')].forEach(x=>x.checked=true);
+    drawSheets=()=>{};
+    d.querySelector('#cpWsForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+    window.__cpDecision=CP_WS_DECISIONS.get(sample);
+    window.__cpSaved=cpWorksheetModel(sample,ctx);
+  `);
+  assert.deepEqual(errors, []);
+  assert.equal(w.__cpModel.manualOnly, true, 'an unresolved voucher exposes human review choices, not an automatic match');
+  assert.deepEqual(JSON.parse(JSON.stringify(w.__cpLedger)), {rows:4,accounts:['حساب نمونه','فروشنده الف','فروشنده الف','فروشنده ب'],debit:['۵۰۰٬۰۰۰٬۰۰۰','—','—','—'],credit:['—','۱۰۰٬۰۰۰٬۰۰۰','۲۰۰٬۰۰۰٬۰۰۰','۱۵۰٬۰۰۰٬۰۰۰'],totals:['جمع گردش سند (۴ ردیف)','۵۰۰٬۰۰۰٬۰۰۰','۴۵۰٬۰۰۰٬۰۰۰',''],highlightedCandidates:3,checks:3,checksInsideLedger:3,legacyCards:0,legacyReconcile:0,hasManualNote:true,tableHeaders:['شرح سند / ردیف','بدهکار ↕','بستانکار ↕','انتخاب حساب']});
+  assert.deepEqual(Array.from(w.__cpSynced), [true,true,false], 'checking one line checks all lines for the same account without toggling another account');
+  assert.deepEqual(Array.from(w.__cpSortedCredit), ['۲۰۰٬۰۰۰٬۰۰۰','۱۵۰٬۰۰۰٬۰۰۰','۱۰۰٬۰۰۰٬۰۰۰','—'], 'the credit header sorts the ledger while leaving every amount in the credit column');
+  assert.deepEqual(Array.from(w.__cpSortedChecks), [true,false,true], 'sorting keeps the selected account checked across its rows');
+  assert.ok(w.__cpDecision, 'submitting the visible evidence chooser stores the user decision');
+  assert.equal(w.__cpDecision.keys.length, 2);
+  assert.equal(w.__cpSaved.kind, 'manual');
+  assert.deepEqual(Array.from(w.__cpSaved.names), ['فروشنده الف','فروشنده ب']);
+  w.close();
+});
+
 test('fractional ledger amounts remain exact in calculations, are not blocked, and round only for display', () => {
   const sources = ['audit-google-auto-redesigned.html', 'audit-google-auto.html', 'hesabrasi-desktop-redesigned.html', 'hesabrasi-desktop.html']
     .map(file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
@@ -359,6 +433,61 @@ test('end users cannot create workpapers or subgroups, while developer registry 
   assert.equal(errors.length, 0, errors.join('\n'));
 });
 
+test('the main statements use pre-close income, post-temporary-close position balances, and derive profit when no close voucher exists', async t => {
+  const { window: w, errors } = boot();
+  t.after(() => w.close());
+  await login(w);
+  const fixture = [
+    ['10','موجودی نقد','1','بانک','120','0','1'],
+    ['20','پرداختنی‌های تجاری و سایر پرداختنی‌ها','1','پرداختنی','0','40','2'],
+    ['30','سود انباشته','1','سود انباشته','0','20','3'],
+    ['40','فروش','1','فروش','0','100','4'],
+    ['50','هزینه‌های فروش، اداری و عمومی','1','هزینه اداری','40','0','5'],
+  ];
+  const closing = [
+    ['40','فروش','1','فروش','100','0','99'],
+    ['30','سود انباشته','1','سود انباشته','0','100','99'],
+    ['30','سود انباشته','1','سود انباشته','40','0','99'],
+    ['50','هزینه‌های فروش، اداری و عمومی','1','هزینه اداری','0','40','99'],
+  ];
+  const makeRows = values => values.map(([major,title,minor,minorTitle,debit,credit,doc]) => ({
+    'شماره سند':doc,'نوع سند':'سند جاری','کد حساب کل':major,'عنوان حساب کل':title,
+    'کد حساب معین':minor,'عنوان حساب معین':minorTitle,'بدهکار':debit,'بستانکار':credit,
+  }));
+  const destinations={'10':'A-70|1|5','20':'A-71|2|0','30':'A-71|0|7','40':'A-72|0|0','50':'A-72|0|2'};
+  async function loadLedger(values,closingDecisions=[]){
+    await w.eval(`FULL_ROWS=ACCOUNT_ROWS=${JSON.stringify(makeRows(values))};CLOSING_REVIEW={source:FULL_ROWS,decisions:new Map(${JSON.stringify(closingDecisions)}),suggestions:new Map()};renderAccountStep(FULL_ROWS);ENTRY.phase='ready';CUR_MODULE='home';renderModuleHome();paint();gotoModule('mainWorkpaper')`);
+    await waitFor(()=>!!w.HesabrasiMainWorkpaper?.getSnapshot()?.accounts?.length,'main-workpaper accounts load');
+    let snapshot=w.HesabrasiMainWorkpaper.getSnapshot();
+    if(!snapshot.mappingDone){
+      for(const account of snapshot.accounts){
+        const select=w.document.querySelector('#mwMapDestination');assert.ok(select,`mapping selector exists for ${account.code}`);
+        select.value=destinations[account.code];select.dispatchEvent(new w.Event('change',{bubbles:true}));
+        w.document.querySelector('#mwMapSave').click();
+      }
+      const finish=w.document.querySelector('#mwMapFinish');assert.ok(finish&&!finish.disabled,'all statements can be mapped in the test fixture');finish.click();
+      await waitFor(()=>w.HesabrasiMainWorkpaper.getSnapshot()?.mappingDone===true,'main-workpaper mapping finishes');
+    }
+  }
+  const shownRows=view=>{
+    w.HesabrasiMainWorkpaper.open(view);
+    return [...w.document.querySelectorAll('#mwPreview tr[data-mw-row]')].map(row=>({id:row.dataset.mwRow,amount:row.dataset.mwAmount}));
+  };
+  const rowAmount=(rows,id)=>rows.find(row=>row.id===id)?.amount;
+  await loadLedger(fixture);
+  const beforeBalance=shownRows('A-71'),beforeIncome=shownRows('A-72');
+  assert.equal(rowAmount(beforeBalance,'current-year-profit'),'60','without a closing voucher, current-year profit is derived and carried into equity');
+  assert.equal(rowAmount(beforeIncome,'A-72|0|0'),'100','income remains presented before temporary closing');
+  assert.equal(rowAmount(beforeIncome,'A-72|0|2'),'-40','expenses remain presented before temporary closing');
+  await loadLedger([...fixture,...closing],[['99','temporary']]);
+  const afterBalance=shownRows('A-71'),afterIncome=shownRows('A-72');
+  assert.equal(rowAmount(afterBalance,'A-71|0|7'),'80','retained earnings reflects the selected temporary closing voucher');
+  assert.equal(rowAmount(afterBalance,'current-year-profit'),undefined,'already-posted closing profit is not duplicated virtually');
+  assert.equal(rowAmount(afterIncome,'A-72|0|0'),'100','income statement continues to use pre-closing balances');
+  assert.equal(rowAmount(afterIncome,'A-72|0|2'),'-40','expense statement continues to use pre-closing balances');
+  assert.deepEqual(errors, []);
+});
+
 test('the main workpaper keeps its real mapping workflow and remains directly accessible from general workpapers', async t => {
   const { dom, window: w, errors } = boot();
   t.after(() => w.close());
@@ -400,7 +529,11 @@ test('the main workpaper keeps its real mapping workflow and remains directly ac
   mainWorkpaperEntry.click();
   await waitFor(()=>w.eval('CUR_MODULE')==='mainWorkpaper','the general-workpaper leaf opens the main workpaper');
   assert.equal(w.eval('CUR_MODULE'),'mainWorkpaper','selecting the general-workpaper leaf opens the real main workpaper module');
-  w.document.querySelector('.audit-product-nav [data-product-view="files"]').click();
+  const uploadAction=w.document.querySelector('.audit-product-nav [data-product-view="files"]');
+  assert.ok(uploadAction,'the persistent navigation exposes the Excel upload item while a workpaper is active');
+  uploadAction.click();
+  await waitFor(()=>w.document.querySelector('#auditShellContent')?.dataset.activeView==='files','the Excel upload item opens the upload view');
+  assert.ok(w.document.querySelector('#homePick'),'the upload form is visible after choosing Excel upload from the main workpaper');
   assert.equal(w.eval('CUR_MODULE'),'home','the upload view opens when selected from an active workpaper tab');
   assert.equal(w.document.querySelector('#homePick')!==null,true,'the upload controls render after switching away from the workpaper tab');
   [...w.document.querySelectorAll('.audit-doc-tab')].find(tab=>tab.dataset.auditTab==='mainWorkpaper')?.querySelector('[data-audit-open-tab]')?.click();

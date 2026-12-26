@@ -57,6 +57,21 @@ test('confirmed primary and annual source files survive closing and reopening th
   assert.deepEqual(await reloadedStore.list().then(rows => rows.map(row => row.id)), ['confirmed-primary-import']);
 });
 
+test('main-workpaper links are autosaved with imports and included in portable backups', () => {
+  assert.match(html, /audit-main-workpaper-mapping-changed/,
+    'saving a main-workpaper account link notifies the import autosave adapter');
+  assert.match(html, /window\.addEventListener\('audit-main-workpaper-mapping-changed',schedule\)/,
+    'main-workpaper changes trigger a durable IndexedDB save');
+  assert.match(html, /mainWorkpaperMapping=null[\s\S]*?mainWorkpaperMapping,/,
+    'the durable project record captures the main-workpaper mapping state');
+  assert.match(html, /localStorage\.setItem\(MW_MAPPING_STORAGE_PREFIX\+s\.mainWorkpaperMapping\.identity/,
+    'restoring a project restores the account links before the workpaper can be reopened');
+  assert.match(html, /اتصال حساب‌های کاربرگ اصلی/,
+    'the portable backup explicitly identifies its included account links');
+  assert.match(html, /برای انتقال به دستگاه دیگر، نسخه پشتیبان بگیرید و بازیابی کنید/,
+    'the UI explains that browser storage is local rather than cross-device sync');
+});
+
 test('the UI reports persistence-request outcomes and never claims data survives site-data deletion', () => {
   assert.ok(html.includes('requestStoragePersistence()'), 'the browser persistence API is requested');
   assert.ok(html.includes('ماندگاری ویژه در این مرورگر پشتیبانی نمی‌شود'));
