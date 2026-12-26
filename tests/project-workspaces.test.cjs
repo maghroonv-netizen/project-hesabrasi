@@ -57,8 +57,8 @@ test('main workpaper keeps long linked account titles on one line and compresses
       `${file}: debit and credit header words cannot break between letters`);
     assert.match(source, /function fitWorkpaperTitles\(root(?:,allowSubMinimum=false)?\)[\s\S]*?title\.style\.fontSize=next\+'px'/,
       `${file}: only an overlong title is reduced to fit its available width`);
-    assert.match(source, /\.mw-paper-table td\{height:5\.2mm/,
-      `${file}: normal rows use a compact single-line height`);
+    assert.match(source, /\.mw-paper-table td\{height:(?:4\.5|5\.2)mm/,
+      `${file}: workpaper rows remain compact and single-line`);
     assert.match(source, /Math\.max\(5,Math\.min\(20,Math\.round\(value\*2\)\/2\)\)/,
       `${file}: manual row resizing remains available with a safe five-millimeter lower bound`);
     assert.match(source, /\.mw-controls-compact \.mw-control-items\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,

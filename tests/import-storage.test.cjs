@@ -73,12 +73,25 @@ test('asset and liability account titles stay on one line and shrink with manual
     'account titles in the asset/liability workpaper are not allowed to wrap');
   assert.match(html, /dataset\.mwBaseFontSize/,
     'the title keeps its original font size so widening a column restores readable text');
-  assert.match(html, /const minFont=allowSubMinimum\?0\.5:6\*96\/72/,
-    'automatic layouts preserve a readable minimum, while deliberate resizing may go smaller');
+  assert.match(html, /const minFont=allowSubMinimum\?4\*96\/72:6\*96\/72/,
+    'automatic layouts preserve a readable minimum, while deliberate title resizing may go smaller but still readable');
   assert.match(html, /Math\.max\(minFont,current\*available\/needed\*\.97\)/,
     'when the user narrows a column below its automatic fit, the title font scales down proportionally instead of clipping');
   assert.match(html, /tables\.forEach\(table=>fitWorkpaperTitles\(table,true\)\)/,
     'the title is refitted during pointer and keyboard column resizing');
+});
+
+test('all main-workpaper columns enforce cell and header boundaries and use denser rows', () => {
+  assert.match(html, /querySelectorAll\('tr'\)[\s\S]*?next\.lines<=content\.lines/,
+    'column resizing measures every header and data row and cannot introduce more wrapping');
+  assert.match(html, /state\.titles\.every\(title=>!title\.clientWidth\|\|title\.scrollWidth<=title\.clientWidth\+1\)/,
+    'account titles must fit fully in one line before a narrower column is accepted');
+  assert.match(html, /!cell\.classList\.contains\('mw-number'\)\|\|next\.clearance>=/,
+    'numeric text keeps physical clearance from cell borders while resizing');
+  assert.match(html, /\.mw-paper-table td\{height:4\.5mm/,
+    'ordinary main-workpaper rows are shorter than the previous default');
+  assert.match(html, /\.mw-paper\.mw-analysis \.mw-paper-table td\{height:4\.4mm/);
+  assert.match(html, /\.mw-summary \.mw-paper-table td\{height:5\.2mm/);
 });
 
 test('the current case restores its open module, step, and main-workpaper location after reload', () => {
