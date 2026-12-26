@@ -68,6 +68,25 @@ test('startup blocks the screen with a blurred restore message until saved files
     'the blocking screen is removed only after restore succeeds or reports its completion/failure');
 });
 
+test('the current case restores its open module, step, and main-workpaper location after reload', () => {
+  assert.match(html, /hesabrasi\.workspace-session\.v1/,
+    'the workspace route has a stable localStorage key');
+  assert.match(html, /caseIdentity:workspaceCaseIdentity\(\),tabs:[\s\S]*?lastRoute:lastWorkspaceRoute/,
+    'saved routes are scoped to the current imported case');
+  assert.match(html, /state\.caseIdentity===workspaceCaseIdentity\(\)/,
+    'a different case cannot reopen the prior case route');
+  assert.match(html, /window\.__HESABRASI_RESTORE_WORKSPACE_SESSION__=restoreWorkspaceSession/,
+    'the route is restored by the startup import-restore flow');
+  assert.match(html, /openModule\(route\.module,route\.step\)/,
+    'the latest valid module and step are reopened after the saved ledger becomes ready');
+  assert.match(html, /workpaperLocation:lastWorkpaperLocation/,
+    'main-workpaper sublocation is persisted along with the shell route');
+  assert.match(html, /getLocation\(\)\{return \{view:String\(MW\.view/,
+    'the active statement/account/detail is exposed for session persistence');
+  assert.match(html, /audit-main-workpaper-location-changed/,
+    'changing the active main-workpaper view triggers a session save');
+});
+
 test('main-workpaper links are autosaved with imports and included in portable backups', () => {
   assert.match(html, /audit-main-workpaper-mapping-changed/,
     'saving a main-workpaper account link notifies the import autosave adapter');
