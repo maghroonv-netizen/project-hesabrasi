@@ -57,6 +57,17 @@ test('confirmed primary and annual source files survive closing and reopening th
   assert.deepEqual(await reloadedStore.list().then(rows => rows.map(row => row.id)), ['confirmed-primary-import']);
 });
 
+test('startup blocks the screen with a blurred restore message until saved files and settings finish loading', () => {
+  assert.match(html, /id='importRestoreOverlay'[\s\S]*?role','status'[\s\S]*?aria-live','polite'/,
+    'a live status overlay is mounted while local restoration starts');
+  assert.match(html, /#importRestoreOverlay\{[^}]*z-index:2147483647[^}]*display:grid[^}]*backdrop-filter:blur\(9px\)/,
+    'the dimmed blur overlay sits above the login screen and blocks interaction');
+  assert.match(html, /در حال بررسی اطلاعات ذخیره‌شده/);
+  assert.match(html, /در حال بازیابی فایل اکسل و تنظیمات پرونده/);
+  assert.match(html, /finally\{restoreDone=true;overlay\.remove\(\);overlayStyle\.remove\(\);\}/,
+    'the blocking screen is removed only after restore succeeds or reports its completion/failure');
+});
+
 test('main-workpaper links are autosaved with imports and included in portable backups', () => {
   assert.match(html, /audit-main-workpaper-mapping-changed/,
     'saving a main-workpaper account link notifies the import autosave adapter');

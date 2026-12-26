@@ -19746,7 +19746,16 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
  bar.innerHTML='<span id="importStorageStatus" role="status" aria-live="polite">در حال بررسی اطلاعات ذخیره‌شده در مرورگر…</span> <span id="importPersistenceStatus" role="status" aria-live="polite">در حال بررسی ماندگاری ذخیره‌سازی…</span> <button type="button" id="importStorageRetry" hidden>تلاش دوباره برای ذخیره</button> <button type="button" id="importBackupDownload">دریافت نسخه پشتیبان فایل‌ها</button> <button type="button" id="importBackupOpen">بازگردانی نسخه پشتیبان</button> <input type="file" id="importBackupFile" accept=".json,application/json" hidden> <button type="button" id="importStorageForget" hidden>پاک کردن فایل ذخیره‌شده از مرورگر</button><span> — ذخیره خودکار در همین مرورگر؛ برای انتقال به دستگاه دیگر، نسخه پشتیبان بگیرید و بازیابی کنید.</span>';
  document.getElementById('appVersionBar').after(bar);
  const status=bar.querySelector('#importStorageStatus'),persistenceStatus=bar.querySelector('#importPersistenceStatus'),forget=bar.querySelector('#importStorageForget'),retry=bar.querySelector('#importStorageRetry'),backup=bar.querySelector('#importBackupDownload'),backupOpen=bar.querySelector('#importBackupOpen'),backupFile=bar.querySelector('#importBackupFile');
- const overlay=document.createElement('div');overlay.className='no-print';overlay.style.cssText='position:fixed;inset:0;z-index:1;background:transparent;display:none;align-items:center;justify-content:center;color:#123;padding:24px;text-align:center';overlay.textContent='در حال بررسی پرونده ذخیره‌شده در این مرورگر…';document.body.append(overlay);
+ const overlayStyle=document.createElement('style');overlayStyle.textContent=`
+  #importRestoreOverlay{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;box-sizing:border-box;padding:20px;background:rgba(13,27,31,.58);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);color:#183b3c;font-family:inherit}
+  #importRestoreOverlay .import-restore-card{display:grid;justify-items:center;gap:11px;width:min(440px,calc(100vw - 40px));box-sizing:border-box;padding:28px 24px;border:1px solid #d5e3df;border-radius:15px;background:rgba(255,255,255,.97);box-shadow:0 24px 70px rgba(3,21,24,.25);text-align:center}
+  #importRestoreOverlay .import-restore-spinner{width:34px;height:34px;border:3px solid #dce9e5;border-top-color:#19766d;border-radius:50%;animation:importRestoreSpin .8s linear infinite}
+  #importRestoreOverlay [data-import-restore-title]{font-size:17px;font-weight:800}
+  #importRestoreOverlay p,#importRestoreOverlay small{margin:0;color:#536d6b;font-size:13px;line-height:1.9}
+  @keyframes importRestoreSpin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#importRestoreOverlay .import-restore-spinner{animation-duration:2.5s}}
+ `;document.head.append(overlayStyle);
+ const overlay=document.createElement('div');overlay.id='importRestoreOverlay';overlay.className='no-print';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.innerHTML='<div class="import-restore-card"><span class="import-restore-spinner" aria-hidden="true"></span><strong data-import-restore-title>در حال بررسی اطلاعات ذخیره‌شده</strong><p>فایل اکسل اسناد و تنظیمات پرونده در حال بازیابی از این مرورگر است.</p><small>لطفاً تا پایان بارگذاری، صفحه را نبندید یا تازه‌سازی نکنید.</small></div>';document.body.append(overlay);
  let revision=0,pending=false,saving=false,restoreDone=false,timer=null,blocked=false,unsaved=false;
  function message(text){status.textContent=text;}
  async function requestStoragePersistence(){
@@ -19857,6 +19866,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
    let timeout;
    const record=await Promise.race([store.load(id),new Promise((_,reject)=>{timeout=setTimeout(()=>{const error=new Error('دسترسی به ذخیره‌سازی بیش از حد طول کشید؛ صفحه را دوباره باز کنید.');error.code='LOAD_TIMEOUT';reject(error);},12000);})]).finally(()=>clearTimeout(timeout));
    if(!record){message('هنوز فایل اصلی در مرورگر ذخیره نشده است.');return;}
+   const restoreTitle=overlay.querySelector('[data-import-restore-title]');if(restoreTitle)restoreTitle.textContent='در حال بازیابی فایل اکسل و تنظیمات پرونده';
    revision=record.revision;forget.hidden=false;const s=record.state;
    if(!valid(s))throw new Error('فرمت اطلاعات ذخیره‌شده قابل بازیابی نیست؛ نسخه ذخیره‌شده حذف نشده است.');
    AUDIT_IMPORT_DECISION=s.decimalReview||null;AUDIT_ROUND_DISPLAY=true;
@@ -19886,7 +19896,7 @@ const rowSizeCss=document.createElement('style');rowSizeCss.textContent=`
     document.getElementById('accountArea').replaceChildren();document.getElementById('typeControlArea').replaceChildren();CUR_MODULE='home';ENTRY.phase='upload';renderModuleHome();paint();
    }
    message('بازیابی فایل انجام نشد؛ نسخه ذخیره‌شده حذف نشده است. '+(error.message||''));
-  }finally{restoreDone=true;overlay.remove();}
+  }finally{restoreDone=true;overlay.remove();overlayStyle.remove();}
  }
  restore();
 })();
