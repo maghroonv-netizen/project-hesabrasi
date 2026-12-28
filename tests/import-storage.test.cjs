@@ -92,9 +92,9 @@ test('all main-workpaper columns enforce cell and header boundaries and use dens
     'ordinary main-workpaper rows are reduced to the compact target height');
   assert.match(html, /\.mw-paper-table tbody td\{font-size:7pt;line-height:\.8\}/,
     'cell text fits inside 2.5 mm rows without crossing borders');
-  assert.match(html, /button:not\(\.sheet button\):not\(\.mw-detail-open\)/,
-    'preview title links avoid global 33 px touch-target sizing so screen rows match print rows');
-  assert.match(html, /\.mw-detail-open\{[^}]*text-decoration:none/,
+  assert.match(html, /button:not\(\.sheet button\):not\(\.mw-paper button\)/,
+    'preview buttons avoid global 33 px touch-target sizing so screen rows match print rows');
+  assert.match(html, /mw-paper \.mw-detail-open\{text-decoration:none!important/,
     'clickable account titles retain their action without adding print-only underlines');
   assert.match(html, /\.mw-paper\.mw-analysis \.mw-paper-table td\{height:2\.5mm/);
   assert.match(html, /\.mw-summary \.mw-paper-table td\{height:2\.5mm/);
@@ -104,7 +104,7 @@ test('all main-workpaper columns enforce cell and header boundaries and use dens
     'manual row resizing can reach the new compact default');
   assert.match(html, /const target=clientY=>Math\.max\(2\.5,/,
     'dragging the main-workpaper row handle can also reach 2.5 mm');
-  assert.match(html, /table:not\(\.sheet table\):not\(\.mw-paper-table\)/,
+  assert.match(html, /table:not\(\.sheet table\):not\(\.mw-paper(?:-table| table)\)/,
     'application-wide table padding cannot inflate main-workpaper preview rows');
   assert.match(html, /\.mw-control-items\{padding:1\.5mm 4mm;font-size:11pt;line-height:6\.5mm\}/,
     'the standard control list remains full-size rather than being compressed to compensate for row height');

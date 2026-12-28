@@ -81,12 +81,13 @@ test('counterparty evidence shows debit and credit movements clearly and permits
     window.__cpModel=cpWorksheetModel(sample,ctx);
     cpWorksheetOpen(sample,ctx);
     const d=document.querySelector('#cpWorksheetDialog');
-    window.__cpLedger={rows:d.querySelectorAll('.cp-ws-ledger-table tbody tr').length,accounts:[...d.querySelectorAll('.cp-ledger-account>b')].map(x=>x.textContent),debit:[...d.querySelectorAll('.cp-ws-ledger-table tbody tr')].map(x=>x.cells[1].textContent),credit:[...d.querySelectorAll('.cp-ws-ledger-table tbody tr')].map(x=>x.cells[2].textContent),totals:[...d.querySelectorAll('.cp-ws-ledger-table tfoot td')].map(x=>x.textContent),highlightedCandidates:d.querySelectorAll('.cp-ws-ledger-table tr.is-counterpart').length,checks:d.querySelectorAll('input[name=account]').length,checksInsideLedger:d.querySelectorAll('.cp-ws-ledger-table input[name=account]').length,legacyCards:d.querySelectorAll('.cp-ws-option').length,legacyReconcile:d.querySelectorAll('.cp-ws-reconcile').length,hasManualNote:d.textContent.includes('طرف حساب این سند خودکار مشخص نشده است'),tableHeaders:[...d.querySelectorAll('.cp-ws-ledger-table thead th')].map(x=>x.textContent.trim())};
+    const ledger=d.querySelector('.cp-ws-ledger-table'),rows=[...ledger.querySelectorAll('tbody tr')],headers=[...ledger.querySelectorAll('thead tr:last-child th')];
+    window.__cpLedger={rows:rows.length,accounts:rows.map(x=>x.cells[1]?.textContent.trim()),debit:rows.map(x=>x.cells[3]?.textContent.trim()),credit:rows.map(x=>x.cells[4]?.textContent.trim()),totals:[...ledger.querySelectorAll('tfoot td')].map(x=>x.textContent.trim()),highlightedCandidates:ledger.querySelectorAll('tr.is-counterpart').length,checks:d.querySelectorAll('input[name=account]').length,checksInsideLedger:ledger.querySelectorAll('input[name=account]').length,legacyCards:d.querySelectorAll('.cp-ws-option').length,legacyReconcile:d.querySelectorAll('.cp-ws-reconcile').length,hasManualNote:d.textContent.includes('طرف حساب این سند خودکار مشخص نشده است'),tableHeaders:headers.map(x=>x.textContent.trim())};
     const choices=[...d.querySelectorAll('input[name=account]')];
     choices[0].checked=true;choices[0].dispatchEvent(new Event('change',{bubbles:true}));
     window.__cpSynced=choices.map(x=>x.checked);
     d.querySelector('[data-ledger-sort=credit]').click();
-    window.__cpSortedCredit=[...d.querySelectorAll('.cp-ws-ledger-table tbody tr')].map(x=>x.cells[2].textContent);
+    window.__cpSortedCredit=[...d.querySelectorAll('.cp-ws-ledger-table tbody tr')].map(x=>x.cells[4].textContent);
     window.__cpSortedChecks=[...d.querySelectorAll('input[name=account]')].map(x=>x.checked);
     [...d.querySelectorAll('input[name=account]')].forEach(x=>x.checked=true);
     drawSheets=()=>{};
@@ -96,7 +97,7 @@ test('counterparty evidence shows debit and credit movements clearly and permits
   `);
   assert.deepEqual(errors, []);
   assert.equal(w.__cpModel.manualOnly, true, 'an unresolved voucher exposes human review choices, not an automatic match');
-  assert.deepEqual(JSON.parse(JSON.stringify(w.__cpLedger)), {rows:4,accounts:['حساب نمونه','فروشنده الف','فروشنده الف','فروشنده ب'],debit:['۵۰۰٬۰۰۰٬۰۰۰','—','—','—'],credit:['—','۱۰۰٬۰۰۰٬۰۰۰','۲۰۰٬۰۰۰٬۰۰۰','۱۵۰٬۰۰۰٬۰۰۰'],totals:['جمع گردش سند (۴ ردیف)','۵۰۰٬۰۰۰٬۰۰۰','۴۵۰٬۰۰۰٬۰۰۰',''],highlightedCandidates:3,checks:3,checksInsideLedger:3,legacyCards:0,legacyReconcile:0,hasManualNote:true,tableHeaders:['شرح سند / ردیف','بدهکار ↕','بستانکار ↕','انتخاب حساب']});
+  assert.deepEqual(JSON.parse(JSON.stringify(w.__cpLedger)), {rows:4,accounts:['حساب نمونه','فروشنده الف','فروشنده الف','فروشنده ب'],debit:['۵۰۰٬۰۰۰٬۰۰۰','—','—','—'],credit:['—','۱۰۰٬۰۰۰٬۰۰۰','۲۰۰٬۰۰۰٬۰۰۰','۱۵۰٬۰۰۰٬۰۰۰'],totals:['جمع گردش سند (۴ ردیف)','۵۰۰٬۰۰۰٬۰۰۰','۴۵۰٬۰۰۰٬۰۰۰',''],highlightedCandidates:3,checks:3,checksInsideLedger:3,legacyCards:0,legacyReconcile:0,hasManualNote:true,tableHeaders:['کد کل','عنوان کل','شرح سند','بدهکار ↕','بستانکار ↕','انتخاب حساب']});
   assert.deepEqual(Array.from(w.__cpSynced), [true,true,false], 'checking one line checks all lines for the same account without toggling another account');
   assert.deepEqual(Array.from(w.__cpSortedCredit), ['۲۰۰٬۰۰۰٬۰۰۰','۱۵۰٬۰۰۰٬۰۰۰','۱۰۰٬۰۰۰٬۰۰۰','—'], 'the credit header sorts the ledger while leaving every amount in the credit column');
   assert.deepEqual(Array.from(w.__cpSortedChecks), [true,false,true], 'sorting keeps the selected account checked across its rows');

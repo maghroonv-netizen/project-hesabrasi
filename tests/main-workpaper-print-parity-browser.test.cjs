@@ -12,13 +12,13 @@ const html = fs.readFileSync(
 const appHtml = process.env.MAIN_WORKPAPER_HTML
   ? fs.readFileSync(process.env.MAIN_WORKPAPER_HTML, "utf8")
   : html;
-const helperStart = html.indexOf("function copyMainWorkpaperPreviewLayout(");
+const helperStart = html.indexOf("function freezePreviewRowHeights(");
 const helperEnd = html.indexOf("\nfunction printPaper()", helperStart);
-assert(helperStart >= 0 && helperEnd > helperStart, "print layout snapshot helper is present immediately before printPaper");
+assert(helperStart >= 0 && helperEnd > helperStart, "print row-height snapshot helper is present immediately before printPaper");
 const layoutHelper = html.slice(helperStart, helperEnd);
 const printFunctionEnd = html.indexOf("\nfunction previewTools()", helperEnd);
 const printFunction = html.slice(helperEnd, printFunctionEnd);
-assert.match(printFunction, /copyMainWorkpaperPreviewLayout\(p,clone\)/, "the actual print path snapshots layout from each preview page");
+assert.match(printFunction, /freezePreviewRowHeights\(p,clone\)/, "the actual print path preserves measured row heights from each preview page");
 const executablePath = process.env.CHROMIUM_PATH;
 
 test(
@@ -38,7 +38,7 @@ test(
           .mw-paper-table{width:100%;table-layout:fixed;border-collapse:collapse}
           .mw-paper-table td{height:2.5mm;font:7pt/.9 sans-serif;border:1px solid #334155}
           .mw-detail-open{display:inline-block;max-width:100%;min-height:0!important;overflow:hidden;white-space:nowrap;font:inherit;padding:0;border:0}
-          @media print{#printHost .mw-paper-table td{font-size:16pt!important}#printHost .mw-detail-open{min-height:48px!important;font-size:14pt!important}}
+          @media print{#printHost .mw-paper-table td{height:8mm!important}}
         </style>
         <div id="auditShellContent"><div id="mwPreview"><div class="mw-paper"><table class="mw-paper-table"><colgroup><col style="width:150mm"><col style="width:100mm"></colgroup><tbody><tr><td><button class="mw-detail-open">عنوان حساب نمونه</button></td><td>۱۲۳۴۵۶</td></tr></tbody></table></div></div></div>
         <div id="printHost"></div>
@@ -60,7 +60,7 @@ test(
       await page.evaluate(() => {
         const source = document.querySelector("#mwPreview .mw-paper");
         const clone = source.cloneNode(true);
-        copyMainWorkpaperPreviewLayout(source, clone);
+        freezePreviewRowHeights(source, clone);
         clone.style.removeProperty("transform");
         clone.style.removeProperty("transform-origin");
         document.querySelector("#printHost").append(clone);
